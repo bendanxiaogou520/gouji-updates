@@ -1,6 +1,6 @@
 {
     "schema":  1,
-    "updatedAt":  "2026-12-07T23:50:10+08:00",
+    "updatedAt":  "2026-12-08T00:04:56+08:00",
     "apkCode":  1,
     "apkVersion":  "1.0.0",
     "apkNotes":  "",
@@ -10,15 +10,15 @@
 
                 },
     "minApkCode":  1,
-    "webCode":  2,
-    "webVersion":  "1.0.1.2",
-    "webNotes":  "精简设置页，移除旧版导入入口",
-    "webSha256":  "9eca73e212947c5d2f451c62fd9e19f4f07af6b065e63663d91287ee0f368dfb",
+    "webCode":  3,
+    "webVersion":  "1.0.1.3",
+    "webNotes":  "Apple物理弹簧动效、智能备注标签、消费热力图、待办一句话快记与拖拽排序",
+    "webSha256":  "fd99af1118c2d29b7924d5a6f21dd2c55cf3cf35a6e657edfa86c4344f07478b",
     "webUrls":  [
                     "https://gh-proxy.org/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-2/web/index.html",
+                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-3/web/index.html",
                     "https://gh-proxy.com/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-2/web/index.html",
+                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-3/web/index.html",
                     "https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html"
                 ]
 }

@@ -43,6 +43,8 @@
   --mask: rgba(0, 0, 0, 0.34);
   --sb-h: 28px;
   --nb-h: 0px;
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.28, 1.24, 0.42, 1);
 }
 
 :root[data-theme="dark"] {
@@ -269,6 +271,18 @@ input, textarea {
 
 .tab-pane.active {
   display: block;
+  animation: paneEnter 0.24s var(--ease-ios) both;
+}
+
+@keyframes paneEnter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tabBounce {
+  0% { transform: scale(1); }
+  42% { transform: scale(1.18); }
+  100% { transform: scale(1); }
 }
 
 /* ========================================================
@@ -375,6 +389,10 @@ input, textarea {
   font-weight: 600;
 }
 
+.tabbar-item.active .svg-ico {
+  animation: tabBounce 0.34s var(--ease-spring);
+}
+
 .smart-fab {
   pointer-events: auto;
   width: 60px;
@@ -452,6 +470,74 @@ input, textarea {
   top: 0;
   height: 0.5px;
   background: var(--sep);
+}
+
+.swipe-wrap {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.swipe-wrap + .swipe-wrap::before {
+  content: "";
+  position: absolute;
+  left: 60px;
+  right: 0;
+  top: 0;
+  height: 0.5px;
+  background: var(--sep);
+  z-index: 2;
+}
+
+.swipe-wrap.task-wrap + .swipe-wrap.task-wrap::before {
+  left: 50px;
+}
+
+.swipe-del-btn {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 84px;
+  border: none;
+  background: var(--red);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.swipe-fg {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  transition: transform 0.28s var(--ease-ios);
+  will-change: transform;
+}
+
+.swipe-fg.swiping {
+  transition: none;
+}
+
+@keyframes recDropIn {
+  0% { opacity: 0; transform: translateY(-12px) scale(0.97); background: var(--tint-soft); }
+  55% { opacity: 1; transform: translateY(2px) scale(1); background: var(--tint-soft); }
+  100% { opacity: 1; transform: translateY(0) scale(1); background: var(--surface); }
+}
+
+.rec-just-added .swipe-fg {
+  animation: recDropIn 0.85s var(--ease-spring) both;
+}
+
+.ledger-plaque {
+  text-align: center;
+  font-size: 12px;
+  color: var(--label-3);
+  padding: 8px 12px 18px;
+  letter-spacing: 0.2px;
 }
 
 .ios-row.plain + .ios-row.plain::before {
@@ -880,7 +966,11 @@ input, textarea {
   place-items: center;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.18s var(--ease-spring);
+}
+
+.task-check:active {
+  transform: scale(0.86);
 }
 
 .task-check.done {
@@ -893,6 +983,97 @@ input, textarea {
   width: 13px;
   height: 13px;
   stroke-width: 2.6;
+}
+
+@keyframes checkDraw {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+.task-check.animating {
+  transform: scale(1.12);
+}
+
+.task-check.animating .svg-ico path {
+  stroke-dasharray: 24;
+  animation: checkDraw 0.22s var(--ease-ios) forwards;
+}
+
+.task-urg-bar {
+  position: absolute;
+  left: 5px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 999px;
+}
+
+.grip-btn {
+  border: none;
+  background: transparent;
+  color: var(--label-3);
+  padding: 5px 3px;
+  cursor: grab;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.grip-btn .svg-ico {
+  width: 17px;
+  height: 17px;
+}
+
+.swipe-wrap.task-dragging {
+  z-index: 30;
+  border-radius: 14px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+  transform: scale(1.02);
+}
+
+.quick-task-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 7px 8px 7px 14px;
+  margin-bottom: 10px;
+}
+
+.quick-task-bar input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 14.5px;
+  color: var(--label);
+  min-width: 0;
+}
+
+.quick-task-send {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: none;
+  background: var(--tint);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.12s ease;
+}
+
+.quick-task-send:active {
+  transform: scale(0.90);
+}
+
+.quick-task-send .svg-ico {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.2;
 }
 
 .task-body {
@@ -1025,6 +1206,108 @@ input, textarea {
 .rank-bar-fill {
   height: 100%;
   border-radius: 999px;
+  transition: width 0.42s var(--ease-ios);
+}
+
+@keyframes barGrow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.stat-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: barGrow 0.40s var(--ease-ios) both;
+}
+
+@keyframes donutSweep {
+  from { opacity: 0; transform: rotate(-75deg) scale(0.92); }
+  to { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+
+.donut-svg {
+  transform-origin: center;
+  animation: donutSweep 0.46s var(--ease-ios) both;
+}
+
+.delta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.delta-pill.down { background: var(--green-soft); color: var(--green); }
+.delta-pill.up { background: var(--red-soft); color: var(--red); }
+.delta-pill.flat { background: var(--fill); color: var(--label-2); }
+
+.summary-quote {
+  font-size: 12.5px;
+  color: var(--label-2);
+  background: var(--fill-2);
+  border-radius: 12px;
+  padding: 9px 12px;
+  margin-top: 10px;
+  line-height: 1.45;
+}
+
+.hm-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+  color: var(--label-2);
+  margin-bottom: 8px;
+}
+
+.hm-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  justify-items: center;
+}
+
+.hm-cell {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.hm-cell:active {
+  transform: scale(0.90);
+}
+
+.hm-cell.empty {
+  background: transparent;
+  pointer-events: none;
+}
+
+.hm-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--label-2);
+}
+
+.hm-dot-mini {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
 }
 
 /* ========================================================
@@ -1085,8 +1368,12 @@ input, textarea {
   flex-direction: column;
   overflow: hidden;
   padding-bottom: max(var(--nb-h, 0px), env(safe-area-inset-bottom, 0px));
-  transform: translateY(24px);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(36px);
+  transition: transform 0.30s var(--ease-ios);
+}
+
+.sheet.dragging {
+  transition: none;
 }
 
 .backdrop.open .sheet {
@@ -1351,6 +1638,14 @@ input, textarea {
   border-radius: 18px;
   overflow: hidden;
   text-align: center;
+  transform: scale(1.06);
+  opacity: 0;
+  transition: transform 0.24s var(--ease-spring), opacity 0.16s ease;
+}
+
+.dialog-backdrop.open .dialog-box {
+  transform: scale(1);
+  opacity: 1;
 }
 
 .dialog-body {
@@ -1559,7 +1854,24 @@ input, textarea {
     wallet:  '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M16 14h2"/>',
     repeat:  '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
     trash:   '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
-    plus:    '<path d="M12 5v14M5 12h14"/>'
+    plus:    '<path d="M12 5v14M5 12h14"/>',
+    grip:    '<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',
+    send:    '<path d="M12 19V5M5 12l7-7 7 7"/>'
+  };
+
+  const PRESET_NOTES = {
+    food: ['早餐', '午餐', '晚餐', '奶茶', '外卖', '水果', '宵夜'],
+    traffic: ['打车', '地铁', '公交', '哈啰校园卡', '高铁'],
+    shop: ['网购', '服饰', '日用百货', '数码'],
+    daily: ['超市', '纸巾', '洗护', '水电'],
+    study: ['打印', '资料', '教材', '文具'],
+    fun: ['电影', '游戏', '聚餐', 'KTV'],
+    med: ['买药', '挂号'],
+    other_e: ['转账红包', '零花'],
+    allow: ['生活费', '家里转账'],
+    tutor: ['家教课费'],
+    part: ['兼职收入'],
+    other_i: ['退款', '奖金']
   };
 
   function svg(name, cls) {
@@ -1653,6 +1965,226 @@ input, textarea {
     toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
+  const lastMoneyMap = new Map();
+  function animateMoney(el, key, targetCents, prefix) {
+    if (!el) return;
+    const pfx = prefix || '¥';
+    const target = Math.round(Number(targetCents || 0));
+    const prev = lastMoneyMap.has(key) ? lastMoneyMap.get(key) : target;
+    lastMoneyMap.set(key, target);
+    const fmt = v => (v < 0 ? '-' + pfx + fmtCents(-v) : pfx + fmtCents(v));
+    if (prev === target || typeof requestAnimationFrame !== 'function') {
+      el.textContent = fmt(target);
+      return;
+    }
+    const start = Date.now();
+    const dur = 360;
+    function step() {
+      const t = Math.min(1, (Date.now() - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const cur = Math.round(prev + (target - prev) * eased);
+      el.textContent = fmt(cur);
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function getSmartNoteTags(type, cat) {
+    const freq = new Map();
+    for (const r of state.records) {
+      if (r.type === type && r.cat === cat && r.note && r.note.trim()) {
+        const n = r.note.trim();
+        freq.set(n, (freq.get(n) || 0) + 1);
+      }
+    }
+    const learned = Array.from(freq.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(x => x[0])
+      .slice(0, 5);
+    const presets = PRESET_NOTES[cat] || [];
+    const seen = new Set();
+    const out = [];
+    for (const t of learned.concat(presets)) {
+      if (t && !seen.has(t)) {
+        seen.add(t);
+        out.push(t);
+        if (out.length >= 8) break;
+      }
+    }
+    return out;
+  }
+
+  function parseQuickTask(rawText) {
+    let text = String(rawText || '').trim();
+    const today = todayStr();
+    let due = '';
+    let time = '';
+
+    // 1. 提取 YYYY-MM-DD
+    const isoM = text.match(/(\d{4}-\d{1,2}-\d{1,2})/);
+    if (isoM) {
+      const p = isoM[1].split('-').map(Number);
+      due = p[0] + '-' + pad2(p[1]) + '-' + pad2(p[2]);
+      text = text.replace(isoM[0], ' ');
+    }
+
+    // 2. 提取 X月X日/号
+    if (!due) {
+      const mdM = text.match(/(\d{1,2})月(\d{1,2})[日号]?/);
+      if (mdM) {
+        const now = new Date();
+        let y = now.getFullYear();
+        const m = Number(mdM[1]);
+        const d = Number(mdM[2]);
+        if (m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+          const cand = y + '-' + pad2(m) + '-' + pad2(d);
+          if (cand < today) y += 1;
+          due = y + '-' + pad2(m) + '-' + pad2(d);
+          text = text.replace(mdM[0], ' ');
+        }
+      }
+    }
+
+    // 3. 提取相对周几（本周X / 这周X / 下周X）
+    if (!due) {
+      const wkM = text.match(/(本周|这周|下周)([一二三四五六日天])/);
+      if (wkM) {
+        const wMap = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '日': 7, '天': 7 };
+        const targetW = wMap[wkM[2]];
+        const now = new Date();
+        const curW = now.getDay() === 0 ? 7 : now.getDay();
+        let diff = targetW - curW;
+        if (wkM[1] === '下周') diff += 7;
+        due = addDaysStr(today, diff);
+        text = text.replace(wkM[0], ' ');
+      }
+    }
+
+    // 4. 提取相对日期词
+    if (!due) {
+      const relRules = [
+        ['大后天', 3], ['后天', 2], ['明天', 1], ['明早', 1], ['今晚', 0], ['今天', 0]
+      ];
+      for (const [kw, offset] of relRules) {
+        if (text.includes(kw)) {
+          due = addDaysStr(today, offset);
+          if (kw === '明早') time = '08:00';
+          if (kw === '今晚') time = '20:00';
+          text = text.replace(kw, ' ');
+          break;
+        }
+      }
+    }
+
+    // 5. 提取 HH:mm
+    const hmM = text.match(/\b(\d{1,2}):(\d{2})\b/);
+    if (hmM) {
+      const h = Number(hmM[1]), m = Number(hmM[2]);
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        time = pad2(h) + ':' + pad2(m);
+        text = text.replace(hmM[0], ' ');
+      }
+    }
+
+    // 6. 提取中文时间（上午/下午/晚上 X点半/XX分）
+    if (!hmM) {
+      const cnTM = text.match(/(早上|上午|中午|下午|晚上|今晚)?\s*(\d{1,2})点(半|(\d{1,2})分?)?/);
+      if (cnTM) {
+        const period = cnTM[1] || '';
+        let h = Number(cnTM[2]);
+        const minPart = cnTM[3] === '半' ? 30 : (cnTM[4] ? Number(cnTM[4]) : 0);
+        if ((period === '下午' || period === '晚上' || period === '今晚') && h < 12) h += 12;
+        if (period === '中午' && h < 11) h += 12;
+        if (h >= 0 && h <= 23 && minPart >= 0 && minPart <= 59) {
+          time = pad2(h) + ':' + pad2(minPart);
+          text = text.replace(cnTM[0], ' ');
+        }
+      }
+    }
+
+    const cleanTitle = text.replace(/\s+/g, ' ').trim();
+    return { title: cleanTitle || String(rawText || '').trim(), due, time };
+  }
+
+  function computeHeatmapLevels(daysArr) {
+    const nonZero = daysArr.filter(v => v > 0).sort((a, b) => a - b);
+    if (!nonZero.length) return daysArr.map(() => 0);
+    const q = p => nonZero[Math.min(nonZero.length - 1, Math.floor(p * (nonZero.length - 1)))];
+    const t1 = q(0.25), t2 = q(0.50), t3 = q(0.75), t4 = q(0.92);
+    return daysArr.map(v => {
+      if (v <= 0) return 0;
+      if (v <= t1) return 1;
+      if (v <= t2) return 2;
+      if (v <= t3) return 3;
+      if (v <= t4) return 4;
+      return 5;
+    });
+  }
+
+  function computePeriodDelta(curTotal, prevTotal) {
+    if (prevTotal <= 0) return { diff: curTotal, pct: null, dir: 'flat' };
+    const diff = curTotal - prevTotal;
+    const pct = Math.round((diff / prevTotal) * 1000) / 10;
+    const dir = diff > 0 ? 'up' : (diff < 0 ? 'down' : 'flat');
+    return { diff, pct, dir };
+  }
+
+  let openSwipeFg = null;
+  function bindSwipeRows(container, onDelete) {
+    if (!container) return;
+    container.querySelectorAll('.swipe-wrap').forEach(wrap => {
+      const fg = wrap.querySelector('.swipe-fg');
+      const delBtn = wrap.querySelector('.swipe-del-btn');
+      if (!fg || !delBtn) return;
+      const id = wrap.dataset.swipeId;
+      delBtn.onclick = e => {
+        e.stopPropagation();
+        fg.style.transform = '';
+        openSwipeFg = null;
+        onDelete(id);
+      };
+      let sx = 0, sy = 0, base = 0, mode = null; // null | 'h' | 'v'
+      fg.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) return;
+        if (openSwipeFg && openSwipeFg !== fg) {
+          openSwipeFg.style.transform = '';
+          openSwipeFg = null;
+        }
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        base = fg.dataset.open === '1' ? -84 : 0;
+        mode = null;
+      }, { passive: true });
+      fg.addEventListener('touchmove', e => {
+        if (e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - sx;
+        const dy = e.touches[0].clientY - sy;
+        if (!mode) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          mode = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'h' : 'v';
+        }
+        if (mode !== 'h') return;
+        fg.classList.add('swiping');
+        const nx = Math.max(-88, Math.min(0, base + dx));
+        fg.style.transform = 'translateX(' + nx + 'px)';
+      }, { passive: true });
+      fg.addEventListener('touchend', e => {
+        if (mode !== 'h') return;
+        fg.classList.remove('swiping');
+        const cur = parseFloat((fg.style.transform || '').replace(/[^-\d.]/g, '')) || 0;
+        if (cur < -42) {
+          fg.style.transform = 'translateX(-84px)';
+          fg.dataset.open = '1';
+          openSwipeFg = fg;
+        } else {
+          fg.style.transform = '';
+          fg.dataset.open = '0';
+          if (openSwipeFg === fg) openSwipeFg = null;
+        }
+      });
+    });
+  }
+
   /* ======================== 3. 状态与持久化 ======================== */
   const state = {
     tab: 'ledger',
@@ -1678,6 +2210,7 @@ input, textarea {
     taskFilter: 'all', // 'today' | 'scheduled' | 'all' | 'starred' | 'done'
     taskListId: 'all',
     taskQuery: '',
+    lastAddedRecId: null,
     appInfo: {
       apkCode: 1, apkVersion: '1.0.0', webCode: 1, webVersion: '1.0.0.1',
       usingOta: false, systemDark: false, lastBackupAt: '', backupDir: 'Documents/玽记2'
@@ -1793,7 +2326,8 @@ input, textarea {
       createdAt: Number(t.createdAt || Date.now()),
       updatedAt: Number(t.updatedAt || Date.now()),
       tbd: !!t.tbd,
-      remind: t.remind !== undefined ? Number(t.remind) : -1
+      remind: t.remind !== undefined ? Number(t.remind) : -1,
+      manualOrder: !!t.manualOrder
     };
   }
 
@@ -1947,8 +2481,10 @@ input, textarea {
 
   function openSheet(titleHtml, headRightHtml, bodyHtml, onMount) {
     const bd = document.getElementById('sheetBackdrop');
+    const sheet = document.getElementById('sheetBox');
     const head = document.getElementById('sheetHead');
     const body = document.getElementById('sheetBody');
+    sheet.style.transform = '';
     head.innerHTML = '<button class="sheet-act-btn muted" id="sheetCancelBtn">取消</button>' +
       '<div class="sheet-title">' + titleHtml + '</div>' +
       (headRightHtml || '<span style="width:42px"></span>');
@@ -1957,7 +2493,48 @@ input, textarea {
     activeOverlay = 'sheet';
     if (location.hash !== '#sheet') location.hash = '#sheet';
     document.getElementById('sheetCancelBtn').onclick = closeSheet;
+    bindSheetPullToDismiss();
     if (typeof onMount === 'function') onMount(body, head);
+  }
+
+  let sheetPullBound = false;
+  function bindSheetPullToDismiss() {
+    if (sheetPullBound) return;
+    sheetPullBound = true;
+    const sheet = document.getElementById('sheetBox');
+    const handle = sheet.querySelector('.sheet-handle');
+    const head = document.getElementById('sheetHead');
+    let sy = 0, dy = 0, pulling = false;
+    function start(e) {
+      if (e.target && e.target.closest('button,input,select')) return;
+      if (!e.touches || e.touches.length !== 1) return;
+      sy = e.touches[0].clientY;
+      dy = 0;
+      pulling = true;
+      sheet.classList.add('dragging');
+    }
+    function move(e) {
+      if (!pulling || !e.touches || e.touches.length !== 1) return;
+      dy = Math.max(0, e.touches[0].clientY - sy);
+      if (dy > 0) sheet.style.transform = 'translateY(' + dy + 'px)';
+    }
+    function end() {
+      if (!pulling) return;
+      pulling = false;
+      sheet.classList.remove('dragging');
+      if (dy > 85) {
+        sheet.style.transform = '';
+        closeSheet();
+      } else {
+        sheet.style.transform = '';
+      }
+    }
+    [handle, head].forEach(el => {
+      if (!el) return;
+      el.addEventListener('touchstart', start, { passive: true });
+      el.addEventListener('touchmove', move, { passive: true });
+      el.addEventListener('touchend', end);
+    });
   }
 
   function closeSheet() {
@@ -2211,7 +2788,7 @@ input, textarea {
           '<span class="hero-kicker">' + (state.ledgerQuery.trim() ? '搜索结果共 ' + filtered.length + ' 笔' : m + '月总支出') + '</span>' +
           '<span class="hero-kicker tnum">' + monthRecords.length + ' 笔记录</span>' +
         '</div>' +
-        '<div class="hero-big tnum">¥' + fmtCents(exp) + '</div>' +
+        '<div class="hero-big tnum" id="ledHeroExp">¥' + fmtCents(exp) + '</div>' +
         '<div class="hero-metrics">' +
           '<div><div class="hero-metric-lbl">本月收入</div><div class="hero-metric-val tnum" style="color:var(--green)">¥' + fmtCents(inc) + '</div></div>' +
           '<div><div class="hero-metric-lbl">本月结余</div><div class="hero-metric-val tnum">' + (net < 0 ? '-¥' + fmtCents(-net) : '¥' + fmtCents(net)) + '</div></div>' +
@@ -2219,7 +2796,21 @@ input, textarea {
         '</div>' +
         budgetHtml +
       '</div>' +
-      listHtml;
+      listHtml +
+      (state.records.length ? (() => {
+        let minD = state.records[0].date, totalFlow = 0;
+        for (const r of state.records) {
+          if (r.date < minD) minD = r.date;
+          if (r.type !== 'transfer') totalFlow += r.cents;
+        }
+        const spanDays = Math.max(1, Math.floor((new Date(todayStr() + 'T00:00:00') - new Date(minD + 'T00:00:00')) / 86400000) + 1);
+        return '<div class="ledger-plaque tnum">已记 ' + state.records.length + ' 笔 · 跨越 ' + spanDays + ' 天 · 经手 ¥' + fmtYuanShort(totalFlow) + '</div>';
+      })() : '');
+
+    animateMoney(document.getElementById('ledHeroExp'), 'ledgerExp', exp, '¥');
+    if (state.lastAddedRecId) {
+      setTimeout(() => { state.lastAddedRecId = null; }, 900);
+    }
 
     document.getElementById('ledPrevM').onclick = () => { state.ledgerMonth = shiftMonth(ym, -1); renderLedger(); };
     document.getElementById('ledNextM').onclick = () => { state.ledgerMonth = shiftMonth(ym, 1); renderLedger(); };
@@ -2234,13 +2825,27 @@ input, textarea {
 
     pane.querySelectorAll('[data-rec-id]').forEach(row => {
       row.onclick = () => {
+        if (row.dataset.open === '1') { row.style.transform = ''; row.dataset.open = '0'; return; }
         const rec = state.records.find(x => x.id === row.dataset.recId);
         if (rec) openRecordDrawer(rec);
       };
     });
+    bindSwipeRows(pane, async id => {
+      const ok = await showDialog({
+        title: '删除这条账目？',
+        message: '删除后关联账户余额会自动重算。',
+        buttons: [{ text: '取消', role: 'cancel', value: false }, { text: '删除', role: 'danger', value: true }]
+      });
+      if (ok) {
+        state.records = state.records.filter(x => x.id !== id);
+        persistAll();
+        renderLedger();
+        toast('已删除');
+      }
+    });
   }
 
-  function renderRecordRow(r) {
+  function renderRecordRow(r, noSwipe) {
     const cat = findCat(r.type, r.cat);
     let title = cat.n;
     let subParts = [];
@@ -2257,8 +2862,8 @@ input, textarea {
       }
     }
     const amtPrefix = r.type === 'income' ? '+' : (r.type === 'expense' ? '-' : '');
-    return (
-      '<div class="ios-row ios-row-tap" data-rec-id="' + esc(r.id) + '">' +
+    const inner =
+      '<div class="ios-row ios-row-tap' + (noSwipe ? '' : ' swipe-fg') + '" data-rec-id="' + esc(r.id) + '">' +
         '<div class="cat-badge" style="background:' + cat.soft + ';color:' + cat.color + '">' + svg(cat.ico) + '</div>' +
         '<div class="row-main">' +
           '<div class="row-title">' + esc(title) + '</div>' +
@@ -2267,8 +2872,13 @@ input, textarea {
         '<div class="amt-col">' +
           '<div class="amt-val tnum ' + r.type + '">' + amtPrefix + '¥' + fmtCents(r.cents) + '</div>' +
         '</div>' +
-      '</div>'
-    );
+      '</div>';
+    if (noSwipe) return inner;
+    const justCls = state.lastAddedRecId === r.id ? ' rec-just-added' : '';
+    return '<div class="swipe-wrap' + justCls + '" data-swipe-id="' + esc(r.id) + '">' +
+      '<button class="swipe-del-btn" aria-label="删除">删除</button>' +
+      inner +
+    '</div>';
   }
 
   function openMonthPicker(currentYm, onSelect) {
@@ -2359,6 +2969,11 @@ input, textarea {
           ).join('') +
         '</div>';
 
+      const smartTags = draft.type === 'transfer' ? [] : getSmartNoteTags(draft.type, draft.cat);
+      const today = todayStr();
+      const yest = addDaysStr(today, -1);
+      const beforeYest = addDaysStr(today, -2);
+
       body.innerHTML =
         '<div class="segmented" style="margin-bottom:12px">' +
           '<button class="seg-btn' + (draft.type === 'expense' ? ' active' : '') + '" data-type="expense">支出</button>' +
@@ -2371,15 +2986,29 @@ input, textarea {
         '</div>' +
         catGridHtml +
         acctBlock +
+        (smartTags.length ? (
+          '<div class="chip-scroll" style="margin-bottom:10px">' +
+            smartTags.map(t => '<button class="ios-chip' + (draft.note === t ? ' active' : '') + '" data-note-tag="' + esc(t) + '">' + esc(t) + '</button>').join('') +
+          '</div>'
+        ) : '') +
+        '<div class="chip-scroll" style="margin-bottom:10px">' +
+          '<button class="ios-chip' + (draft.date === today ? ' active' : '') + '" data-rdate="' + today + '">今天</button>' +
+          '<button class="ios-chip' + (draft.date === yest ? ' active' : '') + '" data-rdate="' + yest + '">昨天</button>' +
+          '<button class="ios-chip' + (draft.date === beforeYest ? ' active' : '') + '" data-rdate="' + beforeYest + '">前天</button>' +
+        '</div>' +
         '<div class="form-card">' +
           '<div class="form-row"><span class="form-lbl">日期</span><input class="form-input" type="date" id="recDate" value="' + esc(draft.date) + '"></div>' +
-          '<div class="form-row"><span class="form-lbl">备注</span><input class="form-input" type="text" id="recNote" placeholder="写点什么（选填）" value="' + esc(draft.note) + '"></div>' +
+          '<div class="form-row"><span class="form-lbl">备注</span><input class="form-input" type="text" id="recNote" placeholder="点上方标签或输入（选填）" value="' + esc(draft.note) + '"></div>' +
         '</div>' +
         '<div class="numpad">' +
-          ['7','8','9','⌫','4','5','6','+','1','2','3','-','清空','0','.','保存'].map(k => {
-            const cls = k === '保存' ? 'primary' : (['⌫','+','-','清空'].includes(k) ? 'op' : '');
+          ['7','8','9','⌫','4','5','6','+','1','2','3','-','清空','0','.','='].map(k => {
+            const cls = ['⌫','+','-','清空','='].includes(k) ? 'op' : '';
             return '<button class="pad-key ' + cls + '" data-key="' + k + '">' + k + '</button>';
           }).join('') +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:' + (isEdit ? '1fr' : '1fr 1.6fr') + ';gap:8px;margin-top:8px">' +
+          (isEdit ? '' : '<button class="ios-btn secondary" id="btnRecAgain">保存并再记</button>') +
+          '<button class="ios-btn primary" id="btnRecSave">' + (isEdit ? '保存修改' : '保存') + '</button>' +
         '</div>';
 
       document.getElementById('recCancel').onclick = closeSheet;
@@ -2404,6 +3033,57 @@ input, textarea {
         };
       }
 
+      function commitRecord(keepOpen) {
+        const cents = evalExpr(expr);
+        if (cents <= 0) {
+          toast('请输入大于 0 的金额');
+          return;
+        }
+        if (draft.type === 'transfer') {
+          if (!draft.fromAccount || !draft.toAccount || draft.fromAccount === draft.toAccount) {
+            toast('请选择两个不同的账户');
+            return;
+          }
+        }
+        const rec = {
+          id: existing ? existing.id : uid('r'),
+          type: draft.type,
+          cat: draft.type === 'transfer' ? 'transfer' : draft.cat,
+          cents,
+          note: draft.note.trim(),
+          date: draft.date || todayStr(),
+          ts: existing ? existing.ts : Date.now()
+        };
+        if (draft.type === 'transfer') {
+          rec.fromAccount = draft.fromAccount;
+          rec.toAccount = draft.toAccount;
+        } else if (draft.account) {
+          rec.account = draft.account;
+          state.prefs.lastAccount = draft.account;
+        } else {
+          state.prefs.lastAccount = '';
+        }
+        if (isEdit) {
+          state.records = state.records.map(x => x.id === existing.id ? rec : x);
+        } else {
+          state.records.push(rec);
+          state.ledgerMonth = monthOf(rec.date);
+          state.lastAddedRecId = rec.id;
+        }
+        persistAll();
+        if (keepOpen) {
+          expr = '0';
+          draft.note = '';
+          renderActiveTab();
+          renderContent(body, head);
+          toast('已记一笔，继续记');
+        } else {
+          closeSheet();
+          renderActiveTab();
+          toast(isEdit ? '已更新' : '已记一笔');
+        }
+      }
+
       body.querySelectorAll('[data-type]').forEach(b => {
         b.onclick = () => {
           draft.type = b.dataset.type;
@@ -2424,12 +3104,32 @@ input, textarea {
           renderContent(body, head);
         };
       });
+      body.querySelectorAll('[data-note-tag]').forEach(b => {
+        b.onclick = () => {
+          draft.note = b.dataset.noteTag;
+          haptic();
+          document.getElementById('recNote').value = draft.note;
+          body.querySelectorAll('[data-note-tag]').forEach(x => x.classList.toggle('active', x === b));
+        };
+      });
+      body.querySelectorAll('[data-rdate]').forEach(b => {
+        b.onclick = () => {
+          draft.date = b.dataset.rdate;
+          haptic();
+          document.getElementById('recDate').value = draft.date;
+          body.querySelectorAll('[data-rdate]').forEach(x => x.classList.toggle('active', x === b));
+        };
+      });
       const fromSel = document.getElementById('recFrom');
       const toSel = document.getElementById('recTo');
       if (fromSel) fromSel.onchange = () => { draft.fromAccount = fromSel.value; };
       if (toSel) toSel.onchange = () => { draft.toAccount = toSel.value; };
       document.getElementById('recDate').onchange = e => { draft.date = e.target.value || todayStr(); };
       document.getElementById('recNote').oninput = e => { draft.note = e.target.value; };
+
+      document.getElementById('btnRecSave').onclick = () => { haptic(); commitRecord(false); };
+      const againBtn = document.getElementById('btnRecAgain');
+      if (againBtn) againBtn.onclick = () => { haptic(); commitRecord(true); };
 
       body.querySelectorAll('[data-key]').forEach(btn => {
         btn.onclick = () => {
@@ -2439,47 +3139,9 @@ input, textarea {
             expr = '0';
           } else if (k === '⌫') {
             expr = expr.length > 1 ? expr.slice(0, -1) : '0';
-          } else if (k === '保存') {
-            const cents = evalExpr(expr);
-            if (cents <= 0) {
-              toast('请输入大于 0 的金额');
-              return;
-            }
-            if (draft.type === 'transfer') {
-              if (!draft.fromAccount || !draft.toAccount || draft.fromAccount === draft.toAccount) {
-                toast('请选择两个不同的账户');
-                return;
-              }
-            }
-            const rec = {
-              id: existing ? existing.id : uid('r'),
-              type: draft.type,
-              cat: draft.type === 'transfer' ? 'transfer' : draft.cat,
-              cents,
-              note: draft.note.trim(),
-              date: draft.date || todayStr(),
-              ts: existing ? existing.ts : Date.now()
-            };
-            if (draft.type === 'transfer') {
-              rec.fromAccount = draft.fromAccount;
-              rec.toAccount = draft.toAccount;
-            } else if (draft.account) {
-              rec.account = draft.account;
-              state.prefs.lastAccount = draft.account;
-            } else {
-              state.prefs.lastAccount = '';
-            }
-            if (isEdit) {
-              state.records = state.records.map(x => x.id === existing.id ? rec : x);
-            } else {
-              state.records.push(rec);
-              state.ledgerMonth = monthOf(rec.date);
-            }
-            persistAll();
-            closeSheet();
-            renderActiveTab();
-            toast(isEdit ? '已更新' : '已记一笔');
-            return;
+          } else if (k === '=') {
+            const c = evalExpr(expr);
+            expr = c > 0 ? (c / 100).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') : '0';
           } else if (k === '+' || k === '-') {
             const last = expr.slice(-1);
             if (last === '+' || last === '-') expr = expr.slice(0, -1) + k;
@@ -2548,17 +3210,90 @@ input, textarea {
       const fill = val === 0 ? 'var(--fill)' : (sel ? 'var(--orange)' : accent);
       const showLbl = isMonth ? (i === 0 || (i + 1) % 5 === 0 || i === bucketCount - 1) : true;
       const lbl = showLbl ? '<text x="' + (Number(x) + barW / 2).toFixed(1) + '" y="' + (svgH - 4) + '" text-anchor="middle" font-size="9.5" fill="var(--label-2)">' + (i + 1) + (isMonth ? '' : '月') + '</text>' : '';
-      return '<rect data-bar="' + i + '" x="' + x + '" y="' + y + '" width="' + barW.toFixed(1) + '" height="' + h + '" rx="2.5" fill="' + fill + '" style="cursor:pointer"/>' + lbl;
+      const delay = Math.min(260, i * 10);
+      return '<rect class="stat-bar" style="animation-delay:' + delay + 'ms;cursor:pointer" data-bar="' + i + '" x="' + x + '" y="' + y + '" width="' + barW.toFixed(1) + '" height="' + h + '" rx="2.5" fill="' + fill + '"/>' + lbl;
     }).join('');
 
     const barHint = state.selectedBarIdx >= 0 && state.selectedBarIdx < bucketCount
       ? (isMonth ? Number(state.statsMonth.slice(5, 7)) + '月' + (state.selectedBarIdx + 1) + '日' : (state.selectedBarIdx + 1) + '月') + ' · ¥' + fmtCents(buckets[state.selectedBarIdx])
       : '点击柱条查看具体金额';
 
+    // 环比上期对比 + 一句话摘要
+    const prevKey = isMonth ? shiftMonth(state.statsMonth, -1) : String(Number(state.statsYear) - 1);
+    let prevTotal = 0;
+    for (const r of state.records) {
+      if (r.type !== state.statsType) continue;
+      if (isMonth ? monthOf(r.date) === prevKey : r.date.startsWith(prevKey + '-')) prevTotal += r.cents;
+    }
+    const delta = computePeriodDelta(total, prevTotal);
+    const deltaLabel = prevTotal > 0
+      ? '较' + (isMonth ? '上月' : '去年') + ' ' + (delta.diff > 0 ? '+' : (delta.diff < 0 ? '-' : '')) + '¥' + fmtCents(Math.abs(delta.diff)) + ' (' + (delta.pct > 0 ? '+' : '') + delta.pct + '%)'
+      : '';
+    const deltaCls = state.statsType === 'income'
+      ? (delta.dir === 'up' ? 'down' : (delta.dir === 'down' ? 'up' : 'flat'))
+      : delta.dir;
+
     // 分类排行 + 环形图
     const catArr = Array.from(byCat.entries())
       .map(([k, cents]) => ({ cat: findCat(state.statsType, k), cents }))
       .sort((a, b) => b.cents - a.cents);
+
+    let summaryQuote = '';
+    if (total > 0 && catArr.length) {
+      const topCat = catArr[0];
+      const topPct = ((topCat.cents / total) * 100).toFixed(1);
+      let maxIdx = 0;
+      for (let i = 1; i < buckets.length; i++) if (buckets[i] > buckets[maxIdx]) maxIdx = i;
+      const peakLabel = isMonth ? (Number(state.statsMonth.slice(5, 7)) + '月' + (maxIdx + 1) + '日') : ((maxIdx + 1) + '月');
+      summaryQuote = (isMonth ? '本月' : '今年') + '共' + (state.statsType === 'income' ? '收入' : '支出') + ' ' + targetRecords.length + ' 笔，' +
+        esc(topCat.cat.n) + '占比最高（' + topPct + '%），单' + (isMonth ? '日' : '月') + '最高为 ' + peakLabel + ' ¥' + fmtCents(buckets[maxIdx]) + '。';
+    }
+
+    // 月度圆点消费热力图
+    let heatmapHtml = '';
+    if (isMonth) {
+      const [hy, hm] = state.statsMonth.split('-').map(Number);
+      const firstWd = (new Date(hy, hm - 1, 1).getDay() + 6) % 7; // 周一=0 .. 周日=6
+      const levels = computeHeatmapLevels(buckets);
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const lvStyles = isDark
+        ? [
+            { bg: 'var(--fill-2)', fg: 'var(--label-3)' },
+            { bg: 'rgba(10, 132, 255, 0.22)', fg: '#A8D4FF' },
+            { bg: 'rgba(10, 132, 255, 0.40)', fg: '#FFFFFF' },
+            { bg: 'rgba(10, 132, 255, 0.62)', fg: '#FFFFFF' },
+            { bg: 'rgba(10, 132, 255, 0.84)', fg: '#FFFFFF' },
+            { bg: '#0A84FF', fg: '#FFFFFF' }
+          ]
+        : [
+            { bg: 'var(--fill-2)', fg: 'var(--label-3)' },
+            { bg: 'rgba(0, 122, 255, 0.12)', fg: '#0055B3' },
+            { bg: 'rgba(0, 122, 255, 0.26)', fg: '#004799' },
+            { bg: 'rgba(0, 122, 255, 0.48)', fg: '#FFFFFF' },
+            { bg: 'rgba(0, 122, 255, 0.72)', fg: '#FFFFFF' },
+            { bg: '#007AFF', fg: '#FFFFFF' }
+          ];
+      let cells = '';
+      for (let e = 0; e < firstWd; e++) cells += '<span class="hm-cell empty"></span>';
+      for (let d = 1; d <= bucketCount; d++) {
+        const lv = levels[d - 1];
+        const st = lvStyles[lv];
+        const dStr = state.statsMonth + '-' + pad2(d);
+        cells += '<button class="hm-cell tnum" data-hm-date="' + dStr + '" style="background:' + st.bg + ';color:' + st.fg + '">' + d + '</button>';
+      }
+      heatmapHtml =
+        '<div class="ios-card-pad">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+            '<span style="font-size:14px;font-weight:600">' + (state.statsType === 'income' ? '每日收入热力图' : '每日消费热力图') + '</span>' +
+            '<span style="font-size:12px;color:var(--label-2)">点日期看明细</span>' +
+          '</div>' +
+          '<div class="hm-weekdays"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>' +
+          '<div class="hm-grid">' + cells + '</div>' +
+          '<div class="hm-legend"><span>少</span>' +
+            lvStyles.map(s => '<span class="hm-dot-mini" style="background:' + s.bg + '"></span>').join('') +
+          '<span>多</span></div>' +
+        '</div>';
+    }
 
     let donutSvg = '';
     if (total > 0) {
@@ -2572,7 +3307,7 @@ input, textarea {
       }).join('');
       donutSvg =
         '<div class="donut-layout">' +
-          '<svg width="112" height="112" viewBox="0 0 112 112" style="flex-shrink:0">' +
+          '<svg class="donut-svg" width="112" height="112" viewBox="0 0 112 112" style="flex-shrink:0">' +
             '<circle cx="56" cy="56" r="42" fill="none" stroke="var(--fill)" stroke-width="14"/>' +
             segs +
             '<text x="56" y="53" text-anchor="middle" font-size="10.5" fill="var(--label-2)">共' + targetRecords.length + '笔</text>' +
@@ -2628,16 +3363,42 @@ input, textarea {
         '</div>' +
       '</div>' +
       '<div class="ios-card-pad">' +
-        '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">' +
-          '<div><div class="hero-kicker">' + keyLabel + (state.statsType === 'income' ? '总收入' : '总支出') + '</div><div class="hero-big tnum" style="margin-bottom:2px">¥' + fmtCents(total) + '</div></div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px">' +
+          '<div><div class="hero-kicker">' + keyLabel + (state.statsType === 'income' ? '总收入' : '总支出') + '</div><div class="hero-big tnum" id="stHeroTotal" style="margin-bottom:2px">¥' + fmtCents(total) + '</div>' +
+            (deltaLabel ? '<span class="delta-pill tnum ' + deltaCls + '">' + esc(deltaLabel) + '</span>' : '') +
+          '</div>' +
           '<div style="text-align:right"><div class="hero-kicker">' + (isMonth ? '日均' : '月均') + '</div><div style="font-size:17px;font-weight:600" class="tnum">¥' + fmtCents(avg) + '</div></div>' +
         '</div>' +
         '<div class="chart-wrap"><svg viewBox="0 0 ' + svgW + ' ' + svgH + '" width="100%" id="statsBarSvg">' + barsSvg + '</svg></div>' +
         '<div style="font-size:12px;color:var(--label-2);text-align:center;margin-top:4px" class="tnum">' + barHint + '</div>' +
+        (summaryQuote ? '<div class="summary-quote">' + summaryQuote + '</div>' : '') +
       '</div>' +
+      heatmapHtml +
       (total > 0 ? '<div class="ios-card-pad"><div style="font-size:14px;font-weight:600;margin-bottom:8px">分类占比</div>' + donutSvg + '</div>' : '') +
       '<div class="group-header"><span>分类排行（点击看明细）</span><button class="sheet-act-btn" style="font-size:13px;padding:0" id="btnBudgetQuick">月预算设置</button></div>' +
       rankHtml;
+
+    animateMoney(document.getElementById('stHeroTotal'), 'statsTotal', total, '¥');
+
+    pane.querySelectorAll('[data-hm-date]').forEach(btn => {
+      btn.onclick = () => {
+        const dStr = btn.dataset.hmDate;
+        const dayRecs = state.records.filter(r => r.date === dStr && r.type === state.statsType);
+        if (!dayRecs.length) { toast(dStr.slice(5) + ' 暂无记录'); return; }
+        haptic();
+        openSheet(esc(fmtDateCN(dStr)), '',
+          '<div class="ios-card">' + dayRecs.map(r => renderRecordRow(r, true)).join('') + '</div>',
+          body => {
+            body.querySelectorAll('[data-rec-id]').forEach(el => {
+              el.onclick = () => {
+                const rec = state.records.find(x => x.id === el.dataset.recId);
+                if (rec) openRecordDrawer(rec);
+              };
+            });
+          }
+        );
+      };
+    });
 
     document.getElementById('stPrev').onclick = () => {
       state.selectedBarIdx = -1;
@@ -2665,7 +3426,7 @@ input, textarea {
         const cat = findCat(state.statsType, ck);
         const list = targetRecords.filter(r => r.cat === ck).sort((a, b) => (a.date < b.date ? 1 : -1));
         openSheet(esc(cat.n) + '明细', '',
-          '<div class="ios-card">' + list.map(r => renderRecordRow(r)).join('') + '</div>',
+          '<div class="ios-card">' + list.map(r => renderRecordRow(r, true)).join('') + '</div>',
           body => {
             body.querySelectorAll('[data-rec-id]').forEach(el => {
               el.onclick = () => {
@@ -2711,7 +3472,7 @@ input, textarea {
       '</div>' +
       '<div class="hero-card">' +
         '<div class="hero-top"><span class="hero-kicker">净资产</span><span class="hero-kicker">余额跟随流水自动变动</span></div>' +
-        '<div class="hero-big tnum">' + maskMoney((summary.net < 0 ? '-¥' : '¥') + fmtCents(Math.abs(summary.net))) + '</div>' +
+        '<div class="hero-big tnum" id="astHeroNet">' + maskMoney((summary.net < 0 ? '-¥' : '¥') + fmtCents(Math.abs(summary.net))) + '</div>' +
         '<div class="hero-metrics" style="grid-template-columns:repeat(2,1fr)">' +
           '<div><div class="hero-metric-lbl">总资产</div><div class="hero-metric-val tnum">' + maskMoney('¥' + fmtCents(summary.total)) + '</div></div>' +
           '<div><div class="hero-metric-lbl">负债/待还</div><div class="hero-metric-val tnum" style="color:var(--red)">' + maskMoney('¥' + fmtCents(summary.debt)) + '</div></div>' +
@@ -2740,6 +3501,10 @@ input, textarea {
           '</div>';
         }).join('') +
       '</div>';
+
+    if (!state.prefs.hideAssets) {
+      animateMoney(document.getElementById('astHeroNet'), 'assetsNet', summary.net, '¥');
+    }
 
     document.getElementById('btnTransfer').onclick = () => {
       openRecordDrawer({
@@ -2772,7 +3537,7 @@ input, textarea {
       '</div>' +
       '<div class="group-header"><span>最近关联流水</span></div>' +
       (relRecs.length
-        ? '<div class="ios-card">' + relRecs.map(r => renderRecordRow(r)).join('') + '</div>'
+        ? '<div class="ios-card">' + relRecs.map(r => renderRecordRow(r, true)).join('') + '</div>'
         : '<div class="ios-card"><div class="empty-state"><div class="empty-sub">暂无关联流水</div></div></div>'),
       body => {
         document.getElementById('acctEditBtn').onclick = () => openAccountEditor(acc);
@@ -2895,11 +3660,15 @@ input, textarea {
 
     visible.sort((a, b) => {
       if (a.done !== b.done) return a.done ? 1 : -1;
+      if (!a.done) {
+        if (!!a.manualOrder !== !!b.manualOrder) return a.manualOrder ? -1 : 1;
+        if (a.manualOrder && b.manualOrder && a.order !== b.order) return a.order - b.order;
+      }
       if (a.starred !== b.starred) return a.starred ? -1 : 1;
       if (a.due && b.due && a.due !== b.due) return a.due < b.due ? -1 : 1;
       if (a.due && !b.due) return -1;
       if (!a.due && b.due) return 1;
-      return (a.order || 0) - (b.order || 0) || (b.createdAt - a.createdAt);
+      return (b.createdAt || 0) - (a.createdAt || 0);
     });
 
     const tiles = [
@@ -2908,6 +3677,23 @@ input, textarea {
       { id: 'all',       name: '全部', cnt: cntAll,   bg: 'var(--label-2)',ico: 'list' },
       { id: 'starred',   name: '星标', cnt: cntStar,  bg: 'var(--orange)', ico: 'star' }
     ];
+
+    function deadlineBadge(t) {
+      if (!t.due) return '';
+      if (t.done) return '<span class="task-tag">' + esc(t.due + (t.time ? ' ' + t.time : '')) + '</span>';
+      const diffDays = Math.round((new Date(t.due + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000);
+      let cls = '', barColor = 'var(--label-3)', suffix = '';
+      if (diffDays < 0) { cls = 'overdue'; barColor = 'var(--red)'; suffix = ' · 逾期' + (-diffDays) + '天'; }
+      else if (diffDays === 0) { cls = 'today'; barColor = '#FF6B35'; suffix = ' · 今天'; }
+      else if (diffDays <= 3) { barColor = 'var(--orange)'; suffix = ' · 剩' + diffDays + '天'; }
+      else if (diffDays <= 7) { barColor = 'var(--tint)'; suffix = ' · 剩' + diffDays + '天'; }
+      return {
+        bar: '<span class="task-urg-bar" style="background:' + barColor + '"></span>',
+        tag: '<span class="task-tag ' + cls + '">' + esc(t.due + (t.time ? ' ' + t.time : '') + suffix) + '</span>'
+      };
+    }
+
+    const canReorder = state.taskFilter !== 'done' && !state.taskQuery.trim() && visible.length > 1;
 
     pane.innerHTML =
       '<div class="large-title-wrap">' +
@@ -2930,35 +3716,42 @@ input, textarea {
         state.lists.map(l => '<button class="ios-chip' + (state.taskListId === l.id ? ' active' : '') + '" data-tl="' + esc(l.id) + '">' + esc(l.name) + '</button>').join('') +
         '<button class="ios-chip" id="btnNewList">+ 新建清单</button>' +
       '</div>' +
+      '<div class="quick-task-bar">' +
+        '<input id="quickTaskInp" type="text" placeholder="一句话快记，如：明天下午3点交作业">' +
+        '<button class="quick-task-send" id="quickTaskSend" aria-label="添加">' + svg('send') + '</button>' +
+      '</div>' +
       '<div class="search-box">' +
         svg('search') +
         '<input id="taskSearchInp" type="search" placeholder="搜索待办标题或备注..." value="' + esc(state.taskQuery) + '">' +
         (state.taskQuery ? '<button class="search-clear" id="taskSearchClr">×</button>' : '') +
       '</div>' +
       (visible.length
-        ? '<div class="ios-card">' + visible.map(t => {
+        ? '<div class="ios-card" id="taskListCard">' + visible.map(t => {
             const subs = subMap.get(t.id) || [];
             const subDone = subs.filter(s => s.done).length;
-            const isOverdue = !t.done && t.due && t.due < today;
-            const isToday = !t.done && t.due === today;
-            const dueCls = isOverdue ? 'overdue' : (isToday ? 'today' : '');
+            const dl = deadlineBadge(t);
             const listObj = state.lists.find(l => l.id === t.listId);
-            return '<div class="task-row">' +
-              '<button class="task-check' + (t.done ? ' done' : '') + '" data-chk="' + esc(t.id) + '">' + (t.done ? svg('check') : '') + '</button>' +
-              '<div class="task-body" data-tid="' + esc(t.id) + '">' +
-                '<div class="task-title' + (t.done ? ' done' : '') + '">' + esc(t.title) + '</div>' +
-                (t.note ? '<div class="task-note">' + esc(t.note) + '</div>' : '') +
-                '<div class="task-meta">' +
-                  (t.due ? '<span class="task-tag ' + dueCls + '">' + esc(t.due + (t.time ? ' ' + t.time : '')) + '</span>' : '') +
-                  (t.rrule ? '<span class="task-tag">' + svg('repeat') + '重复</span>' : '') +
-                  (subs.length ? '<span class="task-tag">' + subDone + '/' + subs.length + ' 子任务</span>' : '') +
-                  (state.taskListId === 'all' && listObj && listObj.id !== 'inbox' ? '<span class="task-tag">' + esc(listObj.name) + '</span>' : '') +
+            return '<div class="swipe-wrap task-wrap" data-swipe-id="' + esc(t.id) + '" data-task-id="' + esc(t.id) + '">' +
+              '<button class="swipe-del-btn" aria-label="删除">删除</button>' +
+              '<div class="task-row swipe-fg">' +
+                (dl && dl.bar ? dl.bar : '') +
+                '<button class="task-check' + (t.done ? ' done' : '') + '" data-chk="' + esc(t.id) + '">' + (t.done ? svg('check') : '') + '</button>' +
+                '<div class="task-body" data-tid="' + esc(t.id) + '">' +
+                  '<div class="task-title' + (t.done ? ' done' : '') + '">' + esc(t.title) + '</div>' +
+                  (t.note ? '<div class="task-note">' + esc(t.note) + '</div>' : '') +
+                  '<div class="task-meta">' +
+                    (typeof dl === 'string' ? dl : (dl && dl.tag ? dl.tag : '')) +
+                    (t.rrule ? '<span class="task-tag">' + svg('repeat') + '重复</span>' : '') +
+                    (subs.length ? '<span class="task-tag">' + subDone + '/' + subs.length + ' 子任务</span>' : '') +
+                    (state.taskListId === 'all' && listObj && listObj.id !== 'inbox' ? '<span class="task-tag">' + esc(listObj.name) + '</span>' : '') +
+                  '</div>' +
                 '</div>' +
+                '<button class="star-btn' + (t.starred ? ' starred' : '') + '" data-star="' + esc(t.id) + '">' + svg('star') + '</button>' +
+                (canReorder ? '<button class="grip-btn" data-grip="' + esc(t.id) + '" aria-label="拖动排序">' + svg('grip') + '</button>' : '') +
               '</div>' +
-              '<button class="star-btn' + (t.starred ? ' starred' : '') + '" data-star="' + esc(t.id) + '">' + svg('star') + '</button>' +
             '</div>';
           }).join('') + '</div>'
-        : '<div class="ios-card"><div class="empty-state">' + svg('check') + '<div class="empty-title">暂无待办事项</div><div class="empty-sub">点右下角「+」新建提醒</div></div></div>');
+        : '<div class="ios-card"><div class="empty-state">' + svg('check') + '<div class="empty-title">暂无待办事项</div><div class="empty-sub">在上方输入或点右下角「+」新建提醒</div></div></div>');
 
     pane.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { state.taskFilter = b.dataset.tf; renderTasks(); });
     pane.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { state.taskListId = b.dataset.tl; renderTasks(); });
@@ -2967,6 +3760,31 @@ input, textarea {
       renderTasks();
     };
     document.getElementById('btnNewList').onclick = openNewListModal;
+
+    function submitQuickTask() {
+      const inp = document.getElementById('quickTaskInp');
+      const raw = inp.value.trim();
+      if (!raw) return;
+      haptic();
+      const parsed = parseQuickTask(raw);
+      const t = normTask({
+        id: uid('t'),
+        listId: state.taskListId !== 'all' ? state.taskListId : 'inbox',
+        title: parsed.title,
+        due: parsed.due || (state.taskFilter === 'today' ? today : ''),
+        time: parsed.time,
+        starred: state.taskFilter === 'starred'
+      });
+      state.tasks.push(t);
+      persistAll();
+      inp.value = '';
+      renderTasks();
+      toast(t.due ? ('已添加 · ' + t.due + (t.time ? ' ' + t.time : '')) : '已添加待办');
+    }
+    document.getElementById('quickTaskSend').onclick = submitQuickTask;
+    document.getElementById('quickTaskInp').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); submitQuickTask(); }
+    });
 
     const tInp = document.getElementById('taskSearchInp');
     tInp.oninput = () => { state.taskQuery = tInp.value; renderTasks(); setTimeout(() => { const i = document.getElementById('taskSearchInp'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 0); };
@@ -2978,11 +3796,20 @@ input, textarea {
         haptic();
         const t = state.tasks.find(x => x.id === b.dataset.chk);
         if (!t) return;
-        t.done = !t.done;
-        t.doneAt = t.done ? Date.now() : 0;
+        const willDone = !t.done;
+        t.done = willDone;
+        t.doneAt = willDone ? Date.now() : 0;
         t.updatedAt = Date.now();
         persistAll();
-        renderTasks();
+        if (willDone) {
+          b.classList.add('done', 'animating');
+          b.innerHTML = svg('check');
+          const titleEl = b.closest('.task-row')?.querySelector('.task-title');
+          if (titleEl) titleEl.classList.add('done');
+          setTimeout(() => renderTasks(), 260);
+        } else {
+          renderTasks();
+        }
       };
     });
     pane.querySelectorAll('[data-star]').forEach(b => {
@@ -2998,10 +3825,78 @@ input, textarea {
     });
     pane.querySelectorAll('[data-tid]').forEach(el => {
       el.onclick = () => {
+        const fg = el.closest('.swipe-fg');
+        if (fg && fg.dataset.open === '1') { fg.style.transform = ''; fg.dataset.open = '0'; return; }
         const t = state.tasks.find(x => x.id === el.dataset.tid);
         if (t) openTaskDrawer(t);
       };
     });
+
+    bindSwipeRows(pane, id => {
+      haptic();
+      state.tasks = state.tasks.filter(x => x.id !== id && x.parentId !== id);
+      persistAll();
+      renderTasks();
+      toast('已删除待办');
+    });
+
+    // 拖动手柄排序
+    const card = document.getElementById('taskListCard');
+    if (card && canReorder) {
+      card.querySelectorAll('[data-grip]').forEach(grip => {
+        grip.addEventListener('touchstart', startEvent => {
+          if (startEvent.touches.length !== 1) return;
+          startEvent.preventDefault();
+          haptic();
+          const wrap = grip.closest('.swipe-wrap');
+          if (!wrap) return;
+          const items = Array.from(card.querySelectorAll('.swipe-wrap'));
+          const startY = startEvent.touches[0].clientY;
+          const rect = wrap.getBoundingClientRect();
+          const rowH = rect.height || 58;
+          let curIdx = items.indexOf(wrap);
+          wrap.classList.add('task-dragging');
+
+          function onMove(ev) {
+            if (!ev.touches || ev.touches.length !== 1) return;
+            ev.preventDefault();
+            const dy = ev.touches[0].clientY - startY;
+            wrap.style.transform = 'translateY(' + dy + 'px) scale(1.02)';
+            const targetIdx = Math.max(0, Math.min(items.length - 1, curIdx + Math.round(dy / rowH)));
+            items.forEach((other, idx) => {
+              if (other === wrap) return;
+              let shift = 0;
+              if (curIdx < targetIdx && idx > curIdx && idx <= targetIdx) shift = -rowH;
+              else if (curIdx > targetIdx && idx >= targetIdx && idx < curIdx) shift = rowH;
+              other.style.transition = 'transform 0.18s var(--ease-ios)';
+              other.style.transform = shift ? 'translateY(' + shift + 'px)' : '';
+            });
+          }
+
+          function onEnd(ev) {
+            document.removeEventListener('touchmove', onMove);
+            document.removeEventListener('touchend', onEnd);
+            wrap.classList.remove('task-dragging');
+            const endY = ev.changedTouches && ev.changedTouches[0] ? ev.changedTouches[0].clientY : startY;
+            const targetIdx = Math.max(0, Math.min(items.length - 1, curIdx + Math.round((endY - startY) / rowH)));
+            items.forEach(o => { o.style.transform = ''; o.style.transition = ''; });
+            if (targetIdx !== curIdx) {
+              const moved = visible.splice(curIdx, 1)[0];
+              visible.splice(targetIdx, 0, moved);
+              visible.forEach((t, idx) => {
+                t.manualOrder = true;
+                t.order = (idx + 1) * 10;
+              });
+              persistAll();
+              renderTasks();
+            }
+          }
+
+          document.addEventListener('touchmove', onMove, { passive: false });
+          document.addEventListener('touchend', onEnd);
+        }, { passive: false });
+      });
+    }
   }
 
   function openNewListModal() {
@@ -3096,13 +3991,25 @@ input, textarea {
           btn.textContent = draft.starred ? '已标星' : '未标星';
         };
         document.getElementById('saveTaskBtn').onclick = () => {
-          const title = document.getElementById('tskTitle').value.trim();
-          if (!title) { toast('请输入待办标题'); return; }
+          const rawTitle = document.getElementById('tskTitle').value.trim();
+          if (!rawTitle) { toast('请输入待办标题'); return; }
+          let title = rawTitle;
+          let dueVal = document.getElementById('tskDue').value || '';
+          let timeVal = document.getElementById('tskTime').value || '';
+          if (!isEdit) {
+            const p = parseQuickTask(rawTitle);
+            if (p.due || p.time) {
+              title = p.title;
+              if (p.due && !dueVal) dueVal = p.due;
+              else if (p.due && state.taskFilter === 'today') dueVal = p.due;
+              if (p.time && !timeVal) timeVal = p.time;
+            }
+          }
           draft.title = title;
           draft.note = document.getElementById('tskNote').value.trim();
           draft.listId = document.getElementById('tskList').value || 'inbox';
-          draft.due = document.getElementById('tskDue').value || '';
-          draft.time = document.getElementById('tskTime').value || '';
+          draft.due = dueVal;
+          draft.time = timeVal;
           draft.updatedAt = Date.now();
           if (isEdit) {
             state.tasks = state.tasks.map(x => x.id === existing.id ? draft : x);
@@ -3439,6 +4346,8 @@ input, textarea {
     }
     setTimeout(checkOtaSilent, 1800);
   }
+
+  window.__testHelpers = { parseQuickTask, getSmartNoteTags, computeHeatmapLevels, computePeriodDelta, state };
 
   init();
 })();
