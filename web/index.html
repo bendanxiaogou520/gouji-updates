@@ -418,6 +418,41 @@ input, textarea {
   opacity: 0.9;
 }
 
+@keyframes assetReveal {
+  0% { opacity: 0.25; filter: blur(6px); transform: translateY(3px); }
+  100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+.asset-reveal {
+  animation: assetReveal 0.36s var(--ease-ios);
+}
+
+.ast-trend-wrap {
+  position: relative;
+  padding: 14px 14px 10px;
+}
+
+.ast-trend-blur {
+  filter: blur(6px);
+  opacity: 0.35;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ast-trend-mask-pill {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .smart-fab .svg-ico {
   width: 26px;
   height: 26px;
@@ -2316,11 +2351,12 @@ input, textarea {
   }
 
   const lastMoneyMap = new Map();
-  function animateMoney(el, key, targetCents, prefix) {
+  function animateMoney(el, key, targetCents, prefix, opts) {
     if (!el) return;
     const pfx = prefix || '¥';
     const target = Math.round(Number(targetCents || 0));
-    const prev = lastMoneyMap.has(key) ? lastMoneyMap.get(key) : target;
+    const hasFrom = opts && opts.from !== undefined;
+    const prev = hasFrom ? Math.round(Number(opts.from)) : (lastMoneyMap.has(key) ? lastMoneyMap.get(key) : target);
     lastMoneyMap.set(key, target);
     const fmt = v => (v < 0 ? '-' + pfx + fmtCents(-v) : pfx + fmtCents(v));
     if (prev === target || typeof requestAnimationFrame !== 'function') {
@@ -2328,7 +2364,7 @@ input, textarea {
       return;
     }
     const start = Date.now();
-    const dur = 360;
+    const dur = (opts && opts.duration) ? opts.duration : 360;
     function step() {
       const t = Math.min(1, (Date.now() - start) / dur);
       const eased = 1 - Math.pow(1 - t, 3);
@@ -2623,6 +2659,7 @@ input, textarea {
       customCats: { expense: [], income: [] }
     },
     hideAssets: true,
+    assetJustRevealed: false,
     ledgerMonth: todayStr().slice(0, 7),
     ledgerSearchOpen: false,
     ledgerQuery: '',
@@ -2665,15 +2702,17 @@ input, textarea {
     }
 
     const tsk = readJson(KEYS.TASKS, null);
-    if (tsk && Array.isArray(tsk.lists) && tsk.lists.length) {
-      state.lists = tsk.lists.map(l => ({ id: String(l.id), name: String(l.name || '清单') }));
-    } else {
-      state.lists = [{ id: 'inbox', name: '我的任务' }];
-    }
-    if (!state.lists.some(l => l.id === 'inbox')) {
-      state.lists.unshift({ id: 'inbox', name: '我的任务' });
-    }
-    state.tasks = (tsk && Array.isArray(tsk.tasks)) ? tsk.tasks.map(normTask).filter(Boolean) : [];
+    const hadExtraLists = !!(tsk && Array.isArray(tsk.lists) && (tsk.lists.length !== 1 || !tsk.lists[0] || tsk.lists[0].id !== 'inbox'));
+    state.lists = [{ id: 'inbox', name: '我的任务' }];
+    let hadNonInboxTask = false;
+    state.tasks = (tsk && Array.isArray(tsk.tasks)) ? tsk.tasks.map(normTask).filter(Boolean).map(t => {
+      if (t.listId !== 'inbox') {
+        hadNonInboxTask = true;
+        t.listId = 'inbox';
+      }
+      return t;
+    }) : [];
+    state.taskListId = 'all';
 
     const p = readJson(KEYS.PREFS, null);
     if (p && typeof p === 'object') {
@@ -2688,8 +2727,9 @@ input, textarea {
       };
     }
     state.hideAssets = true;
+    state.assetJustRevealed = false;
 
-    if (migrateToSingleAsset()) {
+    if (migrateToSingleAsset() || hadExtraLists || hadNonInboxTask) {
       persistAll(true);
     }
 
@@ -3265,7 +3305,9 @@ input, textarea {
       slot.innerHTML = '<button class="nav-tint-btn" id="btnHideAssets" aria-label="隐藏金额">' + svg(state.hideAssets ? 'eyeOff' : 'eye') + '</button>';
       document.getElementById('btnHideAssets').onclick = () => {
         haptic();
+        const revealing = state.hideAssets;
         state.hideAssets = !state.hideAssets;
+        state.assetJustRevealed = revealing;
         renderNavLeft();
         renderAssets();
       };
@@ -4014,22 +4056,86 @@ input, textarea {
   }
 
   /* ======================== 11. Tab 3: 资产 (Assets) ======================== */
+  function computeAssetTrend(monthsCount) {
+    const count = monthsCount || 6;
+    const curYm = todayStr().slice(0, 7);
+    const arr = [];
+    for (let i = count - 1; i >= 0; i--) {
+      const ym = shiftMonth(curYm, -i);
+      const [y, m] = ym.split('-').map(Number);
+      arr.push({ ym, y, m, inc: 0, exp: 0, net: 0, balance: 0, hasRecords: false });
+    }
+    const map = new Map(arr.map(x => [x.ym, x]));
+    for (const r of state.records) {
+      if (r.type === 'transfer') continue;
+      const item = map.get(monthOf(r.date));
+      if (!item) continue;
+      item.hasRecords = true;
+      if (r.type === 'income') item.inc += r.cents;
+      else if (r.type === 'expense') item.exp += r.cents;
+    }
+    for (const item of arr) {
+      item.net = item.inc - item.exp;
+    }
+    const curNet = calcNetAssets().net;
+    arr[arr.length - 1].balance = curNet;
+    for (let i = arr.length - 2; i >= 0; i--) {
+      arr[i].balance = arr[i + 1].balance - arr[i + 1].net;
+    }
+    return arr;
+  }
+
   function renderAssets() {
     const pane = document.getElementById('pane-assets');
     const summary = calcNetAssets();
     const curYm = todayStr().slice(0, 7);
-    let monthInc = 0, monthExp = 0;
-    for (const r of state.records) {
-      if (r.type === 'transfer' || monthOf(r.date) !== curYm) continue;
-      if (r.type === 'income') monthInc += r.cents;
-      else if (r.type === 'expense') monthExp += r.cents;
-    }
-    const monthNet = monthInc - monthExp;
-    const recentRecs = state.records
-      .filter(r => r.type !== 'transfer')
+    const trend = computeAssetTrend(6);
+    const curMonthObj = trend[trend.length - 1] || { inc: 0, exp: 0, net: 0 };
+    const monthInc = curMonthObj.inc;
+    const monthNet = curMonthObj.net;
+    const revealCls = (!state.hideAssets && state.assetJustRevealed) ? ' asset-reveal' : '';
+
+    // 6-month trend SVG coordinates
+    const vals = trend.map(t => t.balance);
+    const minV = Math.min(...vals);
+    const maxV = Math.max(...vals);
+    const span = maxV - minV;
+    const pts = trend.map((t, i) => {
+      const x = 26 + (i * (268 / Math.max(1, trend.length - 1)));
+      const y = span === 0 ? 58 : (92 - ((t.balance - minV) / span) * 64);
+      return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, item: t };
+    });
+    const linePts = pts.map(p => p.x + ',' + p.y).join(' ');
+    const areaPts = pts[0].x + ',102 ' + linePts + ' ' + pts[pts.length - 1].x + ',102';
+    const firstPt = pts[0];
+    const lastPt = pts[pts.length - 1];
+    const fmtShortBalance = c => (c < 0 ? '-¥' : '¥') + fmtYuanShort(Math.abs(c));
+
+    const trendSvgHtml =
+      '<svg viewBox="0 0 320 126" width="100%" height="126" style="display:block;overflow:visible">' +
+        '<defs>' +
+          '<linearGradient id="astAreaGrad" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0%" stop-color="var(--tint)" stop-opacity="0.22"/>' +
+            '<stop offset="100%" stop-color="var(--tint)" stop-opacity="0.01"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        '<line x1="20" y1="102" x2="300" y2="102" stroke="var(--sep)" stroke-width="0.75"/>' +
+        '<polygon points="' + areaPts + '" fill="url(#astAreaGrad)"/>' +
+        '<polyline points="' + linePts + '" fill="none" stroke="var(--tint)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        pts.map((p, idx) =>
+          '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + (idx === pts.length - 1 ? 4.2 : 2.8) + '" fill="' + (idx === pts.length - 1 ? 'var(--tint)' : 'var(--surface)') + '" stroke="var(--tint)" stroke-width="2"/>'
+        ).join('') +
+        '<text x="' + firstPt.x + '" y="' + Math.max(12, firstPt.y - 9) + '" text-anchor="start" font-size="10.5" font-weight="600" fill="var(--label-2)">' + esc(fmtShortBalance(firstPt.item.balance)) + '</text>' +
+        '<text x="' + lastPt.x + '" y="' + Math.max(12, lastPt.y - 9) + '" text-anchor="end" font-size="10.5" font-weight="600" fill="var(--tint)">' + esc(fmtShortBalance(lastPt.item.balance)) + '</text>' +
+        pts.map(p =>
+          '<text x="' + p.x + '" y="119" text-anchor="middle" font-size="10.5" fill="var(--label-3)">' + p.item.m + '月</text>'
+        ).join('') +
+      '</svg>';
+
+    const monthRows = trend
       .slice()
-      .sort((a, b) => (a.date < b.date ? 1 : (a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0))))
-      .slice(0, 15);
+      .reverse()
+      .filter(m => m.hasRecords || m.ym === curYm);
 
     pane.innerHTML =
       '<div class="large-title-wrap">' +
@@ -4041,37 +4147,50 @@ input, textarea {
           '<span class="hero-kicker">总资产</span>' +
           '<span class="hero-kicker">' + (state.hideAssets ? '点左上角眼睛查看' : '余额跟随流水自动变动') + '</span>' +
         '</div>' +
-        '<div class="hero-big tnum" id="astHeroNet">' + maskMoney((summary.net < 0 ? '-¥' : '¥') + fmtCents(Math.abs(summary.net))) + '</div>' +
+        '<div class="hero-big tnum' + revealCls + '" id="astHeroNet">' + maskMoney((summary.net < 0 ? '-¥' : '¥') + fmtCents(Math.abs(summary.net))) + '</div>' +
         '<div class="hero-metrics" style="grid-template-columns:repeat(2,1fr)">' +
-          '<div><div class="hero-metric-lbl">本月收入</div><div class="hero-metric-val tnum" style="color:var(--green)">' + maskMoney('¥' + fmtCents(monthInc)) + '</div></div>' +
-          '<div><div class="hero-metric-lbl">本月结余</div><div class="hero-metric-val tnum">' + maskMoney((monthNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(monthNet))) + '</div></div>' +
+          '<div><div class="hero-metric-lbl">本月收入</div><div class="hero-metric-val tnum' + revealCls + '" style="color:var(--green)">' + maskMoney('¥' + fmtCents(monthInc)) + '</div></div>' +
+          '<div><div class="hero-metric-lbl">本月结余</div><div class="hero-metric-val tnum' + revealCls + '">' + maskMoney((monthNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(monthNet))) + '</div></div>' +
         '</div>' +
       '</div>' +
       '<button class="ios-btn primary" id="btnCalibrateTotal" style="margin-bottom:16px">一键校准总余额</button>' +
-      '<div class="group-header"><span>最近变动流水</span><span class="tnum">' + recentRecs.length + ' 笔</span></div>' +
-      (recentRecs.length
-        ? '<div class="ios-card">' + recentRecs.map(r => renderRecordRow(r, false)).join('') + '</div>'
-        : '<div class="ios-card"><div class="empty-state"><div class="empty-sub">暂无收支流水</div></div></div>');
+      '<div class="group-header"><span>近 6 个月存款走势</span><span class="tnum">' + (state.hideAssets ? '已隐藏' : (lastPt.item.balance - firstPt.item.balance >= 0 ? '+' : '-') + '¥' + fmtYuanShort(Math.abs(lastPt.item.balance - firstPt.item.balance))) + '</span></div>' +
+      '<div class="ios-card">' +
+        '<div class="ast-trend-wrap">' +
+          '<div class="' + (state.hideAssets ? 'ast-trend-blur' : revealCls.trim()) + '">' + trendSvgHtml + '</div>' +
+          (state.hideAssets ? '<div class="ast-trend-mask-pill">点击左上角眼睛查看走势</div>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="group-header"><span>历月结余复盘</span><span class="tnum">' + monthRows.length + ' 个月</span></div>' +
+      '<div class="ios-card">' +
+        monthRows.map(m => {
+          const isPos = m.net >= 0;
+          return '<div class="ios-row plain">' +
+            '<div class="row-main">' +
+              '<div class="row-title tnum">' + m.y + '年' + m.m + '月' + (m.ym === curYm ? ' <span style="font-size:11.5px;color:var(--tint);font-weight:500">本月</span>' : '') + '</div>' +
+              '<div class="row-sub tnum">收 ' + maskMoney('¥' + fmtCents(m.inc)) + ' · 支 ' + maskMoney('¥' + fmtCents(m.exp)) + '</div>' +
+            '</div>' +
+            '<div class="amt-col">' +
+              '<div class="amt-val tnum' + revealCls + '" style="color:' + (isPos ? 'var(--green)' : 'var(--red)') + '">' + maskMoney((isPos ? '+' : '-') + '¥' + fmtCents(Math.abs(m.net))) + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+      '</div>';
 
     if (!state.hideAssets) {
-      animateMoney(document.getElementById('astHeroNet'), 'assetsNet', summary.net, '¥');
+      const heroEl = document.getElementById('astHeroNet');
+      if (state.assetJustRevealed) {
+        animateMoney(heroEl, 'assetsNet', summary.net, '¥', { from: Math.round(summary.net * 0.72), duration: 480 });
+        state.assetJustRevealed = false;
+      } else {
+        animateMoney(heroEl, 'assetsNet', summary.net, '¥');
+      }
     }
 
     document.getElementById('btnCalibrateTotal').onclick = () => {
       haptic();
       openCalibrateTotalModal();
     };
-    pane.querySelectorAll('[data-rec-id]').forEach(row => {
-      row.onclick = () => {
-        if (row.dataset.open === '1') { closeSwipeFg(row, false); return; }
-        const rec = state.records.find(x => x.id === row.dataset.recId);
-        if (rec) openRecordDrawer(rec);
-      };
-    });
-    bindSwipeRows(pane, id => {
-      haptic();
-      deleteRecordWithUndo(id);
-    });
   }
 
   function openCalibrateTotalModal() {
@@ -4127,7 +4246,6 @@ input, textarea {
     const cntStar = topTasks.filter(t => !t.done && t.starred).length;
 
     let visible = topTasks.filter(t => {
-      if (state.taskListId !== 'all' && t.listId !== state.taskListId) return false;
       if (state.taskFilter === 'today') return !t.done && t.due && t.due <= today;
       if (state.taskFilter === 'scheduled') return !t.done && !!t.due;
       if (state.taskFilter === 'starred') return !t.done && t.starred;
@@ -4193,11 +4311,6 @@ input, textarea {
           '</button>'
         ).join('') +
       '</div>' +
-      '<div class="chip-scroll">' +
-        '<button class="ios-chip' + (state.taskListId === 'all' ? ' active' : '') + '" data-tl="all">全部清单</button>' +
-        state.lists.map(l => '<button class="ios-chip' + (state.taskListId === l.id ? ' active' : '') + '" data-tl="' + esc(l.id) + '">' + esc(l.name) + '</button>').join('') +
-        '<button class="ios-chip" id="btnNewList">+ 新建清单</button>' +
-      '</div>' +
       '<div class="quick-task-bar">' +
         '<input id="quickTaskInp" type="text" placeholder="一句话快记，如：明天下午3点交作业">' +
         '<button class="quick-task-send" id="quickTaskSend" aria-label="添加">' + svg('send') + '</button>' +
@@ -4212,7 +4325,6 @@ input, textarea {
             const subs = subMap.get(t.id) || [];
             const subDone = subs.filter(s => s.done).length;
             const dl = deadlineBadge(t);
-            const listObj = state.lists.find(l => l.id === t.listId);
             return '<div class="swipe-wrap task-wrap" data-swipe-id="' + esc(t.id) + '" data-task-id="' + esc(t.id) + '">' +
               '<button class="swipe-del-btn" aria-label="删除">删除</button>' +
               '<div class="task-row swipe-fg">' +
@@ -4225,7 +4337,6 @@ input, textarea {
                     (typeof dl === 'string' ? dl : (dl && dl.tag ? dl.tag : '')) +
                     (t.rrule ? '<span class="task-tag">' + svg('repeat') + '重复</span>' : '') +
                     (subs.length ? '<span class="task-tag">' + subDone + '/' + subs.length + ' 子任务</span>' : '') +
-                    (state.taskListId === 'all' && listObj && listObj.id !== 'inbox' ? '<span class="task-tag">' + esc(listObj.name) + '</span>' : '') +
                   '</div>' +
                 '</div>' +
                 '<button class="star-btn' + (t.starred ? ' starred' : '') + '" data-star="' + esc(t.id) + '">' + svg('star') + '</button>' +
@@ -4236,12 +4347,10 @@ input, textarea {
         : '<div class="ios-card"><div class="empty-state">' + svg('check') + '<div class="empty-title">暂无待办事项</div><div class="empty-sub">在上方输入或点右下角「+」新建提醒</div></div></div>');
 
     pane.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { state.taskFilter = b.dataset.tf; renderTasks(); });
-    pane.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { state.taskListId = b.dataset.tl; renderTasks(); });
     document.getElementById('btnToggleDone').onclick = () => {
       state.taskFilter = state.taskFilter === 'done' ? 'all' : 'done';
       renderTasks();
     };
-    document.getElementById('btnNewList').onclick = openNewListModal;
 
     function submitQuickTask() {
       const inp = document.getElementById('quickTaskInp');
@@ -4251,7 +4360,7 @@ input, textarea {
       const parsed = parseQuickTask(raw);
       const t = normTask({
         id: uid('t'),
-        listId: state.taskListId !== 'all' ? state.taskListId : 'inbox',
+        listId: 'inbox',
         title: parsed.title,
         due: parsed.due || (state.taskFilter === 'today' ? today : ''),
         time: parsed.time,
@@ -4378,30 +4487,11 @@ input, textarea {
     }
   }
 
-  function openNewListModal() {
-    openSheet('新建待办清单', '<button class="sheet-act-btn" id="saveListBtn">创建</button>',
-      '<div class="form-card"><div class="form-row"><span class="form-lbl">清单名称</span><input class="form-input" type="text" id="newListInp" placeholder="如：课程作业、考试"></div></div>',
-      () => {
-        document.getElementById('saveListBtn').onclick = () => {
-          const name = document.getElementById('newListInp').value.trim();
-          if (!name) { toast('请输入清单名称'); return; }
-          const id = uid('lst');
-          state.lists.push({ id, name });
-          state.taskListId = id;
-          persistAll();
-          closeSheet();
-          renderTasks();
-          toast('已创建清单');
-        };
-      }
-    );
-  }
-
   function openTaskDrawer(existing) {
     const isEdit = !!existing;
-    const draft = existing ? { ...existing } : {
+    const draft = existing ? { ...existing, listId: 'inbox' } : {
       id: uid('t'),
-      listId: state.taskListId !== 'all' ? state.taskListId : 'inbox',
+      listId: 'inbox',
       parentId: null,
       title: '',
       note: '',
@@ -4432,9 +4522,6 @@ input, textarea {
         '<button class="ios-chip" data-qd="">无日期</button>' +
       '</div>' +
       '<div class="form-card">' +
-        '<div class="form-row"><span class="form-lbl">所属清单</span><select class="form-input" id="tskList">' +
-          state.lists.map(l => '<option value="' + esc(l.id) + '"' + (draft.listId === l.id ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('') +
-        '</select></div>' +
         '<div class="form-row ios-row-tap" id="tskDueRow"><span class="form-lbl">截止日期</span><span class="form-input tnum" id="tskDueText" style="color:' + (draft.due ? 'var(--tint)' : 'var(--label-3)') + '">' + esc(draft.due || '点此选择') + '</span></div>' +
         '<div class="form-row ios-row-tap" id="tskTimeRow"><span class="form-lbl">时间</span><span class="form-input tnum" id="tskTimeText" style="color:' + (draft.time ? 'var(--tint)' : 'var(--label-3)') + '">' + esc(draft.time || '点此选择') + '</span></div>' +
         '<div class="form-row"><span class="form-lbl">星标重要</span><button class="ios-chip' + (draft.starred ? ' active' : '') + '" id="tskStarToggle">' + (draft.starred ? '已标星' : '未标星') + '</button></div>' +
@@ -4515,7 +4602,7 @@ input, textarea {
           }
           draft.title = title;
           draft.note = document.getElementById('tskNote').value.trim();
-          draft.listId = document.getElementById('tskList').value || 'inbox';
+          draft.listId = 'inbox';
           draft.due = dueVal;
           draft.time = timeVal;
           draft.updatedAt = Date.now();
