@@ -508,6 +508,14 @@ input, textarea {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.swipe-wrap.swipe-active .swipe-del-btn {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .swipe-fg {
@@ -522,14 +530,27 @@ input, textarea {
   transition: none;
 }
 
-@keyframes recDropIn {
-  0% { opacity: 0; transform: translateY(-12px) scale(0.97); background: var(--tint-soft); }
-  55% { opacity: 1; transform: translateY(2px) scale(1); background: var(--tint-soft); }
-  100% { opacity: 1; transform: translateY(0) scale(1); background: var(--surface); }
+@keyframes recWrapDropIn {
+  0% { opacity: 0; transform: translateY(-10px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.rec-just-added .swipe-fg {
-  animation: recDropIn 0.85s var(--ease-spring) both;
+@keyframes recTintFade {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.swipe-wrap.rec-just-added {
+  animation: recWrapDropIn 0.38s var(--ease-spring);
+}
+
+.swipe-wrap.rec-just-added .swipe-fg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tint-soft);
+  pointer-events: none;
+  animation: recTintFade 0.85s ease-out forwards;
 }
 
 .ledger-plaque {
@@ -2090,9 +2111,7 @@ input, textarea {
   };
 
   const DEFAULT_ACCOUNTS = [
-    { id: 'wechat', n: '微信', kind: 'cash', base: 0, baseDate: null },
-    { id: 'alipay', n: '支付宝', kind: 'cash', base: 0, baseDate: null },
-    { id: 'bank', n: '银行卡', kind: 'bank', base: 0, baseDate: null }
+    { id: 'total', n: '总资产', kind: 'cash', base: 0, baseDate: null }
   ];
 
   const BUILTIN_CATS = {
@@ -2487,6 +2506,22 @@ input, textarea {
   }
 
   let openSwipeFg = null;
+  function closeSwipeFg(fg, immediate) {
+    if (!fg) return;
+    fg.style.transform = '';
+    fg.dataset.open = '0';
+    if (openSwipeFg === fg) openSwipeFg = null;
+    const wrap = fg.closest('.swipe-wrap');
+    if (!wrap) return;
+    if (immediate) {
+      wrap.classList.remove('swipe-active');
+    } else {
+      setTimeout(() => {
+        if (fg.dataset.open !== '1') wrap.classList.remove('swipe-active');
+      }, 260);
+    }
+  }
+
   function bindSwipeRows(container, onDelete) {
     if (!container) return;
     container.querySelectorAll('.swipe-wrap').forEach(wrap => {
@@ -2496,16 +2531,14 @@ input, textarea {
       const id = wrap.dataset.swipeId;
       delBtn.onclick = e => {
         e.stopPropagation();
-        fg.style.transform = '';
-        openSwipeFg = null;
+        closeSwipeFg(fg, true);
         onDelete(id);
       };
       let sx = 0, sy = 0, base = 0, mode = null; // null | 'h' | 'v'
       fg.addEventListener('touchstart', e => {
         if (e.touches.length !== 1) return;
         if (openSwipeFg && openSwipeFg !== fg) {
-          openSwipeFg.style.transform = '';
-          openSwipeFg = null;
+          closeSwipeFg(openSwipeFg, true);
         }
         sx = e.touches[0].clientX;
         sy = e.touches[0].clientY;
@@ -2523,20 +2556,20 @@ input, textarea {
         if (mode !== 'h') return;
         fg.classList.add('swiping');
         const nx = Math.max(-88, Math.min(0, base + dx));
+        if (nx < -2) wrap.classList.add('swipe-active');
         fg.style.transform = 'translateX(' + nx + 'px)';
       }, { passive: true });
-      fg.addEventListener('touchend', e => {
+      fg.addEventListener('touchend', () => {
         if (mode !== 'h') return;
         fg.classList.remove('swiping');
         const cur = parseFloat((fg.style.transform || '').replace(/[^-\d.]/g, '')) || 0;
         if (cur < -42) {
           fg.style.transform = 'translateX(-84px)';
           fg.dataset.open = '1';
+          wrap.classList.add('swipe-active');
           openSwipeFg = fg;
         } else {
-          fg.style.transform = '';
-          fg.dataset.open = '0';
-          if (openSwipeFg === fg) openSwipeFg = null;
+          closeSwipeFg(fg, false);
         }
       });
     });
@@ -2551,11 +2584,11 @@ input, textarea {
     tasks: [],
     prefs: {
       themeMode: 'system',
-      lastAccount: 'wechat',
+      lastAccount: 'total',
       monthlyBudgetCents: 0,
-      hideAssets: false,
       customCats: { expense: [], income: [] }
     },
+    hideAssets: true,
     ledgerMonth: todayStr().slice(0, 7),
     ledgerSearchOpen: false,
     ledgerQuery: '',
@@ -2612,14 +2645,18 @@ input, textarea {
     if (p && typeof p === 'object') {
       state.prefs = {
         themeMode: ['light', 'dark', 'system'].includes(p.themeMode) ? p.themeMode : 'system',
-        lastAccount: p.lastAccount !== undefined ? p.lastAccount : 'wechat',
+        lastAccount: 'total',
         monthlyBudgetCents: Math.max(0, Math.round(Number(p.monthlyBudgetCents || 0))),
-        hideAssets: !!p.hideAssets,
         customCats: {
           expense: Array.isArray(p.customCats && p.customCats.expense) ? p.customCats.expense : [],
           income: Array.isArray(p.customCats && p.customCats.income) ? p.customCats.income : []
         }
       };
+    }
+    state.hideAssets = true;
+
+    if (migrateToSingleAsset()) {
+      persistAll(true);
     }
 
     if (window.GoujiNative) {
@@ -2803,7 +2840,7 @@ input, textarea {
     return state.accounts.find(a => a.id === id) || null;
   }
 
-  function calcAccountCents(acc) {
+  function calcLegacyAccountCents(acc) {
     let v = Math.round(Number(acc.base || 0));
     for (let i = 0; i < state.records.length; i++) {
       const r = state.records[i];
@@ -2818,18 +2855,53 @@ input, textarea {
     return v;
   }
 
-  function calcNetAssets() {
-    let total = 0, debt = 0;
-    for (const a of state.accounts) {
-      const c = calcAccountCents(a);
-      if (c >= 0) total += c;
-      else debt += Math.abs(c);
+  function migrateToSingleAsset() {
+    if (state.accounts.length === 1 && state.accounts[0] && state.accounts[0].id === 'total') {
+      return false;
     }
-    return { total, debt, net: total - debt };
+    const netCents = state.accounts.reduce((sum, a) => sum + calcLegacyAccountCents(a), 0);
+    const today = todayStr();
+    let deltaToday = 0;
+    for (let i = 0; i < state.records.length; i++) {
+      const r = state.records[i];
+      if (r.type === 'transfer' || r.date < today) continue;
+      deltaToday += (r.type === 'income' ? r.cents : -r.cents);
+    }
+    state.accounts = [{
+      id: 'total',
+      n: '总资产',
+      kind: 'cash',
+      base: netCents - deltaToday,
+      baseDate: today
+    }];
+    return true;
+  }
+
+  function calcAccountCents(acc) {
+    const target = acc || state.accounts[0] || { id: 'total', n: '总资产', kind: 'cash', base: 0, baseDate: null };
+    let v = Math.round(Number(target.base || 0));
+    for (let i = 0; i < state.records.length; i++) {
+      const r = state.records[i];
+      if (r.type === 'transfer') continue;
+      if (target.baseDate && r.date < target.baseDate) continue;
+      v += (r.type === 'income' ? r.cents : -r.cents);
+    }
+    return v;
+  }
+
+  function calcNetAssets() {
+    const acc = state.accounts[0] || { id: 'total', n: '总资产', kind: 'cash', base: 0, baseDate: null };
+    const net = calcAccountCents(acc);
+    return {
+      total: net >= 0 ? net : 0,
+      debt: net < 0 ? Math.abs(net) : 0,
+      net,
+      baseDate: acc.baseDate || null
+    };
   }
 
   function maskMoney(str) {
-    return state.prefs.hideAssets ? '••••' : str;
+    return state.hideAssets ? '••••' : str;
   }
 
   /* ======================== 6. 自绘弹窗 & 抽屉路由 ======================== */
@@ -3040,33 +3112,6 @@ input, textarea {
     pickerOpen = true;
   }
 
-  function openAccountQuickPicker(curId, onSelect) {
-    const bd = document.getElementById('pickerBackdrop');
-    const card = document.getElementById('pickerCard');
-    card.innerHTML =
-      '<div class="cal-head" style="justify-content:center"><span class="cal-title">选择账户</span></div>' +
-      '<div style="max-height:280px;overflow-y:auto">' +
-        state.accounts.map(a =>
-          '<div class="ios-row plain ios-row-tap" data-qa="' + esc(a.id) + '">' +
-            '<div class="row-main"><div class="row-title">' + esc(a.n) + '</div></div>' +
-            (curId === a.id ? '<span style="color:var(--tint);font-weight:600">当前</span>' : '') +
-          '</div>'
-        ).join('') +
-        '<div class="ios-row plain ios-row-tap" data-qa="">' +
-          '<div class="row-main"><div class="row-title">不计入账户</div></div>' +
-          (!curId ? '<span style="color:var(--tint);font-weight:600">当前</span>' : '') +
-        '</div>' +
-      '</div>' +
-      '<div class="dialog-actions"><button class="dialog-btn" id="qaCancelBtn">取消</button></div>';
-
-    document.getElementById('qaCancelBtn').onclick = closePicker;
-    card.querySelectorAll('[data-qa]').forEach(el => {
-      el.onclick = () => { haptic(); closePicker(); onSelect(el.dataset.qa); };
-    });
-    bd.classList.add('open');
-    pickerOpen = true;
-  }
-
   function showDialog(opts) {
     return new Promise(resolve => {
       dialogResolver = resolve;
@@ -3183,10 +3228,10 @@ input, textarea {
         }
       };
     } else if (state.tab === 'assets') {
-      slot.innerHTML = '<button class="nav-tint-btn" id="btnHideAssets" aria-label="隐藏金额">' + svg(state.prefs.hideAssets ? 'eyeOff' : 'eye') + '</button>';
+      slot.innerHTML = '<button class="nav-tint-btn" id="btnHideAssets" aria-label="隐藏金额">' + svg(state.hideAssets ? 'eyeOff' : 'eye') + '</button>';
       document.getElementById('btnHideAssets').onclick = () => {
-        state.prefs.hideAssets = !state.prefs.hideAssets;
-        persistAll(true);
+        haptic();
+        state.hideAssets = !state.hideAssets;
         renderNavLeft();
         renderAssets();
       };
@@ -3224,8 +3269,7 @@ input, textarea {
       ? state.records.filter(r => {
           const q = state.ledgerQuery.trim().toLowerCase();
           const c = findCat(r.type, r.cat).n.toLowerCase();
-          const a = r.account ? (findAccount(r.account)?.n || '').toLowerCase() : '';
-          return r.note.toLowerCase().includes(q) || c.includes(q) || a.includes(q) || r.date.includes(q);
+          return r.note.toLowerCase().includes(q) || c.includes(q) || r.date.includes(q);
         })
       : monthRecords;
 
@@ -3306,7 +3350,7 @@ input, textarea {
       (state.ledgerSearchOpen ? (
         '<div class="search-box">' +
           svg('search') +
-          '<input id="ledgerSearchInp" type="search" placeholder="搜索备注、分类或账户..." value="' + esc(state.ledgerQuery) + '">' +
+          '<input id="ledgerSearchInp" type="search" placeholder="搜索备注、分类或日期..." value="' + esc(state.ledgerQuery) + '">' +
           (state.ledgerQuery ? '<button class="search-clear" id="ledSearchClr">×</button>' : '') +
         '</div>'
       ) : '') +
@@ -3319,7 +3363,10 @@ input, textarea {
         '<div class="hero-metrics">' +
           '<div><div class="hero-metric-lbl">本月收入</div><div class="hero-metric-val tnum" style="color:var(--green)">¥' + fmtCents(inc) + '</div></div>' +
           '<div><div class="hero-metric-lbl">本月结余</div><div class="hero-metric-val tnum">' + (net < 0 ? '-¥' + fmtCents(-net) : '¥' + fmtCents(net)) + '</div></div>' +
-          '<div><div class="hero-metric-lbl">净资产</div><div class="hero-metric-val tnum">' + maskMoney('¥' + fmtCents(calcNetAssets().net)) + '</div></div>' +
+          (() => {
+            const assetsNet = calcNetAssets().net;
+            return '<div><div class="hero-metric-lbl">总资产</div><div class="hero-metric-val tnum">' + maskMoney((assetsNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(assetsNet))) + '</div></div>';
+          })() +
         '</div>' +
         budgetHtml +
       '</div>' +
@@ -3336,7 +3383,20 @@ input, textarea {
 
     animateMoney(document.getElementById('ledHeroExp'), 'ledgerExp', exp, '¥');
     if (state.lastAddedRecId) {
-      setTimeout(() => { state.lastAddedRecId = null; }, 900);
+      const addedEl = pane.querySelector('.swipe-wrap.rec-just-added');
+      const clearAdded = () => {
+        if (addedEl) addedEl.classList.remove('rec-just-added');
+        state.lastAddedRecId = null;
+      };
+      if (addedEl) {
+        addedEl.addEventListener('animationend', e => {
+          if (e.target === addedEl || e.animationName === 'recTintFade') {
+            addedEl.classList.remove('rec-just-added');
+            state.lastAddedRecId = null;
+          }
+        });
+      }
+      setTimeout(clearAdded, 950);
     }
 
     document.getElementById('ledPrevM').onclick = () => { state.ledgerMonth = shiftMonth(ym, -1); renderLedger(); };
@@ -3352,7 +3412,7 @@ input, textarea {
 
     pane.querySelectorAll('[data-rec-id]').forEach(row => {
       row.onclick = () => {
-        if (row.dataset.open === '1') { row.style.transform = ''; row.dataset.open = '0'; return; }
+        if (row.dataset.open === '1') { closeSwipeFg(row, false); return; }
         const rec = state.records.find(x => x.id === row.dataset.recId);
         if (rec) openRecordDrawer(rec);
       };
@@ -3366,7 +3426,7 @@ input, textarea {
   function renderRecordRow(r, noSwipe) {
     const cat = findCat(r.type, r.cat);
     let title = cat.n;
-    let subParts = [];
+    const subParts = [];
     if (r.type === 'transfer') {
       const fAcc = findAccount(r.fromAccount);
       const tAcc = findAccount(r.toAccount);
@@ -3374,10 +3434,6 @@ input, textarea {
       if (r.note) subParts.push(esc(r.note));
     } else {
       if (r.note) subParts.push(esc(r.note));
-      if (r.account) {
-        const acc = findAccount(r.account);
-        if (acc) subParts.push('<span class="acct-pill">' + esc(acc.n) + '</span>');
-      }
     }
     const amtPrefix = r.type === 'income' ? '+' : (r.type === 'expense' ? '-' : '');
     const inner =
@@ -3424,16 +3480,17 @@ input, textarea {
   /* ======================== 9. 记一笔 / 编辑抽屉 ======================== */
   function openRecordDrawer(existing) {
     const isEdit = !!existing;
-    const draft = existing ? { ...existing } : {
+    const draft = existing ? {
+      ...existing,
+      type: existing.type === 'income' ? 'income' : 'expense'
+    } : {
       id: null,
       type: 'expense',
       cat: 'food',
       cents: 0,
       note: '',
       date: state.ledgerMonth === todayStr().slice(0, 7) ? todayStr() : state.ledgerMonth + '-01',
-      account: state.prefs.lastAccount || '',
-      fromAccount: state.accounts[0] ? state.accounts[0].id : '',
-      toAccount: state.accounts[1] ? state.accounts[1].id : (state.accounts[0] ? state.accounts[0].id : '')
+      account: 'total'
     };
     let expr = draft.cents > 0 ? (draft.cents / 100).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') : '0';
 
@@ -3451,7 +3508,7 @@ input, textarea {
 
     function renderContent(body, head) {
       const cats = getCats(draft.type);
-      if (draft.type !== 'transfer' && !cats.some(c => c.k === draft.cat)) {
+      if (!cats.some(c => c.k === draft.cat)) {
         draft.cat = cats[0] ? cats[0].k : 'other_e';
       }
       head.innerHTML =
@@ -3461,18 +3518,7 @@ input, textarea {
           ? '<button class="sheet-act-btn danger" id="recDelete">删除</button>'
           : '<span style="width:42px"></span>');
 
-      const acctBlock = draft.type === 'transfer'
-        ? '<div class="form-card" style="margin-bottom:0">' +
-            '<div class="form-row"><span class="form-lbl">转出账户</span><select class="form-input" id="recFrom">' +
-              state.accounts.map(a => '<option value="' + esc(a.id) + '"' + (draft.fromAccount === a.id ? ' selected' : '') + '>' + esc(a.n) + '</option>').join('') +
-            '</select></div>' +
-            '<div class="form-row"><span class="form-lbl">转入账户</span><select class="form-input" id="recTo">' +
-              state.accounts.map(a => '<option value="' + esc(a.id) + '"' + (draft.toAccount === a.id ? ' selected' : '') + '>' + esc(a.n) + '</option>').join('') +
-            '</select></div>' +
-          '</div>'
-        : '';
-
-      const catGridHtml = draft.type === 'transfer' ? '' :
+      const catGridHtml =
         '<div class="cat-grid compact">' +
           cats.map(c =>
             '<button class="cat-cell' + (draft.cat === c.k ? ' active' : '') + '" data-cat="' + esc(c.k) + '">' +
@@ -3482,27 +3528,22 @@ input, textarea {
           ).join('') +
         '</div>';
 
-      const smartTags = draft.type === 'transfer' ? [] : getSmartNoteTags(draft.type, draft.cat);
+      const smartTags = getSmartNoteTags(draft.type, draft.cat);
       const today = todayStr();
       const yest = addDaysStr(today, -1);
       const dateShort = draft.date === today ? '今天' : (draft.date === yest ? '昨天' : draft.date.slice(5).replace('-', '/'));
-      const curAcctObj = draft.account ? findAccount(draft.account) : null;
-      const acctLabel = curAcctObj ? curAcctObj.n : '不计账户';
 
       body.innerHTML =
         '<div class="segmented" style="margin-bottom:8px;flex-shrink:0">' +
           '<button class="seg-btn' + (draft.type === 'expense' ? ' active' : '') + '" data-type="expense">支出</button>' +
           '<button class="seg-btn' + (draft.type === 'income' ? ' active' : '') + '" data-type="income">收入</button>' +
-          '<button class="seg-btn' + (draft.type === 'transfer' ? ' active' : '') + '" data-type="transfer">转账</button>' +
         '</div>' +
         '<div class="rec-cats-scroll">' +
           catGridHtml +
-          acctBlock +
         '</div>' +
         '<div class="rec-dock">' +
           '<div class="chip-scroll" style="margin-bottom:7px;padding-bottom:0">' +
             '<button class="ios-chip" id="btnRecDatePick" style="background:var(--tint-soft);color:var(--tint);font-weight:600">' + esc(dateShort) + ' ▾</button>' +
-            (draft.type !== 'transfer' ? '<button class="ios-chip" id="btnRecAcctPick" style="background:var(--fill);color:var(--label);font-weight:600">' + esc(acctLabel) + ' ▾</button>' : '') +
             smartTags.map(t => '<button class="ios-chip' + (draft.note === t ? ' active' : '') + '" data-note-tag="' + esc(t) + '">' + esc(t) + '</button>').join('') +
           '</div>' +
           '<div class="rec-fused-bar">' +
@@ -3540,30 +3581,17 @@ input, textarea {
           toast('请输入大于 0 的金额');
           return;
         }
-        if (draft.type === 'transfer') {
-          if (!draft.fromAccount || !draft.toAccount || draft.fromAccount === draft.toAccount) {
-            toast('请选择两个不同的账户');
-            return;
-          }
-        }
         const rec = {
           id: existing ? existing.id : uid('r'),
-          type: draft.type,
-          cat: draft.type === 'transfer' ? 'transfer' : draft.cat,
+          type: draft.type === 'income' ? 'income' : 'expense',
+          cat: draft.cat,
           cents,
           note: draft.note.trim(),
           date: draft.date || todayStr(),
-          ts: existing ? existing.ts : Date.now()
+          ts: existing ? existing.ts : Date.now(),
+          account: 'total'
         };
-        if (draft.type === 'transfer') {
-          rec.fromAccount = draft.fromAccount;
-          rec.toAccount = draft.toAccount;
-        } else if (draft.account) {
-          rec.account = draft.account;
-          state.prefs.lastAccount = draft.account;
-        } else {
-          state.prefs.lastAccount = '';
-        }
+        state.prefs.lastAccount = 'total';
         if (isEdit) {
           state.records = state.records.map(x => x.id === existing.id ? rec : x);
         } else {
@@ -3606,10 +3634,6 @@ input, textarea {
           body.querySelectorAll('[data-note-tag]').forEach(x => x.classList.toggle('active', x.dataset.noteTag === draft.note));
         };
       });
-      const fromSel = document.getElementById('recFrom');
-      const toSel = document.getElementById('recTo');
-      if (fromSel) fromSel.onchange = () => { draft.fromAccount = fromSel.value; };
-      if (toSel) toSel.onchange = () => { draft.toAccount = toSel.value; };
       document.getElementById('btnRecDatePick').onclick = () => {
         haptic();
         openIosDatePicker({
@@ -3619,13 +3643,6 @@ input, textarea {
           onSelect: val => { draft.date = val || todayStr(); renderContent(body, head); }
         });
       };
-      const acctPickBtn = document.getElementById('btnRecAcctPick');
-      if (acctPickBtn) {
-        acctPickBtn.onclick = () => {
-          haptic();
-          openAccountQuickPicker(draft.account, newId => { draft.account = newId; renderContent(body, head); });
-        };
-      }
       document.getElementById('recNote').oninput = e => { draft.note = e.target.value; };
 
       document.getElementById('btnRecSave').onclick = () => { haptic(); commitRecord(false); };
@@ -3966,166 +3983,95 @@ input, textarea {
   function renderAssets() {
     const pane = document.getElementById('pane-assets');
     const summary = calcNetAssets();
+    const curYm = todayStr().slice(0, 7);
+    let monthInc = 0, monthExp = 0;
+    for (const r of state.records) {
+      if (r.type === 'transfer' || monthOf(r.date) !== curYm) continue;
+      if (r.type === 'income') monthInc += r.cents;
+      else if (r.type === 'expense') monthExp += r.cents;
+    }
+    const monthNet = monthInc - monthExp;
+    const recentRecs = state.records
+      .filter(r => r.type !== 'transfer')
+      .slice()
+      .sort((a, b) => (a.date < b.date ? 1 : (a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0))))
+      .slice(0, 15);
 
     pane.innerHTML =
       '<div class="large-title-wrap">' +
         '<h1 class="large-title">资产</h1>' +
-        '<span class="large-sub">' + state.accounts.length + ' 个账户</span>' +
+        '<span class="large-sub">' + (summary.baseDate ? '校准于 ' + summary.baseDate : '实时统计全部流水') + '</span>' +
       '</div>' +
       '<div class="hero-card">' +
-        '<div class="hero-top"><span class="hero-kicker">净资产</span><span class="hero-kicker">余额跟随流水自动变动</span></div>' +
+        '<div class="hero-top">' +
+          '<span class="hero-kicker">总资产</span>' +
+          '<span class="hero-kicker">' + (state.hideAssets ? '点左上角眼睛查看' : '余额跟随流水自动变动') + '</span>' +
+        '</div>' +
         '<div class="hero-big tnum" id="astHeroNet">' + maskMoney((summary.net < 0 ? '-¥' : '¥') + fmtCents(Math.abs(summary.net))) + '</div>' +
         '<div class="hero-metrics" style="grid-template-columns:repeat(2,1fr)">' +
-          '<div><div class="hero-metric-lbl">总资产</div><div class="hero-metric-val tnum">' + maskMoney('¥' + fmtCents(summary.total)) + '</div></div>' +
-          '<div><div class="hero-metric-lbl">负债/待还</div><div class="hero-metric-val tnum" style="color:var(--red)">' + maskMoney('¥' + fmtCents(summary.debt)) + '</div></div>' +
+          '<div><div class="hero-metric-lbl">本月收入</div><div class="hero-metric-val tnum" style="color:var(--green)">' + maskMoney('¥' + fmtCents(monthInc)) + '</div></div>' +
+          '<div><div class="hero-metric-lbl">本月结余</div><div class="hero-metric-val tnum">' + maskMoney((monthNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(monthNet))) + '</div></div>' +
         '</div>' +
       '</div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">' +
-        '<button class="ios-btn secondary" id="btnTransfer">' + svg('transfer') + '<span>账户转账</span></button>' +
-        '<button class="ios-btn secondary" id="btnAddAcct">' + svg('plus') + '<span>新增账户</span></button>' +
-      '</div>' +
-      '<div class="group-header"><span>我的账户（点击校准余额或查看流水）</span></div>' +
-      '<div class="ios-card">' +
-        state.accounts.map(a => {
-          const bal = calcAccountCents(a);
-          const color = a.id === 'wechat' ? 'var(--green)' : (a.id === 'alipay' ? 'var(--tint)' : 'var(--indigo)');
-          const soft = a.id === 'wechat' ? 'var(--green-soft)' : (a.id === 'alipay' ? 'var(--tint-soft)' : 'var(--indigo-soft)');
-          return '<div class="ios-row ios-row-tap" data-acct-id="' + esc(a.id) + '">' +
-            '<div class="cat-badge" style="background:' + soft + ';color:' + color + '">' + svg('wallet') + '</div>' +
-            '<div class="row-main">' +
-              '<div class="row-title">' + esc(a.n) + '</div>' +
-              '<div class="row-sub">' + (a.baseDate ? '校准于 ' + a.baseDate : '实时统计全部流水') + '</div>' +
-            '</div>' +
-            '<div class="amt-col" style="display:flex;align-items:center;gap:6px">' +
-              '<span class="amt-val tnum" style="color:' + (bal < 0 ? 'var(--red)' : 'var(--label)') + '">' + maskMoney((bal < 0 ? '-¥' : '¥') + fmtCents(Math.abs(bal))) + '</span>' +
-              svg('chev', 'chevron') +
-            '</div>' +
-          '</div>';
-        }).join('') +
-      '</div>';
+      '<button class="ios-btn primary" id="btnCalibrateTotal" style="margin-bottom:16px">一键校准总余额</button>' +
+      '<div class="group-header"><span>最近变动流水</span><span class="tnum">' + recentRecs.length + ' 笔</span></div>' +
+      (recentRecs.length
+        ? '<div class="ios-card">' + recentRecs.map(r => renderRecordRow(r, false)).join('') + '</div>'
+        : '<div class="ios-card"><div class="empty-state"><div class="empty-sub">暂无收支流水</div></div></div>');
 
-    if (!state.prefs.hideAssets) {
+    if (!state.hideAssets) {
       animateMoney(document.getElementById('astHeroNet'), 'assetsNet', summary.net, '¥');
     }
 
-    document.getElementById('btnTransfer').onclick = () => {
-      openRecordDrawer({
-        id: null, type: 'transfer', cat: 'transfer', cents: 0, note: '', date: todayStr(),
-        fromAccount: state.accounts[0] ? state.accounts[0].id : '',
-        toAccount: state.accounts[1] ? state.accounts[1].id : (state.accounts[0] ? state.accounts[0].id : '')
-      });
+    document.getElementById('btnCalibrateTotal').onclick = () => {
+      haptic();
+      openCalibrateTotalModal();
     };
-    document.getElementById('btnAddAcct').onclick = () => openAccountEditor(null);
-    pane.querySelectorAll('[data-acct-id]').forEach(row => {
+    pane.querySelectorAll('[data-rec-id]').forEach(row => {
       row.onclick = () => {
-        const acc = findAccount(row.dataset.acctId);
-        if (acc) openAccountDetail(acc);
+        if (row.dataset.open === '1') { closeSwipeFg(row, false); return; }
+        const rec = state.records.find(x => x.id === row.dataset.recId);
+        if (rec) openRecordDrawer(rec);
       };
+    });
+    bindSwipeRows(pane, id => {
+      haptic();
+      deleteRecordWithUndo(id);
     });
   }
 
-  function openAccountDetail(acc) {
-    const curBal = calcAccountCents(acc);
-    const relRecs = state.records
-      .filter(r => r.account === acc.id || r.fromAccount === acc.id || r.toAccount === acc.id)
-      .sort((a, b) => (a.date < b.date ? 1 : (a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0))))
-      .slice(0, 25);
-
-    openSheet(esc(acc.n), '<button class="sheet-act-btn" id="acctEditBtn">编辑</button>',
-      '<div class="ios-card-pad" style="text-align:center">' +
-        '<div class="hero-kicker">当前账户余额</div>' +
-        '<div class="hero-big tnum" style="margin:6px 0 12px">' + (curBal < 0 ? '-¥' : '¥') + fmtCents(Math.abs(curBal)) + '</div>' +
-        '<button class="ios-btn primary" id="acctCalibrateBtn">一键校准当前余额</button>' +
-      '</div>' +
-      '<div class="group-header"><span>最近关联流水</span></div>' +
-      (relRecs.length
-        ? '<div class="ios-card">' + relRecs.map(r => renderRecordRow(r, true)).join('') + '</div>'
-        : '<div class="ios-card"><div class="empty-state"><div class="empty-sub">暂无关联流水</div></div></div>'),
-      body => {
-        document.getElementById('acctEditBtn').onclick = () => openAccountEditor(acc);
-        document.getElementById('acctCalibrateBtn').onclick = () => openCalibrateModal(acc);
-        body.querySelectorAll('[data-rec-id]').forEach(el => {
-          el.onclick = () => {
-            const rec = state.records.find(x => x.id === el.dataset.recId);
-            if (rec) openRecordDrawer(rec);
-          };
-        });
-      }
-    );
-  }
-
-  function openCalibrateModal(acc) {
-    const cur = (calcAccountCents(acc) / 100).toFixed(2);
-    openSheet('校准余额 · ' + esc(acc.n), '<button class="sheet-act-btn" id="calSaveBtn">确定</button>',
+  function openCalibrateTotalModal() {
+    const acc = state.accounts[0] || { id: 'total', n: '总资产', kind: 'cash', base: 0, baseDate: null };
+    const prefill = state.hideAssets ? '' : (calcAccountCents(acc) / 100).toFixed(2);
+    openSheet('校准总余额', '<button class="sheet-act-btn" id="calSaveBtn">确定</button>',
       '<div class="form-card">' +
-        '<div class="form-row"><span class="form-lbl">当前实际余额（元）</span><input class="form-input" type="number" step="0.01" id="calValInp" value="' + cur + '"></div>' +
+        '<div class="form-row"><span class="form-lbl">当前实际总余额（元）</span><input class="form-input" type="number" step="0.01" id="calValInp" placeholder="输入当前真实总余额" value="' + esc(prefill) + '"></div>' +
       '</div>' +
-      '<div style="font-size:13px;color:var(--label-2);padding:0 4px">输入微信/支付宝/银行卡里现在的真实余额，系统会自动设好今日基准，之后每笔新账都会在此基础上自动增减。</div>',
+      '<div style="font-size:13px;color:var(--label-2);padding:0 4px">输入你现在所有资金合计的真实总余额，系统会自动设好今日基准，之后每笔新收支都会在此基础上自动增减。</div>',
       () => {
         document.getElementById('calSaveBtn').onclick = () => {
-          const targetCents = Math.round(Number(document.getElementById('calValInp').value || 0) * 100);
+          const raw = document.getElementById('calValInp').value.trim();
+          if (raw === '' || isNaN(Number(raw))) {
+            toast('请输入当前总余额');
+            return;
+          }
+          const targetCents = Math.round(Number(raw) * 100);
           const today = todayStr();
           let deltaToday = 0;
           for (const r of state.records) {
-            if (r.date < today) continue;
-            if (r.type === 'transfer') {
-              if (r.fromAccount === acc.id) deltaToday -= r.cents;
-              if (r.toAccount === acc.id) deltaToday += r.cents;
-            } else if (r.account === acc.id) {
-              deltaToday += (r.type === 'income' ? r.cents : -r.cents);
-            }
+            if (r.type === 'transfer' || r.date < today) continue;
+            deltaToday += (r.type === 'income' ? r.cents : -r.cents);
           }
-          acc.baseDate = today;
-          acc.base = targetCents - deltaToday;
+          if (!state.accounts.length || state.accounts[0].id !== 'total') {
+            state.accounts = [{ id: 'total', n: '总资产', kind: 'cash', base: 0, baseDate: today }];
+          }
+          state.accounts[0].baseDate = today;
+          state.accounts[0].base = targetCents - deltaToday;
           persistAll();
           closeSheet();
           renderAssets();
-          toast('余额已校准为 ¥' + fmtCents(targetCents));
+          toast(state.hideAssets ? '总余额已校准' : '总余额已校准为 ¥' + fmtCents(targetCents));
         };
-      }
-    );
-  }
-
-  function openAccountEditor(existing) {
-    const isEdit = !!existing;
-    openSheet(isEdit ? '编辑账户' : '新增账户', '<button class="sheet-act-btn" id="saveAcctBtn">保存</button>',
-      '<div class="form-card">' +
-        '<div class="form-row"><span class="form-lbl">账户名称</span><input class="form-input" type="text" id="acctNameInp" placeholder="如：校园卡、现金" value="' + esc(existing ? existing.n : '') + '"></div>' +
-        (!isEdit ? '<div class="form-row"><span class="form-lbl">初始余额（元）</span><input class="form-input" type="number" step="0.01" id="acctInitInp" placeholder="0.00"></div>' : '') +
-      '</div>' +
-      (isEdit && state.accounts.length > 1 ? '<button class="ios-btn danger" id="delAcctBtn">删除此账户</button>' : ''),
-      () => {
-        document.getElementById('saveAcctBtn').onclick = () => {
-          const name = document.getElementById('acctNameInp').value.trim();
-          if (!name) { toast('请输入账户名称'); return; }
-          if (isEdit) {
-            existing.n = name;
-          } else {
-            const initVal = Math.round(Number(document.getElementById('acctInitInp').value || 0) * 100);
-            state.accounts.push({ id: uid('acc'), n: name, kind: 'cash', base: initVal, baseDate: todayStr() });
-          }
-          persistAll();
-          closeSheet();
-          renderAssets();
-          toast(isEdit ? '账户已更新' : '已添加账户');
-        };
-        const delBtn = document.getElementById('delAcctBtn');
-        if (delBtn) {
-          delBtn.onclick = async () => {
-            const ok = await showDialog({
-              title: '删除账户「' + existing.n + '」？',
-              message: '历史记账流水仍会保留，仅从资产列表中移除此账户。',
-              buttons: [{ text: '取消', role: 'cancel', value: false }, { text: '删除', role: 'danger', value: true }]
-            });
-            if (ok) {
-              state.accounts = state.accounts.filter(a => a.id !== existing.id);
-              persistAll();
-              closeSheet();
-              renderAssets();
-              toast('已删除账户');
-            }
-          };
-        }
       }
     );
   }
@@ -4328,7 +4274,7 @@ input, textarea {
     pane.querySelectorAll('[data-tid]').forEach(el => {
       el.onclick = () => {
         const fg = el.closest('.swipe-fg');
-        if (fg && fg.dataset.open === '1') { fg.style.transform = ''; fg.dataset.open = '0'; return; }
+        if (fg && fg.dataset.open === '1') { closeSwipeFg(fg, false); return; }
         const t = state.tasks.find(x => x.id === el.dataset.tid);
         if (t) openTaskDrawer(t);
       };
@@ -4703,16 +4649,13 @@ input, textarea {
   }
 
   function buildCsv() {
-    const rows = ['日期,类型,分类,金额(元),账户,备注'];
+    const rows = ['日期,类型,分类,金额(元),备注'];
     const sorted = state.records.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
     for (const r of sorted) {
       const tp = r.type === 'income' ? '收入' : (r.type === 'transfer' ? '转账' : '支出');
       const cn = findCat(r.type, r.cat).n;
-      const acct = r.type === 'transfer'
-        ? ((findAccount(r.fromAccount)?.n || '') + '->' + (findAccount(r.toAccount)?.n || ''))
-        : (findAccount(r.account)?.n || '不计入账户');
       const safeNote = '"' + String(r.note || '').replace(/"/g, '""') + '"';
-      rows.push([r.date, tp, cn, fmtCents(r.cents), acct, safeNote].join(','));
+      rows.push([r.date, tp, cn, fmtCents(r.cents), safeNote].join(','));
     }
     return '\uFEFF' + rows.join('\n');
   }
@@ -4827,31 +4770,6 @@ input, textarea {
       haptic();
       if (state.tab === 'tasks') {
         openTaskDrawer(null);
-      } else if (state.tab === 'assets') {
-        openSheet('资产快捷操作', '',
-          '<div class="ios-card">' +
-            '<div class="ios-row plain ios-row-tap" id="qaTransfer">' +
-              '<div class="cat-badge" style="background:var(--tint-soft);color:var(--tint)">' + svg('transfer') + '</div>' +
-              '<div class="row-main"><div class="row-title">记一笔转账</div><div class="row-sub">在微信、支付宝、银行卡等账户间划转资金</div></div>' +
-              svg('chev', 'chevron') +
-            '</div>' +
-            '<div class="ios-row plain ios-row-tap" id="qaNewAcct">' +
-              '<div class="cat-badge" style="background:var(--green-soft);color:var(--green)">' + svg('wallet') + '</div>' +
-              '<div class="row-main"><div class="row-title">新增资产账户</div><div class="row-sub">添加校园卡、现金或其他钱包</div></div>' +
-              svg('chev', 'chevron') +
-            '</div>' +
-          '</div>',
-          () => {
-            document.getElementById('qaTransfer').onclick = () => {
-              openRecordDrawer({
-                id: null, type: 'transfer', cat: 'transfer', cents: 0, note: '', date: todayStr(),
-                fromAccount: state.accounts[0] ? state.accounts[0].id : '',
-                toAccount: state.accounts[1] ? state.accounts[1].id : (state.accounts[0] ? state.accounts[0].id : '')
-              });
-            };
-            document.getElementById('qaNewAcct').onclick = () => openAccountEditor(null);
-          }
-        );
       } else {
         openRecordDrawer(null);
       }
