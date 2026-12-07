@@ -1719,6 +1719,291 @@ input, textarea {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+
+/* 5 秒删除撤销条 */
+.undo-bar {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  max-width: 440px;
+  margin: 0 auto;
+  bottom: calc(max(var(--nb-h, 0px), env(safe-area-inset-bottom, 0px)) + 84px);
+  z-index: 115;
+  background: rgba(28, 28, 30, 0.94);
+  color: #FFFFFF;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease-ios), transform 0.24s var(--ease-ios);
+}
+
+:root[data-theme="dark"] .undo-bar {
+  background: rgba(44, 44, 46, 0.96);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+}
+
+.undo-bar.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.undo-bar-row {
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.undo-bar-msg {
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.undo-bar-btn {
+  border: none;
+  background: transparent;
+  color: #0A84FF;
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.undo-bar-track {
+  height: 2.5px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.undo-bar-prog {
+  height: 100%;
+  background: #0A84FF;
+  transform-origin: left center;
+}
+
+@keyframes undoShrink {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* 自绘 Apple iOS 日历 / 时间选择器弹层 */
+.picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: var(--mask);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.picker-backdrop.open {
+  display: flex;
+}
+
+.picker-card {
+  width: 100%;
+  max-width: 336px;
+  background: var(--surface-elevated);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+  transform: scale(1.05);
+  opacity: 0;
+  transition: transform 0.22s var(--ease-spring), opacity 0.16s ease;
+}
+
+.picker-backdrop.open .picker-card {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.cal-head {
+  padding: 14px 14px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--label);
+}
+
+.cal-grid-wrap {
+  padding: 4px 12px 10px;
+}
+
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  justify-items: center;
+}
+
+.cal-day {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--label);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.cal-day.today {
+  border-color: var(--tint);
+  color: var(--tint);
+  font-weight: 600;
+}
+
+.cal-day.sel {
+  background: var(--tint);
+  border-color: var(--tint);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.cal-day.empty {
+  pointer-events: none;
+}
+
+.wheel-cols {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 200px;
+  padding: 0 16px;
+  gap: 10px;
+}
+
+.wheel-band {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 50%;
+  height: 38px;
+  margin-top: -19px;
+  border-radius: 10px;
+  background: var(--fill);
+  pointer-events: none;
+}
+
+.wheel-col {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  padding: 81px 0;
+  scrollbar-width: none;
+}
+
+.wheel-col::-webkit-scrollbar {
+  display: none;
+}
+
+.wheel-item {
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--label-2);
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+
+.wheel-item.active {
+  color: var(--label);
+  font-weight: 700;
+}
+
+/* 记一笔：吸底键盘一屏零滚动布局 */
+.sheet.sheet-rec .sheet-body {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px 12px;
+  overflow: hidden;
+}
+
+.rec-cats-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+}
+
+.rec-cats-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-grid.compact {
+  gap: 6px;
+  margin-bottom: 0;
+}
+
+.cat-grid.compact .cat-cell {
+  padding: 7px 4px;
+  border-radius: 12px;
+  gap: 3px;
+}
+
+.rec-dock {
+  flex-shrink: 0;
+}
+
+.rec-fused-bar {
+  background: var(--sheet-card);
+  border-radius: 14px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.rec-fused-bar input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 14.5px;
+  color: var(--label);
+}
+
+.rec-fused-amt {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  flex-shrink: 0;
+  max-width: 55%;
+}
+
+.rec-dock .numpad {
+  gap: 6px;
+  margin-top: 0;
+}
+
+.rec-dock .pad-key {
+  height: 41px;
+  border-radius: 11px;
+  font-size: 18px;
+}
 </style>
 </head>
 <body>
@@ -1776,6 +2061,18 @@ input, textarea {
 
 <div class="dialog-backdrop" id="dialogBackdrop">
   <div class="dialog-box" id="dialogBox"></div>
+</div>
+
+<div class="picker-backdrop" id="pickerBackdrop">
+  <div class="picker-card" id="pickerCard"></div>
+</div>
+
+<div class="undo-bar" id="undoBar">
+  <div class="undo-bar-row">
+    <span class="undo-bar-msg" id="undoMsg"></span>
+    <button class="undo-bar-btn" id="undoBtn">撤销</button>
+  </div>
+  <div class="undo-bar-track"><div class="undo-bar-prog" id="undoProg"></div></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1860,17 +2157,17 @@ input, textarea {
   };
 
   const PRESET_NOTES = {
-    food: ['早餐', '午餐', '晚餐', '奶茶', '外卖', '水果', '宵夜'],
-    traffic: ['打车', '地铁', '公交', '哈啰校园卡', '高铁'],
-    shop: ['网购', '服饰', '日用百货', '数码'],
+    food: ['早餐', '午餐', '晚餐', '奶茶', '外卖', '水果'],
+    traffic: ['打车', '地铁', '公交', '单车', '高铁'],
+    shop: ['网购', '服饰', '数码', '日用品'],
     daily: ['超市', '纸巾', '洗护', '水电'],
     study: ['打印', '资料', '教材', '文具'],
-    fun: ['电影', '游戏', '聚餐', 'KTV'],
+    fun: ['电影', '游戏', '聚餐', '出游'],
     med: ['买药', '挂号'],
-    other_e: ['转账红包', '零花'],
-    allow: ['生活费', '家里转账'],
-    tutor: ['家教课费'],
-    part: ['兼职收入'],
+    other_e: ['红包', '零花'],
+    allow: ['生活费', '家里转'],
+    tutor: ['家教'],
+    part: ['兼职'],
     other_i: ['退款', '奖金']
   };
 
@@ -1989,18 +2286,78 @@ input, textarea {
     requestAnimationFrame(step);
   }
 
+  let undoTimer = null;
+  function hideUndoBar() {
+    clearTimeout(undoTimer);
+    undoTimer = null;
+    document.getElementById('undoBar').classList.remove('show');
+  }
+
+  function showUndoBar(msg, onUndo) {
+    hideUndoBar();
+    const bar = document.getElementById('undoBar');
+    const prog = document.getElementById('undoProg');
+    document.getElementById('undoMsg').textContent = msg;
+    prog.style.animation = 'none';
+    void prog.offsetWidth;
+    prog.style.animation = 'undoShrink 5s linear forwards';
+    bar.classList.add('show');
+    document.getElementById('undoBtn').onclick = () => {
+      hideUndoBar();
+      haptic();
+      if (typeof onUndo === 'function') onUndo();
+    };
+    undoTimer = setTimeout(hideUndoBar, 5000);
+  }
+
+  function deleteRecordWithUndo(id) {
+    const idx = state.records.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    const rec = state.records[idx];
+    const cat = findCat(rec.type, rec.cat);
+    state.records.splice(idx, 1);
+    persistAll();
+    renderActiveTab();
+    showUndoBar('已删除「' + cat.n + ' ¥' + fmtCents(rec.cents) + '」', () => {
+      state.records.splice(Math.min(idx, state.records.length), 0, rec);
+      state.lastAddedRecId = rec.id;
+      persistAll();
+      renderActiveTab();
+      toast('已撤销删除');
+    });
+  }
+
+  function deleteTaskWithUndo(id) {
+    const main = state.tasks.find(x => x.id === id);
+    if (!main) return;
+    const removed = state.tasks.filter(x => x.id === id || x.parentId === id);
+    state.tasks = state.tasks.filter(x => x.id !== id && x.parentId !== id);
+    persistAll();
+    renderTasks();
+    const shortTitle = main.title.length > 10 ? main.title.slice(0, 10) + '…' : main.title;
+    showUndoBar('已删除「' + shortTitle + '」', () => {
+      state.tasks.push(...removed);
+      persistAll();
+      renderTasks();
+      toast('已撤销删除');
+    });
+  }
+
   function getSmartNoteTags(type, cat) {
     const freq = new Map();
     for (const r of state.records) {
-      if (r.type === type && r.cat === cat && r.note && r.note.trim()) {
+      if (r.type === type && r.cat === cat && r.note) {
         const n = r.note.trim();
-        freq.set(n, (freq.get(n) || 0) + 1);
+        if (n && n.length <= 5 && !/[()（）]/.test(n)) {
+          freq.set(n, (freq.get(n) || 0) + 1);
+        }
       }
     }
     const learned = Array.from(freq.entries())
+      .filter(([, cnt]) => cnt >= 2)
       .sort((a, b) => b[1] - a[1])
       .map(x => x[0])
-      .slice(0, 5);
+      .slice(0, 3);
     const presets = PRESET_NOTES[cat] || [];
     const seen = new Set();
     const out = [];
@@ -2008,7 +2365,7 @@ input, textarea {
       if (t && !seen.has(t)) {
         seen.add(t);
         out.push(t);
-        if (out.length >= 8) break;
+        if (out.length >= 6) break;
       }
     }
     return out;
@@ -2539,9 +2896,175 @@ input, textarea {
 
   function closeSheet() {
     const bd = document.getElementById('sheetBackdrop');
+    const sheet = document.getElementById('sheetBox');
     bd.classList.remove('open');
+    sheet.classList.remove('sheet-rec');
     if (activeOverlay === 'sheet') activeOverlay = null;
     if (location.hash === '#sheet') location.hash = '#' + state.tab;
+  }
+
+  let pickerOpen = false;
+  function closePicker() {
+    document.getElementById('pickerBackdrop').classList.remove('open');
+    pickerOpen = false;
+  }
+
+  document.getElementById('pickerBackdrop').addEventListener('click', e => {
+    if (e.target.id === 'pickerBackdrop') closePicker();
+  });
+
+  function openIosDatePicker(opts) {
+    const bd = document.getElementById('pickerBackdrop');
+    const card = document.getElementById('pickerCard');
+    const today = todayStr();
+    let curVal = opts.value || '';
+    let viewYm = (curVal && curVal.length >= 7) ? curVal.slice(0, 7) : today.slice(0, 7);
+
+    function renderCal() {
+      const [y, m] = viewYm.split('-').map(Number);
+      const firstWd = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+      const totalD = daysInMonth(viewYm);
+      let cells = '';
+      for (let i = 0; i < firstWd; i++) cells += '<span class="cal-day empty"></span>';
+      for (let d = 1; d <= totalD; d++) {
+        const ds = viewYm + '-' + pad2(d);
+        const cls = (ds === curVal ? ' sel' : '') + (ds === today ? ' today' : '');
+        cells += '<button class="cal-day tnum' + cls + '" data-cd="' + ds + '">' + d + '</button>';
+      }
+      const quicks = opts.quickModes === 'task'
+        ? [
+            { l: '今天', d: today },
+            { l: '明天', d: addDaysStr(today, 1) },
+            { l: '后天', d: addDaysStr(today, 2) },
+            { l: '下周', d: addDaysStr(today, 7) }
+          ]
+        : [
+            { l: '今天', d: today },
+            { l: '昨天', d: addDaysStr(today, -1) },
+            { l: '前天', d: addDaysStr(today, -2) }
+          ];
+
+      card.innerHTML =
+        '<div class="cal-head">' +
+          '<button class="step-arrow" id="calPrevM">' + svg('left') + '</button>' +
+          '<span class="cal-title tnum">' + y + '年' + m + '月</span>' +
+          '<button class="step-arrow" id="calNextM">' + svg('right') + '</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;padding:2px 14px 8px;flex-wrap:wrap">' +
+          quicks.map(q => '<button class="ios-chip' + (curVal === q.d ? ' active' : '') + '" style="padding:5px 10px;font-size:12.5px;background:var(--fill)" data-cq="' + q.d + '">' + q.l + '</button>').join('') +
+        '</div>' +
+        '<div class="cal-grid-wrap">' +
+          '<div class="hm-weekdays" style="margin-bottom:6px"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>' +
+          '<div class="cal-days">' + cells + '</div>' +
+        '</div>' +
+        '<div class="dialog-actions">' +
+          (opts.allowClear ? '<button class="dialog-btn danger" id="calClearBtn">无日期</button>' : '') +
+          '<button class="dialog-btn" id="calCancelBtn">取消</button>' +
+        '</div>';
+
+      document.getElementById('calPrevM').onclick = () => { viewYm = shiftMonth(viewYm, -1); renderCal(); };
+      document.getElementById('calNextM').onclick = () => { viewYm = shiftMonth(viewYm, 1); renderCal(); };
+      document.getElementById('calCancelBtn').onclick = closePicker;
+      const clr = document.getElementById('calClearBtn');
+      if (clr) clr.onclick = () => { haptic(); closePicker(); opts.onSelect(''); };
+      card.querySelectorAll('[data-cd],[data-cq]').forEach(b => {
+        b.onclick = () => {
+          const val = b.dataset.cd || b.dataset.cq;
+          haptic();
+          closePicker();
+          opts.onSelect(val);
+        };
+      });
+    }
+
+    renderCal();
+    bd.classList.add('open');
+    pickerOpen = true;
+  }
+
+  function openIosTimePicker(opts) {
+    const bd = document.getElementById('pickerBackdrop');
+    const card = document.getElementById('pickerCard');
+    const parts = (opts.value || '09:00').split(':');
+    let selH = Math.min(23, Math.max(0, Number(parts[0] || 9)));
+    let selM = Math.min(59, Math.max(0, Number(parts[1] || 0)));
+
+    let hoursHtml = '', minsHtml = '';
+    for (let h = 0; h < 24; h++) hoursHtml += '<div class="wheel-item tnum' + (h === selH ? ' active' : '') + '" data-wh="' + h + '">' + pad2(h) + '时</div>';
+    for (let m = 0; m < 60; m++) minsHtml += '<div class="wheel-item tnum' + (m === selM ? ' active' : '') + '" data-wm="' + m + '">' + pad2(m) + '分</div>';
+
+    card.innerHTML =
+      '<div class="cal-head" style="justify-content:center"><span class="cal-title">选择时间</span></div>' +
+      '<div class="wheel-cols">' +
+        '<div class="wheel-band"></div>' +
+        '<div class="wheel-col" id="wheelH">' + hoursHtml + '</div>' +
+        '<div class="wheel-col" id="wheelM">' + minsHtml + '</div>' +
+      '</div>' +
+      '<div class="dialog-actions">' +
+        '<button class="dialog-btn danger" id="tmClearBtn">清除</button>' +
+        '<button class="dialog-btn" id="tmCancelBtn">取消</button>' +
+        '<button class="dialog-btn bold" id="tmOkBtn">确定</button>' +
+      '</div>';
+
+    const wh = document.getElementById('wheelH');
+    const wm = document.getElementById('wheelM');
+    const itemH = 38;
+    setTimeout(() => { wh.scrollTop = selH * itemH; wm.scrollTop = selM * itemH; }, 10);
+
+    function syncCol(col, attr, setter) {
+      let t = null;
+      col.onscroll = () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+          const idx = Math.max(0, Math.round(col.scrollTop / itemH));
+          setter(idx);
+          col.querySelectorAll('.wheel-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+        }, 60);
+      };
+      col.querySelectorAll('.wheel-item').forEach((el, i) => {
+        el.onclick = () => { col.scrollTo({ top: i * itemH, behavior: 'smooth' }); };
+      });
+    }
+    syncCol(wh, 'wh', v => { selH = Math.min(23, v); });
+    syncCol(wm, 'wm', v => { selM = Math.min(59, v); });
+
+    document.getElementById('tmClearBtn').onclick = () => { haptic(); closePicker(); opts.onSelect(''); };
+    document.getElementById('tmCancelBtn').onclick = closePicker;
+    document.getElementById('tmOkBtn').onclick = () => {
+      haptic();
+      closePicker();
+      opts.onSelect(pad2(selH) + ':' + pad2(selM));
+    };
+
+    bd.classList.add('open');
+    pickerOpen = true;
+  }
+
+  function openAccountQuickPicker(curId, onSelect) {
+    const bd = document.getElementById('pickerBackdrop');
+    const card = document.getElementById('pickerCard');
+    card.innerHTML =
+      '<div class="cal-head" style="justify-content:center"><span class="cal-title">选择账户</span></div>' +
+      '<div style="max-height:280px;overflow-y:auto">' +
+        state.accounts.map(a =>
+          '<div class="ios-row plain ios-row-tap" data-qa="' + esc(a.id) + '">' +
+            '<div class="row-main"><div class="row-title">' + esc(a.n) + '</div></div>' +
+            (curId === a.id ? '<span style="color:var(--tint);font-weight:600">当前</span>' : '') +
+          '</div>'
+        ).join('') +
+        '<div class="ios-row plain ios-row-tap" data-qa="">' +
+          '<div class="row-main"><div class="row-title">不计入账户</div></div>' +
+          (!curId ? '<span style="color:var(--tint);font-weight:600">当前</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="dialog-actions"><button class="dialog-btn" id="qaCancelBtn">取消</button></div>';
+
+    document.getElementById('qaCancelBtn').onclick = closePicker;
+    card.querySelectorAll('[data-qa]').forEach(el => {
+      el.onclick = () => { haptic(); closePicker(); onSelect(el.dataset.qa); };
+    });
+    bd.classList.add('open');
+    pickerOpen = true;
   }
 
   function showDialog(opts) {
@@ -2579,6 +3102,10 @@ input, textarea {
   }
 
   window.__handleBack = function () {
+    if (pickerOpen) {
+      closePicker();
+      return true;
+    }
     if (activeOverlay === 'dialog') {
       document.getElementById('dialogBackdrop').classList.remove('open');
       activeOverlay = null;
@@ -2830,18 +3357,9 @@ input, textarea {
         if (rec) openRecordDrawer(rec);
       };
     });
-    bindSwipeRows(pane, async id => {
-      const ok = await showDialog({
-        title: '删除这条账目？',
-        message: '删除后关联账户余额会自动重算。',
-        buttons: [{ text: '取消', role: 'cancel', value: false }, { text: '删除', role: 'danger', value: true }]
-      });
-      if (ok) {
-        state.records = state.records.filter(x => x.id !== id);
-        persistAll();
-        renderLedger();
-        toast('已删除');
-      }
+    bindSwipeRows(pane, id => {
+      haptic();
+      deleteRecordWithUndo(id);
     });
   }
 
@@ -2944,7 +3462,7 @@ input, textarea {
           : '<span style="width:42px"></span>');
 
       const acctBlock = draft.type === 'transfer'
-        ? '<div class="form-card">' +
+        ? '<div class="form-card" style="margin-bottom:0">' +
             '<div class="form-row"><span class="form-lbl">转出账户</span><select class="form-input" id="recFrom">' +
               state.accounts.map(a => '<option value="' + esc(a.id) + '"' + (draft.fromAccount === a.id ? ' selected' : '') + '>' + esc(a.n) + '</option>').join('') +
             '</select></div>' +
@@ -2952,18 +3470,13 @@ input, textarea {
               state.accounts.map(a => '<option value="' + esc(a.id) + '"' + (draft.toAccount === a.id ? ' selected' : '') + '>' + esc(a.n) + '</option>').join('') +
             '</select></div>' +
           '</div>'
-        : '<div class="chip-scroll" style="margin-bottom:10px">' +
-            state.accounts.map(a =>
-              '<button class="ios-chip' + (draft.account === a.id ? ' active' : '') + '" data-acct="' + esc(a.id) + '">' + esc(a.n) + '</button>'
-            ).join('') +
-            '<button class="ios-chip' + (!draft.account ? ' active' : '') + '" data-acct="">不计入账户</button>' +
-          '</div>';
+        : '';
 
       const catGridHtml = draft.type === 'transfer' ? '' :
-        '<div class="cat-grid">' +
+        '<div class="cat-grid compact">' +
           cats.map(c =>
             '<button class="cat-cell' + (draft.cat === c.k ? ' active' : '') + '" data-cat="' + esc(c.k) + '">' +
-              '<div class="cat-badge" style="width:32px;height:32px;border-radius:10px;background:' + c.soft + ';color:' + c.color + '">' + svg(c.ico) + '</div>' +
+              '<div class="cat-badge" style="width:28px;height:28px;border-radius:9px;background:' + c.soft + ';color:' + c.color + '">' + svg(c.ico) + '</div>' +
               '<span class="cat-cell-name">' + esc(c.n) + '</span>' +
             '</button>'
           ).join('') +
@@ -2972,64 +3485,52 @@ input, textarea {
       const smartTags = draft.type === 'transfer' ? [] : getSmartNoteTags(draft.type, draft.cat);
       const today = todayStr();
       const yest = addDaysStr(today, -1);
-      const beforeYest = addDaysStr(today, -2);
+      const dateShort = draft.date === today ? '今天' : (draft.date === yest ? '昨天' : draft.date.slice(5).replace('-', '/'));
+      const curAcctObj = draft.account ? findAccount(draft.account) : null;
+      const acctLabel = curAcctObj ? curAcctObj.n : '不计账户';
 
       body.innerHTML =
-        '<div class="segmented" style="margin-bottom:12px">' +
+        '<div class="segmented" style="margin-bottom:8px;flex-shrink:0">' +
           '<button class="seg-btn' + (draft.type === 'expense' ? ' active' : '') + '" data-type="expense">支出</button>' +
           '<button class="seg-btn' + (draft.type === 'income' ? ' active' : '') + '" data-type="income">收入</button>' +
           '<button class="seg-btn' + (draft.type === 'transfer' ? ' active' : '') + '" data-type="transfer">转账</button>' +
         '</div>' +
-        '<div class="rec-amt-box">' +
-          '<span class="rec-amt-sym">¥</span>' +
-          '<div class="rec-amt-expr tnum" id="recExpr">' + esc(expr) + '</div>' +
+        '<div class="rec-cats-scroll">' +
+          catGridHtml +
+          acctBlock +
         '</div>' +
-        catGridHtml +
-        acctBlock +
-        (smartTags.length ? (
-          '<div class="chip-scroll" style="margin-bottom:10px">' +
+        '<div class="rec-dock">' +
+          '<div class="chip-scroll" style="margin-bottom:7px;padding-bottom:0">' +
+            '<button class="ios-chip" id="btnRecDatePick" style="background:var(--tint-soft);color:var(--tint);font-weight:600">' + esc(dateShort) + ' ▾</button>' +
+            (draft.type !== 'transfer' ? '<button class="ios-chip" id="btnRecAcctPick" style="background:var(--fill);color:var(--label);font-weight:600">' + esc(acctLabel) + ' ▾</button>' : '') +
             smartTags.map(t => '<button class="ios-chip' + (draft.note === t ? ' active' : '') + '" data-note-tag="' + esc(t) + '">' + esc(t) + '</button>').join('') +
-          '</div>'
-        ) : '') +
-        '<div class="chip-scroll" style="margin-bottom:10px">' +
-          '<button class="ios-chip' + (draft.date === today ? ' active' : '') + '" data-rdate="' + today + '">今天</button>' +
-          '<button class="ios-chip' + (draft.date === yest ? ' active' : '') + '" data-rdate="' + yest + '">昨天</button>' +
-          '<button class="ios-chip' + (draft.date === beforeYest ? ' active' : '') + '" data-rdate="' + beforeYest + '">前天</button>' +
-        '</div>' +
-        '<div class="form-card">' +
-          '<div class="form-row"><span class="form-lbl">日期</span><input class="form-input" type="date" id="recDate" value="' + esc(draft.date) + '"></div>' +
-          '<div class="form-row"><span class="form-lbl">备注</span><input class="form-input" type="text" id="recNote" placeholder="点上方标签或输入（选填）" value="' + esc(draft.note) + '"></div>' +
-        '</div>' +
-        '<div class="numpad">' +
-          ['7','8','9','⌫','4','5','6','+','1','2','3','-','清空','0','.','='].map(k => {
-            const cls = ['⌫','+','-','清空','='].includes(k) ? 'op' : '';
-            return '<button class="pad-key ' + cls + '" data-key="' + k + '">' + k + '</button>';
-          }).join('') +
-        '</div>' +
-        '<div style="display:grid;grid-template-columns:' + (isEdit ? '1fr' : '1fr 1.6fr') + ';gap:8px;margin-top:8px">' +
-          (isEdit ? '' : '<button class="ios-btn secondary" id="btnRecAgain">保存并再记</button>') +
-          '<button class="ios-btn primary" id="btnRecSave">' + (isEdit ? '保存修改' : '保存') + '</button>' +
+          '</div>' +
+          '<div class="rec-fused-bar">' +
+            '<input type="text" id="recNote" placeholder="写备注（选填）..." value="' + esc(draft.note) + '">' +
+            '<div class="rec-fused-amt">' +
+              '<span class="rec-amt-sym" style="font-size:16px">¥</span>' +
+              '<span class="rec-amt-expr tnum" id="recExpr" style="font-size:25px;flex:0 0 auto">' + esc(expr) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="numpad">' +
+            ['7','8','9','⌫','4','5','6','+','1','2','3','-','清空','0','.','='].map(k => {
+              const cls = ['⌫','+','-','清空','='].includes(k) ? 'op' : '';
+              return '<button class="pad-key ' + cls + '" data-key="' + k + '">' + k + '</button>';
+            }).join('') +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:' + (isEdit ? '1fr' : '1fr 1.6fr') + ';gap:8px;margin-top:7px">' +
+            (isEdit ? '' : '<button class="ios-btn secondary" style="padding:10px 12px" id="btnRecAgain">保存并再记</button>') +
+            '<button class="ios-btn primary" style="padding:10px 12px" id="btnRecSave">' + (isEdit ? '保存修改' : '保存') + '</button>' +
+          '</div>' +
         '</div>';
 
       document.getElementById('recCancel').onclick = closeSheet;
       const delBtn = document.getElementById('recDelete');
       if (delBtn) {
-        delBtn.onclick = async () => {
-          const ok = await showDialog({
-            title: '删除这条账目？',
-            message: '删除后关联的账户余额会自动重新计算。',
-            buttons: [
-              { text: '取消', role: 'cancel', value: false },
-              { text: '删除', role: 'danger', value: true }
-            ]
-          });
-          if (ok) {
-            state.records = state.records.filter(x => x.id !== existing.id);
-            persistAll();
-            closeSheet();
-            renderActiveTab();
-            toast('已删除');
-          }
+        delBtn.onclick = () => {
+          haptic();
+          closeSheet();
+          deleteRecordWithUndo(existing.id);
         };
       }
 
@@ -3097,34 +3598,34 @@ input, textarea {
           renderContent(body, head);
         };
       });
-      body.querySelectorAll('[data-acct]').forEach(b => {
-        b.onclick = () => {
-          draft.account = b.dataset.acct;
-          haptic();
-          renderContent(body, head);
-        };
-      });
       body.querySelectorAll('[data-note-tag]').forEach(b => {
         b.onclick = () => {
-          draft.note = b.dataset.noteTag;
+          draft.note = draft.note === b.dataset.noteTag ? '' : b.dataset.noteTag;
           haptic();
           document.getElementById('recNote').value = draft.note;
-          body.querySelectorAll('[data-note-tag]').forEach(x => x.classList.toggle('active', x === b));
-        };
-      });
-      body.querySelectorAll('[data-rdate]').forEach(b => {
-        b.onclick = () => {
-          draft.date = b.dataset.rdate;
-          haptic();
-          document.getElementById('recDate').value = draft.date;
-          body.querySelectorAll('[data-rdate]').forEach(x => x.classList.toggle('active', x === b));
+          body.querySelectorAll('[data-note-tag]').forEach(x => x.classList.toggle('active', x.dataset.noteTag === draft.note));
         };
       });
       const fromSel = document.getElementById('recFrom');
       const toSel = document.getElementById('recTo');
       if (fromSel) fromSel.onchange = () => { draft.fromAccount = fromSel.value; };
       if (toSel) toSel.onchange = () => { draft.toAccount = toSel.value; };
-      document.getElementById('recDate').onchange = e => { draft.date = e.target.value || todayStr(); };
+      document.getElementById('btnRecDatePick').onclick = () => {
+        haptic();
+        openIosDatePicker({
+          value: draft.date,
+          allowClear: false,
+          quickModes: 'ledger',
+          onSelect: val => { draft.date = val || todayStr(); renderContent(body, head); }
+        });
+      };
+      const acctPickBtn = document.getElementById('btnRecAcctPick');
+      if (acctPickBtn) {
+        acctPickBtn.onclick = () => {
+          haptic();
+          openAccountQuickPicker(draft.account, newId => { draft.account = newId; renderContent(body, head); });
+        };
+      }
       document.getElementById('recNote').oninput = e => { draft.note = e.target.value; };
 
       document.getElementById('btnRecSave').onclick = () => { haptic(); commitRecord(false); };
@@ -3159,6 +3660,7 @@ input, textarea {
     }
 
     openSheet(isEdit ? '编辑账目' : '记一笔', '', '', (body, head) => {
+      document.getElementById('sheetBox').classList.add('sheet-rec');
       renderContent(body, head);
     });
   }
@@ -3834,10 +4336,7 @@ input, textarea {
 
     bindSwipeRows(pane, id => {
       haptic();
-      state.tasks = state.tasks.filter(x => x.id !== id && x.parentId !== id);
-      persistAll();
-      renderTasks();
-      toast('已删除待办');
+      deleteTaskWithUndo(id);
     });
 
     // 拖动手柄排序
@@ -3956,8 +4455,8 @@ input, textarea {
         '<div class="form-row"><span class="form-lbl">所属清单</span><select class="form-input" id="tskList">' +
           state.lists.map(l => '<option value="' + esc(l.id) + '"' + (draft.listId === l.id ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('') +
         '</select></div>' +
-        '<div class="form-row"><span class="form-lbl">截止日期</span><input class="form-input" type="date" id="tskDue" value="' + esc(draft.due) + '"></div>' +
-        '<div class="form-row"><span class="form-lbl">时间</span><input class="form-input" type="time" id="tskTime" value="' + esc(draft.time) + '"></div>' +
+        '<div class="form-row ios-row-tap" id="tskDueRow"><span class="form-lbl">截止日期</span><span class="form-input tnum" id="tskDueText" style="color:' + (draft.due ? 'var(--tint)' : 'var(--label-3)') + '">' + esc(draft.due || '点此选择') + '</span></div>' +
+        '<div class="form-row ios-row-tap" id="tskTimeRow"><span class="form-lbl">时间</span><span class="form-input tnum" id="tskTimeText" style="color:' + (draft.time ? 'var(--tint)' : 'var(--label-3)') + '">' + esc(draft.time || '点此选择') + '</span></div>' +
         '<div class="form-row"><span class="form-lbl">星标重要</span><button class="ios-chip' + (draft.starred ? ' active' : '') + '" id="tskStarToggle">' + (draft.starred ? '已标星' : '未标星') + '</button></div>' +
       '</div>' +
       (isEdit ? (
@@ -3978,12 +4477,41 @@ input, textarea {
         '<button class="ios-btn danger" id="delTaskBtn">删除此待办</button>'
       ) : ''),
       body => {
+        function syncTaskDateTimeUI() {
+          const dEl = document.getElementById('tskDueText');
+          const tEl = document.getElementById('tskTimeText');
+          if (dEl) {
+            dEl.textContent = draft.due || '点此选择';
+            dEl.style.color = draft.due ? 'var(--tint)' : 'var(--label-3)';
+          }
+          if (tEl) {
+            tEl.textContent = draft.time || '点此选择';
+            tEl.style.color = draft.time ? 'var(--tint)' : 'var(--label-3)';
+          }
+        }
         body.querySelectorAll('[data-qd]').forEach(b => {
           b.onclick = () => {
             draft.due = b.dataset.qd;
-            document.getElementById('tskDue').value = draft.due;
+            haptic();
+            syncTaskDateTimeUI();
           };
         });
+        document.getElementById('tskDueRow').onclick = () => {
+          haptic();
+          openIosDatePicker({
+            value: draft.due,
+            allowClear: true,
+            quickModes: 'task',
+            onSelect: val => { draft.due = val; syncTaskDateTimeUI(); }
+          });
+        };
+        document.getElementById('tskTimeRow').onclick = () => {
+          haptic();
+          openIosTimePicker({
+            value: draft.time,
+            onSelect: val => { draft.time = val; syncTaskDateTimeUI(); }
+          });
+        };
         document.getElementById('tskStarToggle').onclick = () => {
           draft.starred = !draft.starred;
           const btn = document.getElementById('tskStarToggle');
@@ -3994,8 +4522,8 @@ input, textarea {
           const rawTitle = document.getElementById('tskTitle').value.trim();
           if (!rawTitle) { toast('请输入待办标题'); return; }
           let title = rawTitle;
-          let dueVal = document.getElementById('tskDue').value || '';
-          let timeVal = document.getElementById('tskTime').value || '';
+          let dueVal = draft.due || '';
+          let timeVal = draft.time || '';
           if (!isEdit) {
             const p = parseQuickTask(rawTitle);
             if (p.due || p.time) {
@@ -4042,19 +4570,10 @@ input, textarea {
               openTaskDrawer(existing);
             };
           });
-          document.getElementById('delTaskBtn').onclick = async () => {
-            const ok = await showDialog({
-              title: '删除此待办？',
-              message: '含子任务将一并移除。',
-              buttons: [{ text: '取消', role: 'cancel', value: false }, { text: '删除', role: 'danger', value: true }]
-            });
-            if (ok) {
-              state.tasks = state.tasks.filter(x => x.id !== existing.id && x.parentId !== existing.id);
-              persistAll();
-              closeSheet();
-              renderTasks();
-              toast('已删除待办');
-            }
+          document.getElementById('delTaskBtn').onclick = () => {
+            haptic();
+            closeSheet();
+            deleteTaskWithUndo(existing.id);
           };
         }
       }
@@ -4347,7 +4866,7 @@ input, textarea {
     setTimeout(checkOtaSilent, 1800);
   }
 
-  window.__testHelpers = { parseQuickTask, getSmartNoteTags, computeHeatmapLevels, computePeriodDelta, state };
+  window.__testHelpers = { parseQuickTask, getSmartNoteTags, computeHeatmapLevels, computePeriodDelta, deleteRecordWithUndo, deleteTaskWithUndo, state };
 
   init();
 })();
