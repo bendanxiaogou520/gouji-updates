@@ -1424,10 +1424,6 @@ input, textarea {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
-
-.hidden-input {
-  display: none;
-}
 </style>
 </head>
 <body>
@@ -1488,7 +1484,6 @@ input, textarea {
 </div>
 
 <div class="toast" id="toast"></div>
-<input class="hidden-input" type="file" id="fallbackFileInput" multiple accept=".json,application/json">
 
 <script>
 (function () {
@@ -3159,7 +3154,7 @@ input, textarea {
     );
   }
 
-  /* ======================== 13. 设置页、旧版一键导入、热更新 ======================== */
+  /* ======================== 13. 设置页与热更新 ======================== */
   function openSettings() {
     const info = state.appInfo;
     openSheet('设置与数据', '',
@@ -3182,14 +3177,10 @@ input, textarea {
           svg('chev', 'chevron') +
         '</div>' +
       '</div>' +
-      '<div class="group-header"><span>数据备份与旧版迁移</span></div>' +
+      '<div class="group-header"><span>数据备份</span></div>' +
       '<div class="ios-card">' +
         '<div class="ios-row plain">' +
           '<div class="row-main"><div class="row-title">自动本地备份</div><div class="row-sub">目录：' + esc(info.backupDir || 'Documents/玽记2') + ' · 最近：<span id="backupTimeLabel">' + esc(info.lastBackupAt || '等待首次保存') + '</span></div></div>' +
-        '</div>' +
-        '<div class="ios-row plain ios-row-tap" id="btnImportOld">' +
-          '<div class="row-main"><div class="row-title" style="color:var(--tint)">一键导入旧版玽记备份</div><div class="row-sub">可同时多选 Documents/玽记/ 下的账本、资产、待办 JSON，自动合并去重</div></div>' +
-          svg('chev', 'chevron') +
         '</div>' +
         '<div class="ios-row plain ios-row-tap" id="btnBackupNow">' +
           '<div class="row-main"><div class="row-title">立即导出全量备份 JSON</div><div class="row-sub">保存完整快照到 Documents/玽记2/</div></div>' +
@@ -3222,7 +3213,6 @@ input, textarea {
         });
         document.getElementById('setBudgetRow').onclick = openBudgetModal;
         document.getElementById('setCatsRow').onclick = openCustomCatModal;
-        document.getElementById('btnImportOld').onclick = triggerImportFlow;
         document.getElementById('btnBackupNow').onclick = () => {
           const s = buildSnapshots();
           if (window.GoujiNative && GoujiNative.exportBackupFile) {
@@ -3309,169 +3299,7 @@ input, textarea {
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
-  /* ======================== 14. 旧版备份兼容解析与去重合并 ======================== */
-  function importBackupPayloads(fileList) {
-    let addedRecs = 0, skippedRecs = 0;
-    let updatedAccts = 0;
-    let addedTasks = 0, skippedTasks = 0;
-    let addedLists = 0;
-    let recognizedFiles = 0;
-
-    const recIds = new Set(state.records.map(r => r.id));
-    const taskIds = new Set(state.tasks.map(t => t.id));
-    const listIds = new Set(state.lists.map(l => l.id));
-
-    function absorbLedger(obj) {
-      const arr = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.records) ? obj.records : null);
-      if (!arr) return false;
-      for (const raw of arr) {
-        const nr = normRecord(raw);
-        if (!nr) continue;
-        if (recIds.has(nr.id)) {
-          skippedRecs++;
-        } else {
-          recIds.add(nr.id);
-          state.records.push(nr);
-          addedRecs++;
-        }
-      }
-      return true;
-    }
-
-    function absorbAssets(obj) {
-      const arr = obj && Array.isArray(obj.accounts) ? obj.accounts : null;
-      if (!arr) return false;
-      for (const raw of arr) {
-        const na = normAccount(raw);
-        if (!na) continue;
-        const idx = state.accounts.findIndex(x => x.id === na.id);
-        if (idx >= 0) {
-          state.accounts[idx] = na;
-        } else {
-          state.accounts.push(na);
-        }
-        updatedAccts++;
-      }
-      return true;
-    }
-
-    function absorbTasks(obj) {
-      if (!obj || !Array.isArray(obj.tasks)) return false;
-      if (Array.isArray(obj.lists)) {
-        for (const l of obj.lists) {
-          if (l && l.id && !listIds.has(String(l.id))) {
-            listIds.add(String(l.id));
-            state.lists.push({ id: String(l.id), name: String(l.name || '清单') });
-            addedLists++;
-          }
-        }
-      }
-      for (const raw of obj.tasks) {
-        const nt = normTask(raw);
-        if (!nt) continue;
-        if (taskIds.has(nt.id)) {
-          skippedTasks++;
-        } else {
-          taskIds.add(nt.id);
-          state.tasks.push(nt);
-          addedTasks++;
-        }
-      }
-      return true;
-    }
-
-    for (const item of fileList) {
-      let data;
-      try {
-        data = JSON.parse(item.text);
-      } catch (e) {
-        continue;
-      }
-      let hit = false;
-      if (data && (data.type === 'full' || data.jizhang || data.zichan || data.gouban)) {
-        if (data.jizhang) hit = absorbLedger(data.jizhang) || hit;
-        if (data.zichan) hit = absorbAssets(data.zichan) || hit;
-        if (data.gouban) hit = absorbTasks(data.gouban) || hit;
-      } else {
-        if (Array.isArray(data) || (data && Array.isArray(data.records))) {
-          hit = absorbLedger(data) || hit;
-        }
-        if (data && Array.isArray(data.accounts)) {
-          hit = absorbAssets(data) || hit;
-        }
-        if (data && Array.isArray(data.tasks)) {
-          hit = absorbTasks(data) || hit;
-        }
-      }
-      if (hit) recognizedFiles++;
-    }
-
-    if (recognizedFiles > 0) {
-      persistAll();
-    }
-    return { recognizedFiles, addedRecs, skippedRecs, updatedAccts, addedTasks, skippedTasks, addedLists };
-  }
-
-  // 暴露给自动化单测用
-  window.__testImportBackupPayloads = importBackupPayloads;
-  window.__testCalcAccountCents = calcAccountCents;
-  window.__testState = state;
-
-  function triggerImportFlow() {
-    if (window.GoujiNative && GoujiNative.pickImportFiles) {
-      GoujiNative.pickImportFiles();
-    } else {
-      const inp = document.getElementById('fallbackFileInput');
-      inp.value = '';
-      inp.click();
-    }
-  }
-
-  async function handleImportedFiles(files) {
-    if (!files || !files.length) return;
-    const summary = importBackupPayloads(files);
-    if (summary.recognizedFiles === 0) {
-      await showDialog({
-        title: '未能识别备份文件',
-        message: '请选择旧版「玽记_备份.json / 玽记_资产.json / 玽记_待办.json」或全量备份 JSON 文件。',
-        buttons: [{ text: '知道了', role: 'primary', value: true }]
-      });
-      return;
-    }
-    if (state.records.length) {
-      const latest = state.records.reduce((acc, r) => (r.date > acc ? r.date : acc), state.records[0].date);
-      state.ledgerMonth = monthOf(latest);
-      state.statsMonth = monthOf(latest);
-    }
-    renderActiveTab();
-    await showDialog({
-      title: '旧版数据导入完成',
-      message:
-        '识别有效文件：' + summary.recognizedFiles + ' 个\n' +
-        '账本流水：新增 ' + summary.addedRecs + ' 笔' + (summary.skippedRecs ? '（跳过重复 ' + summary.skippedRecs + ' 笔）' : '') + '\n' +
-        '资产账户：同步 ' + summary.updatedAccts + ' 个账户\n' +
-        '待办任务：新增 ' + summary.addedTasks + ' 条' + (summary.skippedTasks ? '（跳过重复 ' + summary.skippedTasks + ' 条）' : ''),
-      buttons: [{ text: '太好了', role: 'primary', value: true }]
-    });
-  }
-
-  window.__onNativeImportFiles = function (jsonStr) {
-    try {
-      const res = JSON.parse(jsonStr);
-      if (!res || !res.ok || !Array.isArray(res.files)) return;
-      handleImportedFiles(res.files);
-    } catch (e) { }
-  };
-
-  document.getElementById('fallbackFileInput').addEventListener('change', async function () {
-    const arr = [];
-    for (const f of this.files) {
-      arr.push({ name: f.name, text: await f.text() });
-    }
-    handleImportedFiles(arr);
-  });
-
-  /* ======================== 15. Native 回调与 GitHub OTA ======================== */
+  /* ======================== 14. Native 回调与 GitHub OTA ======================== */
   const nativeCallbacks = new Map();
   let cbSeq = 1;
 
