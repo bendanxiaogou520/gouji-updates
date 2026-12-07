@@ -1,24 +1,26 @@
 {
     "schema":  1,
-    "updatedAt":  "2026-12-08T01:11:13+08:00",
-    "apkCode":  1,
-    "apkVersion":  "1.0.0",
-    "apkNotes":  "",
-    "apkSha256":  "",
-    "apkSize":  0,
-    "apkUrls":  {
-
-                },
+    "updatedAt":  "2026-12-08T01:22:44+08:00",
+    "apkCode":  4,
+    "apkVersion":  "1.0.3",
+    "apkNotes":  "玽记 v1.0.3 正式定稿版：全新 Apple Wallet 蓝底白钱包桌面图标、SF Symbols 实心分类图标、极简总资产与6个月存款走势、消费洞察、备份恢复与自定义分类管理",
+    "apkSha256":  "8793805ede60571f885a9f3ea0445c314232c85a86658bb43b97d4cbe1a58d04",
+    "apkSize":  2445149,
+    "apkUrls":  [
+                    "https://gh-proxy.org/https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.0.3/gouji-v1.0.3.apk",
+                    "https://gh-proxy.com/https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.0.3/gouji-v1.0.3.apk",
+                    "https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.0.3/gouji-v1.0.3.apk"
+                ],
     "minApkCode":  1,
-    "webCode":  7,
-    "webVersion":  "1.0.2.7",
-    "webNotes":  "资产页去重升级为近6个月存款走势图与历月结余复盘，并修复点击眼睛查看资产时的丝滑滚动显影动效；待办精简为单一我的任务清单并自动清理误建清单",
-    "webSha256":  "0eee46c3009bea49d398cb2b81938e9529752e04c848c6c523df8e9a8d8dab8f",
+    "webCode":  8,
+    "webVersion":  "1.0.3.8",
+    "webNotes":  "新增全量备份 JSON 一键恢复、自定义分类删除、统计页消费洞察小卡及明细快捷直达",
+    "webSha256":  "7204a9a761b97d1f973dc17a75692f1acb4dd6eb977d24ad95d60d5d1ccb730d",
     "webUrls":  [
                     "https://gh-proxy.org/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-7/web/index.html",
+                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-8/web/index.html",
                     "https://gh-proxy.com/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-7/web/index.html",
+                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-8/web/index.html",
                     "https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html"
                 ]
 }

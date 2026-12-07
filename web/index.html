@@ -453,6 +453,43 @@ input, textarea {
   white-space: nowrap;
 }
 
+.insight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.insight-tile {
+  background: var(--fill-2);
+  border-radius: 12px;
+  padding: 11px 12px;
+  min-width: 0;
+}
+
+.insight-lbl {
+  font-size: 11.5px;
+  color: var(--label-2);
+  margin-bottom: 4px;
+}
+
+.insight-val {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.insight-sub {
+  font-size: 11.5px;
+  color: var(--label-3);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .smart-fab .svg-ico {
   width: 26px;
   height: 26px;
@@ -3369,7 +3406,7 @@ input, textarea {
         dailyHint = rem >= 0 ? ' · 日均可用 ¥' + fmtCents(Math.floor(rem / leftDays)) : '';
       }
       budgetHtml =
-        '<div class="budget-bar-wrap">' +
+        '<div class="budget-bar-wrap" id="ledGoBudget" style="cursor:pointer">' +
           '<div class="budget-bar-head">' +
             '<span>月预算 ¥' + fmtCents(budget) + '</span>' +
             '<span class="tnum">' + (rem >= 0 ? '剩余 ¥' + fmtCents(rem) : '超支 ¥' + fmtCents(-rem)) + dailyHint + '</span>' +
@@ -3441,7 +3478,7 @@ input, textarea {
           '<div><div class="hero-metric-lbl">本月结余</div><div class="hero-metric-val tnum">' + (net < 0 ? '-¥' + fmtCents(-net) : '¥' + fmtCents(net)) + '</div></div>' +
           (() => {
             const assetsNet = calcNetAssets().net;
-            return '<div><div class="hero-metric-lbl">总资产</div><div class="hero-metric-val tnum">' + maskMoney((assetsNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(assetsNet))) + '</div></div>';
+            return '<div id="ledGoAssets" style="cursor:pointer"><div class="hero-metric-lbl">总资产</div><div class="hero-metric-val tnum">' + maskMoney((assetsNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(assetsNet))) + '</div></div>';
           })() +
         '</div>' +
         budgetHtml +
@@ -3478,6 +3515,10 @@ input, textarea {
     document.getElementById('ledPrevM').onclick = () => { state.ledgerMonth = shiftMonth(ym, -1); renderLedger(); };
     document.getElementById('ledNextM').onclick = () => { state.ledgerMonth = shiftMonth(ym, 1); renderLedger(); };
     document.getElementById('ledPickM').onclick = () => openMonthPicker(ym, newYm => { state.ledgerMonth = newYm; renderLedger(); });
+    const goAssets = document.getElementById('ledGoAssets');
+    if (goAssets) goAssets.onclick = () => switchTab('assets');
+    const goBudget = document.getElementById('ledGoBudget');
+    if (goBudget) goBudget.onclick = () => { haptic(); openBudgetModal(); };
 
     const sInp = document.getElementById('ledgerSearchInp');
     if (sInp) {
@@ -3938,6 +3979,54 @@ input, textarea {
         '</div>'
       : '<div class="ios-card"><div class="empty-state">' + svg('other') + '<div class="empty-title">暂无' + (state.statsType === 'income' ? '收入' : '支出') + '数据</div></div></div>';
 
+    // Apple Health 风消费/收入洞察
+    let maxRec = null;
+    for (const r of targetRecords) {
+      if (!maxRec || r.cents > maxRec.cents) maxRec = r;
+    }
+    const todayD = todayStr();
+    const daysElapsed = isMonth
+      ? Math.max(1, state.statsMonth === todayD.slice(0, 7) ? new Date().getDate() : bucketCount)
+      : Math.max(1, state.statsYear === todayD.slice(0, 4)
+          ? Math.floor((new Date(todayD + 'T00:00:00') - new Date(state.statsYear + '-01-01T00:00:00')) / 86400000) + 1
+          : 365);
+    const dailyAvgCents = Math.round(total / daysElapsed);
+    const streakDays = computeRecordStreak();
+    const topItem = catArr[0] || null;
+    const topItemPct = (topItem && total > 0) ? ((topItem.cents / total) * 100).toFixed(1) : '0';
+    const maxRecCat = maxRec ? findCat(maxRec.type, maxRec.cat).n : '';
+    const maxRecSub = maxRec ? (maxRecCat + (maxRec.note ? ' · ' + maxRec.note : '')) : '暂无记录';
+    const insightTitle = state.statsType === 'income' ? '收入洞察' : '消费洞察';
+    const insightHtml =
+      '<div class="ios-card-pad">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+          '<span style="font-size:14px;font-weight:600">' + insightTitle + '</span>' +
+          '<span style="font-size:12px;color:var(--label-2)" class="tnum">' + keyLabel + '</span>' +
+        '</div>' +
+        '<div class="insight-grid">' +
+          '<div class="insight-tile">' +
+            '<div class="insight-lbl">' + (state.statsType === 'income' ? '日均收入' : '日均消费') + '</div>' +
+            '<div class="insight-val tnum">¥' + fmtCents(dailyAvgCents) + '</div>' +
+            '<div class="insight-sub tnum">共 ' + targetRecords.length + ' 笔</div>' +
+          '</div>' +
+          '<div class="insight-tile">' +
+            '<div class="insight-lbl">最大单笔</div>' +
+            '<div class="insight-val tnum">' + (maxRec ? '¥' + fmtCents(maxRec.cents) : '—') + '</div>' +
+            '<div class="insight-sub">' + esc(maxRecSub) + '</div>' +
+          '</div>' +
+          '<div class="insight-tile">' +
+            '<div class="insight-lbl">主力分类</div>' +
+            '<div class="insight-val">' + (topItem ? esc(topItem.cat.n) : '—') + '</div>' +
+            '<div class="insight-sub tnum">' + (topItem ? '占比 ' + topItemPct + '%' : '暂无数据') + '</div>' +
+          '</div>' +
+          '<div class="insight-tile">' +
+            '<div class="insight-lbl">连续记账</div>' +
+            '<div class="insight-val tnum" style="color:var(--tint)">' + streakDays + ' 天</div>' +
+            '<div class="insight-sub">' + (streakDays > 0 ? '保持记录习惯' : '今天记一笔吧') + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
     pane.innerHTML =
       '<div class="large-title-wrap">' +
         '<h1 class="large-title">统计</h1>' +
@@ -3968,6 +4057,7 @@ input, textarea {
         '<div style="font-size:12px;color:var(--label-2);text-align:center;margin-top:4px" class="tnum">' + barHint + '</div>' +
         (summaryQuote ? '<div class="summary-quote">' + summaryQuote + '</div>' : '') +
       '</div>' +
+      insightHtml +
       heatmapHtml +
       (total > 0 ? '<div class="ios-card-pad"><div style="font-size:14px;font-weight:600;margin-bottom:8px">分类占比</div>' + donutSvg + '</div>' : '') +
       '<div class="group-header"><span>分类排行（点击看明细）</span><button class="sheet-act-btn" style="font-size:13px;padding:0" id="btnBudgetQuick">月预算设置</button></div>' +
@@ -4679,6 +4769,10 @@ input, textarea {
           '<div class="row-main"><div class="row-title">立即导出全量备份 JSON</div><div class="row-sub">保存完整快照到 Documents/玽记2/</div></div>' +
           svg('chev', 'chevron') +
         '</div>' +
+        '<div class="ios-row plain ios-row-tap" id="btnRestoreBackup">' +
+          '<div class="row-main"><div class="row-title">从全量备份 JSON 恢复</div><div class="row-sub">换机或误删后导入 Documents/玽记2/ 备份文件</div></div>' +
+          svg('chev', 'chevron') +
+        '</div>' +
         '<div class="ios-row plain ios-row-tap" id="btnExportCsv">' +
           '<div class="row-main"><div class="row-title">导出 CSV 账单表格</div><div class="row-sub">可在电脑 WPS / Excel 中打开</div></div>' +
           svg('chev', 'chevron') +
@@ -4705,7 +4799,7 @@ input, textarea {
           };
         });
         document.getElementById('setBudgetRow').onclick = openBudgetModal;
-        document.getElementById('setCatsRow').onclick = openCustomCatModal;
+        document.getElementById('setCatsRow').onclick = () => openCustomCatModal('expense');
         document.getElementById('btnBackupNow').onclick = () => {
           const s = buildSnapshots();
           if (window.GoujiNative && GoujiNative.exportBackupFile) {
@@ -4718,6 +4812,7 @@ input, textarea {
             downloadBlob('玽记_全量备份_' + todayStr() + '.json', s.allJson);
           }
         };
+        document.getElementById('btnRestoreBackup').onclick = triggerRestoreBackup;
         document.getElementById('btnExportCsv').onclick = () => {
           const csv = buildCsv();
           if (window.GoujiNative && GoujiNative.exportBackupFile) {
@@ -4741,29 +4836,173 @@ input, textarea {
     );
   }
 
-  function openCustomCatModal() {
-    openSheet('添加自定义分类', '<button class="sheet-act-btn" id="saveCatBtn">添加</button>',
+  function computeRecordStreak() {
+    const dateSet = new Set();
+    for (const r of state.records) {
+      if (r.type !== 'transfer' && r.date) dateSet.add(r.date);
+    }
+    if (!dateSet.size) return 0;
+    const today = todayStr();
+    let cur = dateSet.has(today) ? today : addDaysStr(today, -1);
+    if (!dateSet.has(cur)) return 0;
+    let streak = 0;
+    while (dateSet.has(cur)) {
+      streak++;
+      cur = addDaysStr(cur, -1);
+    }
+    return streak;
+  }
+
+  async function handleBackupFileText(text) {
+    let parsed = null;
+    try {
+      parsed = JSON.parse(String(text || ''));
+    } catch (e) {
+      toast('备份文件格式不正确（无法解析 JSON）');
+      return false;
+    }
+    if (!parsed || typeof parsed !== 'object') {
+      toast('未识别到有效的玽记备份文件');
+      return false;
+    }
+    let rawRecs = null;
+    let rawAccts = null;
+    let rawTasks = null;
+    let rawPrefs = null;
+    if (parsed.app === 'gouji2' || parsed.jizhang || parsed.zichan || parsed.gouban) {
+      rawRecs = parsed.jizhang && Array.isArray(parsed.jizhang.records) ? parsed.jizhang.records : [];
+      rawAccts = parsed.zichan && Array.isArray(parsed.zichan.accounts) ? parsed.zichan.accounts : null;
+      rawTasks = parsed.gouban && Array.isArray(parsed.gouban.tasks) ? parsed.gouban.tasks : [];
+      rawPrefs = parsed.prefs && typeof parsed.prefs === 'object' ? parsed.prefs : null;
+    } else if (Array.isArray(parsed.records)) {
+      rawRecs = parsed.records;
+    } else if (Array.isArray(parsed.tasks)) {
+      rawTasks = parsed.tasks;
+    } else {
+      toast('未识别到有效的玽记备份文件');
+      return false;
+    }
+
+    const nextRecs = rawRecs ? rawRecs.map(normRecord).filter(Boolean) : state.records.slice();
+    const nextAccts = rawAccts ? rawAccts.map(normAccount).filter(Boolean) : null;
+    const nextTasks = rawTasks ? rawTasks.map(normTask).filter(Boolean).map(t => { t.listId = 'inbox'; return t; }) : state.tasks.slice();
+
+    const ok = await showDialog({
+      title: '确认恢复备份？',
+      message: '检测到 ' + nextRecs.length + ' 笔账目、' + nextTasks.length + ' 条待办。恢复后将覆盖当前本地数据，是否继续？',
+      buttons: [{ text: '取消', role: 'cancel', value: false }, { text: '确认恢复', role: 'danger', value: true }]
+    });
+    if (!ok) return false;
+
+    state.records = nextRecs;
+    if (nextAccts && nextAccts.length) {
+      state.accounts = nextAccts;
+    } else if (rawRecs) {
+      state.accounts = DEFAULT_ACCOUNTS.map(a => ({ ...a }));
+    }
+    state.lists = [{ id: 'inbox', name: '我的任务' }];
+    state.tasks = nextTasks;
+    state.taskListId = 'all';
+    if (rawPrefs) {
+      if (rawPrefs.monthlyBudgetCents !== undefined) {
+        state.prefs.monthlyBudgetCents = Math.max(0, Math.round(Number(rawPrefs.monthlyBudgetCents || 0)));
+      }
+      if (rawPrefs.customCats && typeof rawPrefs.customCats === 'object') {
+        state.prefs.customCats = {
+          expense: Array.isArray(rawPrefs.customCats.expense) ? rawPrefs.customCats.expense : [],
+          income: Array.isArray(rawPrefs.customCats.income) ? rawPrefs.customCats.income : []
+        };
+      }
+    }
+    migrateToSingleAsset();
+    persistAll();
+    closeSheet();
+    renderActiveTab();
+    toast('数据已恢复');
+    return true;
+  }
+
+  function triggerRestoreBackup() {
+    if (window.GoujiNative && GoujiNative.pickImportFiles) {
+      window.__onNativeImportFiles = payload => {
+        if (!payload || !payload.ok || !Array.isArray(payload.files) || !payload.files.length) {
+          if (payload && payload.error && payload.error !== 'cancelled') {
+            toast('读取备份文件失败');
+          }
+          return;
+        }
+        const f = payload.files.find(x => x && x.text && String(x.name || '').toLowerCase().endsWith('.json')) || payload.files[0];
+        if (f && f.text) handleBackupFileText(f.text);
+        else toast('所选文件内容为空');
+      };
+      try {
+        GoujiNative.pickImportFiles();
+      } catch (e) {
+        toast('无法打开文件选择器');
+      }
+      return;
+    }
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = '.json,application/json';
+    inp.onchange = () => {
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => handleBackupFileText(reader.result);
+      reader.readAsText(file, 'utf-8');
+    };
+    inp.click();
+  }
+
+  function openCustomCatModal(initialType) {
+    let ct = initialType === 'income' ? 'income' : 'expense';
+    const customList = (state.prefs.customCats && state.prefs.customCats[ct]) || [];
+    const listHtml = customList.length
+      ? '<div class="ios-card">' +
+          customList.map(c =>
+            '<div class="ios-row plain">' +
+              '<div class="cat-badge solid" style="width:30px;height:30px;border-radius:9px;background-color:' + esc(c.color || 'var(--tint)') + '">' + catIcon(c.ico || 'other') + '</div>' +
+              '<div class="row-main"><div class="row-title">' + esc(c.n) + '</div></div>' +
+              '<button class="sheet-act-btn danger" style="font-size:13.5px" data-del-cat="' + esc(c.k) + '">删除</button>' +
+            '</div>'
+          ).join('') +
+        '</div>'
+      : '<div class="ios-card-pad" style="text-align:center;color:var(--label-2);font-size:13.5px">暂无自定义' + (ct === 'income' ? '收入' : '支出') + '分类</div>';
+
+    openSheet('自定义记账分类', '<button class="sheet-act-btn" id="saveCatBtn">添加</button>',
       '<div class="segmented" style="margin-bottom:12px">' +
-        '<button class="seg-btn active" data-ct="expense">支出分类</button>' +
-        '<button class="seg-btn" data-ct="income">收入分类</button>' +
+        '<button class="seg-btn' + (ct === 'expense' ? ' active' : '') + '" data-ct="expense">支出分类</button>' +
+        '<button class="seg-btn' + (ct === 'income' ? ' active' : '') + '" data-ct="income">收入分类</button>' +
       '</div>' +
-      '<div class="form-card"><div class="form-row"><span class="form-lbl">分类名称</span><input class="form-input" type="text" id="newCatName" placeholder="如：奶茶、奖学金"></div></div>',
+      '<div class="form-card"><div class="form-row"><span class="form-lbl">新分类名称</span><input class="form-input" type="text" id="newCatName" placeholder="如：奶茶、奖学金"></div></div>' +
+      '<div class="group-header"><span>已添加的' + (ct === 'income' ? '收入' : '支出') + '分类</span><span class="tnum">' + customList.length + ' 个</span></div>' +
+      listHtml,
       body => {
-        let ct = 'expense';
         body.querySelectorAll('[data-ct]').forEach(b => {
+          b.onclick = () => openCustomCatModal(b.dataset.ct);
+        });
+        body.querySelectorAll('[data-del-cat]').forEach(b => {
           b.onclick = () => {
-            ct = b.dataset.ct;
-            body.querySelectorAll('[data-ct]').forEach(x => x.classList.toggle('active', x === b));
+            const key = b.dataset.delCat;
+            state.prefs.customCats[ct] = (state.prefs.customCats[ct] || []).filter(x => x.k !== key);
+            persistAll();
+            haptic();
+            toast('已删除分类');
+            openCustomCatModal(ct);
           };
         });
         document.getElementById('saveCatBtn').onclick = () => {
           const n = document.getElementById('newCatName').value.trim();
           if (!n) { toast('请输入分类名称'); return; }
+          if (!state.prefs.customCats) state.prefs.customCats = { expense: [], income: [] };
+          if (!Array.isArray(state.prefs.customCats[ct])) state.prefs.customCats[ct] = [];
           const pal = CAT_COLORS[(state.prefs.customCats[ct].length) % CAT_COLORS.length];
           state.prefs.customCats[ct].push({ k: uid('c'), n, color: pal.c, soft: pal.s, ico: 'other' });
           persistAll();
-          closeSheet();
+          haptic();
           toast('已添加分类「' + n + '」');
+          openCustomCatModal(ct);
         };
       }
     );
