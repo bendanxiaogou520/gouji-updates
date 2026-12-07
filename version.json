@@ -1,6 +1,6 @@
 {
     "schema":  1,
-    "updatedAt":  "2026-12-08T00:43:12+08:00",
+    "updatedAt":  "2026-12-08T00:54:17+08:00",
     "apkCode":  1,
     "apkVersion":  "1.0.0",
     "apkNotes":  "",
@@ -10,15 +10,15 @@
 
                 },
     "minApkCode":  1,
-    "webCode":  5,
-    "webVersion":  "1.0.1.5",
-    "webNotes":  "修复新记一笔无法左滑删除与红底闪现动效Bug；移除转账与分账户，升级极简总余额资产模式并默认隐藏资产",
-    "webSha256":  "8a2da78070c0dc5299867bc9453df0a79e2ca33a3de1bfe1f1ed61aa92874fa4",
+    "webCode":  6,
+    "webVersion":  "1.0.2.6",
+    "webNotes":  "分类图标改为苹果 SF Symbols 风彩色实心图标",
+    "webSha256":  "2783cbf413087ee4c80854031ad9f57efea02ee3071c393e0e583fab1475bb16",
     "webUrls":  [
                     "https://gh-proxy.org/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-5/web/index.html",
+                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-6/web/index.html",
                     "https://gh-proxy.com/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-5/web/index.html",
+                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-6/web/index.html",
                     "https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html"
                 ]
 }
