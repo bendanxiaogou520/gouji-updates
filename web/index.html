@@ -2577,8 +2577,11 @@ input, textarea {
     COUPLE: 'gouji2_couple_v1'
   };
 
-  const DEFAULT_COUPLE_SERVER = 'http://sg-sgp02.altare.global:26706';
-  const COUPLE_SALT = 'gouji_couple_v1_salt_2026';
+  const COUPLE_VAULT = {
+    s: '4ba5a77e4e1fd43cee69f1eb0da0d9b9',
+    c: '3978f9ac75b6942bb54b31d4b1b059f3458c434f241b82a1cb145b4b16dab63a23aeb6213c04a8a1a4b31c020d71e13872d66cc2432bc9cf822bad80f5eac936eba7105c2d59ba7e0cf7e57f7160828f628054488db42453c39dc5b7cae0d7fde2ff94cc40c24909f25e31b1558cc53baea1e8cd31b4ea6070275e1c344f05f3716f88c323cce072bcd19afc6d1e646f50d4896535018f016b6ba45ed64a7d84',
+    m: '2fe8b5c8af700276'
+  };
   const COUPLE_AVATARS = {
     me: 'data:image/jpeg;base64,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',
     her: 'data:image/jpeg;base64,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'
@@ -3173,16 +3176,18 @@ input, textarea {
     viewScope: 'self', // 'self' | 'partner' | 'both'
     couple: {
       enabled: false,
-      serverUrl: DEFAULT_COUPLE_SERVER,
       passphrase: '',
       token: '',
       role: 'me', // 'me' | 'her'
       nickname: '笨蛋小玽',
       shareAssets: false,
-      lastSyncAt: 0
+      lastSyncAt: 0,
+      lastProvider: ''
     },
     coupleRuntime: {
       partner: null,
+      myOut: { tasksForPartner: [], reactionsOnPartner: {}, repliesOnSelf: {}, readIds: [], ackedTaskIds: [] },
+      partnerOut: { tasksForPartner: [], reactionsOnPartner: {}, repliesOnSelf: {}, readIds: [], ackedTaskIds: [] },
       partnerTasks: [],
       reactions: [],
       unreadItems: [],
@@ -3251,13 +3256,13 @@ input, textarea {
       }
       state.couple = {
         enabled: !!cp.enabled,
-        serverUrl: String(cp.serverUrl || DEFAULT_COUPLE_SERVER).replace(/\/+$/, ''),
         passphrase: String(cp.passphrase || ''),
         token: String(cp.token || ''),
         role,
         nickname: rawNick,
         shareAssets: !!cp.shareAssets,
-        lastSyncAt: Number(cp.lastSyncAt || 0)
+        lastSyncAt: Number(cp.lastSyncAt || 0),
+        lastProvider: String(cp.lastProvider || '')
       };
     }
 
@@ -3467,28 +3472,278 @@ input, textarea {
     return COUPLE_TAGS.find(t => t.k === tagKey) || null;
   }
 
-  async function coupleRequest(path, method, body, customServerUrl, customToken) {
-    const base = String(customServerUrl || state.couple.serverUrl || DEFAULT_COUPLE_SERVER).replace(/\/+$/, '');
-    const token = customToken !== undefined ? customToken : state.couple.token;
-    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
+  function deriveVaultKey(salt, pass) {
+    let k = sha256Hex(salt + ':' + pass);
+    for (let i = 0; i < 5000; i++) {
+      k = sha256Hex(k + ':' + salt + ':' + i);
+    }
+    return k;
+  }
+
+  function hexToBytes(hex) {
+    const out = new Uint8Array(hex.length / 2);
+    for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+
+  function unlockCoupleVault(pass) {
     try {
-      const headers = { 'Content-Type': 'application/json' };
-      if (token) headers['X-Room-Token'] = token;
-      const resp = await fetch(base + path, {
-        method: method || 'GET',
-        headers,
-        body: body ? JSON.stringify(body) : undefined,
-        signal: ctrl ? ctrl.signal : undefined
-      });
-      const data = await resp.json().catch(() => ({ ok: false, error: 'HTTP ' + resp.status }));
-      if (!resp.ok && data.ok === undefined) data.ok = false;
-      return data;
+      const p = String(pass || '').trim();
+      if (!p) return null;
+      const dk = deriveVaultKey(COUPLE_VAULT.s, p);
+      const expectMac = sha256Hex(dk + ':mac:' + COUPLE_VAULT.c).slice(0, 16);
+      if (expectMac !== COUPLE_VAULT.m) return null;
+      const cipherBytes = hexToBytes(COUPLE_VAULT.c);
+      const plainBytes = new Uint8Array(cipherBytes.length);
+      let blockIdx = 0, offset = 0;
+      while (offset < cipherBytes.length) {
+        const ks = hexToBytes(sha256Hex(dk + ':' + blockIdx));
+        for (let i = 0; i < ks.length && offset < cipherBytes.length; i++, offset++) {
+          plainBytes[offset] = cipherBytes[offset] ^ ks[i];
+        }
+        blockIdx++;
+      }
+      let bin = '';
+      for (let i = 0; i < plainBytes.length; i++) bin += String.fromCharCode(plainBytes[i]);
+      const obj = JSON.parse(decodeURIComponent(escape(bin)));
+      if (!obj || !obj.gt || !obj.gi || !obj.ht || !obj.hi) return null;
+      return obj;
     } catch (e) {
-      return { ok: false, error: (e && e.name === 'AbortError') ? '连接超时' : (e && e.message ? e.message : '网络不可用') };
+      return null;
+    }
+  }
+
+  function getActiveVault() {
+    if (state.couple.passphrase) return unlockCoupleVault(state.couple.passphrase);
+    return null;
+  }
+
+  async function fetchWithTimeout(url, opts, timeoutMs) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 6500) : null;
+    try {
+      const resp = await fetch(url, Object.assign({}, opts || {}, { signal: ctrl ? ctrl.signal : undefined }));
+      const text = await resp.text();
+      let data = null;
+      try { data = JSON.parse(text); } catch (e) { data = null; }
+      return { ok: resp.ok, status: resp.status, data };
+    } catch (e) {
+      return { ok: false, status: 0, error: (e && e.name === 'AbortError') ? '连接超时' : (e && e.message ? e.message : '网络不可用') };
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+
+  function parseGistFilesMap(data) {
+    const files = (data && data.files) || {};
+    const out = {};
+    for (const k of Object.keys(files)) {
+      const raw = files[k] && files[k].content;
+      if (typeof raw === 'string') {
+        try { out[k] = JSON.parse(raw); } catch (e) { out[k] = null; }
+      }
+    }
+    return out;
+  }
+
+  async function fetchGistDual(vault) {
+    const ts = Date.now();
+    const giteeUrl = 'https://gitee.com/api/v5/gists/' + encodeURIComponent(vault.gi) + '?access_token=' + encodeURIComponent(vault.gt) + '&_t=' + ts;
+    const r1 = await fetchWithTimeout(giteeUrl, { method: 'GET' }, 6000);
+    if (r1.ok && r1.data && r1.data.files) {
+      return { ok: true, provider: 'gitee', files: parseGistFilesMap(r1.data) };
+    }
+    const ghUrl = 'https://api.github.com/gists/' + encodeURIComponent(vault.hi) + '?_t=' + ts;
+    const r2 = await fetchWithTimeout(ghUrl, {
+      method: 'GET',
+      headers: { 'Authorization': 'Bearer ' + vault.ht, 'Accept': 'application/vnd.github+json' }
+    }, 7000);
+    if (r2.ok && r2.data && r2.data.files) {
+      return { ok: true, provider: 'github', files: parseGistFilesMap(r2.data) };
+    }
+    return { ok: false, error: r1.error || r2.error || ('HTTP ' + (r1.status || r2.status || 0)) };
+  }
+
+  async function patchGistDual(vault, filesObj) {
+    const filesPayload = {};
+    for (const k of Object.keys(filesObj)) {
+      filesPayload[k] = { content: typeof filesObj[k] === 'string' ? filesObj[k] : JSON.stringify(filesObj[k]) };
+    }
+    const giteeUrl = 'https://gitee.com/api/v5/gists/' + encodeURIComponent(vault.gi);
+    const ghUrl = 'https://api.github.com/gists/' + encodeURIComponent(vault.hi);
+
+    const pGitee = fetchWithTimeout(giteeUrl, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ access_token: vault.gt, description: 'gouji-sync', files: filesPayload })
+    }, 6500);
+
+    const pGithub = fetchWithTimeout(ghUrl, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + vault.ht,
+        'Accept': 'application/vnd.github+json'
+      },
+      body: JSON.stringify({ files: filesPayload })
+    }, 7500);
+
+    const r1 = await pGitee;
+    if (r1.ok) {
+      pGithub.catch(() => {});
+      return { ok: true, provider: 'gitee' };
+    }
+    const r2 = await pGithub;
+    if (r2.ok) {
+      return { ok: true, provider: 'github' };
+    }
+    return { ok: false, error: r1.error || r2.error || '双云通道均不可用' };
+  }
+
+  function normOutBox(raw) {
+    const o = (raw && typeof raw === 'object') ? raw : {};
+    return {
+      tasksForPartner: Array.isArray(o.tasksForPartner) ? o.tasksForPartner : [],
+      reactionsOnPartner: (o.reactionsOnPartner && typeof o.reactionsOnPartner === 'object') ? o.reactionsOnPartner : {},
+      repliesOnSelf: (o.repliesOnSelf && typeof o.repliesOnSelf === 'object') ? o.repliesOnSelf : {},
+      readIds: Array.isArray(o.readIds) ? o.readIds : [],
+      ackedTaskIds: Array.isArray(o.ackedTaskIds) ? o.ackedTaskIds : []
+    };
+  }
+
+  function rebuildCoupleRuntimeFromFiles(files) {
+    const role = getMyRole();
+    const otherRole = getOtherRole(role);
+    const pSnap = files[otherRole + '.json'];
+    const pOut = normOutBox(files[otherRole + '_out.json']);
+    const myOut = normOutBox(files[role + '_out.json']);
+    state.coupleRuntime.partner = (pSnap && typeof pSnap === 'object' && pSnap.memberId) ? pSnap : null;
+    state.coupleRuntime.myOut = myOut;
+    state.coupleRuntime.partnerOut = pOut;
+
+    const myAckSet = new Set(myOut.ackedTaskIds || []);
+    const myReadSet = new Set(myOut.readIds || []);
+    const pReadSet = new Set(pOut.readIds || []);
+
+    const partnerTasks = [];
+    for (const pt of pOut.tasksForPartner) {
+      partnerTasks.push({ ...pt, acked: myAckSet.has(pt.id) ? 1 : 0, is_read: myReadSet.has('pt:' + pt.id) ? 1 : 0 });
+    }
+    for (const mt of myOut.tasksForPartner) {
+      partnerTasks.push({ ...mt, acked: 1, is_read: 1 });
+    }
+    state.coupleRuntime.partnerTasks = partnerTasks;
+
+    const reactions = [];
+    for (const recId of Object.keys(pOut.reactionsOnPartner)) {
+      const rx = pOut.reactionsOnPartner[recId];
+      if (!rx) continue;
+      const rep = myOut.repliesOnSelf[recId];
+      const rxKey = 'rx:' + recId + ':' + (rx.updated_at || 0);
+      const rpKey = rep ? ('rp:' + recId + ':' + (rep.reply_at || 0)) : '';
+      reactions.push({
+        id: rx.id || ('rx_' + role + '_' + recId),
+        eventKey: rxKey,
+        target_member_id: role,
+        record_id: recId,
+        record_label: rx.record_label || '',
+        from_member_id: otherRole,
+        from_name: rx.from_name || getPartnerNickname(),
+        tag: rx.tag || '',
+        note: rx.note || '',
+        reply: rep ? (rep.reply || '') : '',
+        reply_at: rep ? (rep.reply_at || 0) : 0,
+        is_read_by_owner: myReadSet.has(rxKey) ? 1 : 0,
+        is_read_by_sender: rpKey ? (pReadSet.has(rpKey) ? 1 : 0) : 1,
+        updated_at: rx.updated_at || 0
+      });
+    }
+    for (const recId of Object.keys(myOut.reactionsOnPartner)) {
+      const rx = myOut.reactionsOnPartner[recId];
+      if (!rx) continue;
+      const rep = pOut.repliesOnSelf[recId];
+      const rxKey = 'rx:' + recId + ':' + (rx.updated_at || 0);
+      const rpKey = rep ? ('rp:' + recId + ':' + (rep.reply_at || 0)) : '';
+      reactions.push({
+        id: rx.id || ('rx_' + otherRole + '_' + recId),
+        eventKey: rpKey || rxKey,
+        target_member_id: otherRole,
+        record_id: recId,
+        record_label: rx.record_label || '',
+        from_member_id: role,
+        from_name: rx.from_name || getMyNickname(),
+        tag: rx.tag || '',
+        note: rx.note || '',
+        reply: rep ? (rep.reply || '') : '',
+        reply_at: rep ? (rep.reply_at || 0) : 0,
+        is_read_by_owner: pReadSet.has(rxKey) ? 1 : 0,
+        is_read_by_sender: rpKey ? (myReadSet.has(rpKey) ? 1 : 0) : 1,
+        updated_at: rx.updated_at || 0
+      });
+    }
+    state.coupleRuntime.reactions = reactions;
+
+    const unreadItems = [];
+    for (const pt of pOut.tasksForPartner) {
+      const key = 'pt:' + pt.id;
+      if (!myReadSet.has(key)) {
+        unreadItems.push({
+          kind: 'partner_task',
+          id: pt.id,
+          eventKey: key,
+          fromName: pt.from_name || getPartnerNickname(),
+          title: pt.title,
+          ts: Number(pt.created_at || 0)
+        });
+      }
+    }
+    for (const r of reactions) {
+      if (r.target_member_id === role && !r.is_read_by_owner) {
+        unreadItems.push({
+          kind: 'reaction',
+          id: r.id,
+          eventKey: r.eventKey,
+          recordId: r.record_id,
+          recordLabel: r.record_label,
+          fromName: r.from_name || getPartnerNickname(),
+          tag: r.tag,
+          note: r.note,
+          ts: Number(r.updated_at || 0)
+        });
+      } else if (r.from_member_id === role && r.reply && !r.is_read_by_sender) {
+        unreadItems.push({
+          kind: 'reaction_reply',
+          id: r.id,
+          eventKey: r.eventKey,
+          recordId: r.record_id,
+          recordLabel: r.record_label,
+          reply: r.reply,
+          ts: Number(r.reply_at || r.updated_at || 0)
+        });
+      }
+    }
+    unreadItems.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    state.coupleRuntime.unreadItems = unreadItems.slice(0, 20);
+  }
+
+  async function saveMyOutBox(patchVault) {
+    const vault = patchVault || getActiveVault();
+    if (!vault) return { ok: false, error: '口令无效' };
+    const role = getMyRole();
+    const out = normOutBox(state.coupleRuntime.myOut);
+    if (out.readIds.length > 300) out.readIds = out.readIds.slice(-300);
+    if (out.ackedTaskIds.length > 300) out.ackedTaskIds = out.ackedTaskIds.slice(-300);
+    if (out.tasksForPartner.length > 120) out.tasksForPartner = out.tasksForPartner.slice(0, 120);
+    state.coupleRuntime.myOut = out;
+    const files = {};
+    files[role + '_out.json'] = out;
+    const res = await patchGistDual(vault, files);
+    if (res.ok) {
+      state.couple.lastProvider = res.provider;
+      state.couple.lastSyncAt = Date.now();
+      saveCouplePrefs();
+    }
+    return res;
   }
 
   let couplePushTimer = null;
@@ -3498,7 +3753,8 @@ input, textarea {
   }
 
   async function couplePush(silent) {
-    if (!state.couple.enabled || !state.couple.token) return { ok: false };
+    const vault = getActiveVault();
+    if (!state.couple.enabled || !vault) return { ok: false };
     const role = getMyRole();
     const summary = calcNetAssets();
     const payload = {
@@ -3515,65 +3771,70 @@ input, textarea {
         trend: computeAssetTrend(6)
       } : null,
       tasks: state.tasks,
-      updatedAt: Date.now()
+      updatedAt: Date.now(),
+      serverUpdatedAt: Date.now()
     };
-    const res = await coupleRequest('/api/sync/push', 'POST', payload);
+    const files = {};
+    files[role + '.json'] = payload;
+    const res = await patchGistDual(vault, files);
     if (res && res.ok) {
       state.couple.lastSyncAt = Date.now();
+      state.couple.lastProvider = res.provider;
       saveCouplePrefs();
     } else if (!silent) {
-      toast('同步上传失败：' + (res.error || '网络异常'));
+      toast('同步上传失败：' + ((res && res.error) || '网络异常'));
     }
     return res;
   }
 
   async function couplePull(silent) {
-    if (!state.couple.enabled || !state.couple.token || state.coupleRuntime.syncing) return null;
+    const vault = getActiveVault();
+    if (!state.couple.enabled || !vault || state.coupleRuntime.syncing) return null;
     state.coupleRuntime.syncing = true;
     try {
-      const role = getMyRole();
-      const res = await coupleRequest('/api/sync/pull?memberId=' + encodeURIComponent(role), 'GET');
+      const res = await fetchGistDual(vault);
       if (!res || !res.ok) {
         if (!silent && res && res.error) toast('拉取失败：' + res.error);
         return null;
       }
-      state.coupleRuntime.partner = res.partner || null;
-      state.coupleRuntime.partnerTasks = Array.isArray(res.partnerTasks) ? res.partnerTasks : [];
-      state.coupleRuntime.reactions = Array.isArray(res.reactions) ? res.reactions : [];
-      state.coupleRuntime.unreadItems = Array.isArray(res.unreadItems) ? res.unreadItems : [];
+      state.couple.lastProvider = res.provider;
       state.couple.lastSyncAt = Date.now();
       saveCouplePrefs();
 
-      // 将对方新发来的待办自动合入本地「我的任务」
-      const toAck = [];
+      rebuildCoupleRuntimeFromFiles(res.files);
+
+      const role = getMyRole();
+      const myOut = state.coupleRuntime.myOut;
+      const ackSet = new Set(myOut.ackedTaskIds || []);
       let mergedCount = 0;
-      for (const pt of state.coupleRuntime.partnerTasks) {
-        if (pt.to_member_id !== role) continue;
-        const exists = state.tasks.some(t => t.partnerTaskId === pt.id);
-        if (!exists && !pt.acked) {
-          state.tasks.push(normTask({
-            id: uid('t'),
-            listId: 'inbox',
-            title: pt.title,
-            note: pt.note || '',
-            due: pt.due_date || '',
-            time: pt.due_time || '',
-            fromPartner: true,
-            fromName: pt.from_name || getPartnerNickname(),
-            partnerTaskId: pt.id,
-            createdAt: Number(pt.created_at || Date.now()),
-            updatedAt: Date.now()
-          }));
-          mergedCount++;
+      for (const pt of (state.coupleRuntime.partnerOut.tasksForPartner || [])) {
+        if (!ackSet.has(pt.id)) {
+          const exists = state.tasks.some(t => t.partnerTaskId === pt.id);
+          if (!exists) {
+            state.tasks.push(normTask({
+              id: uid('t'),
+              listId: 'inbox',
+              title: pt.title,
+              note: pt.note || '',
+              due: pt.due_date || '',
+              time: pt.due_time || '',
+              fromPartner: true,
+              fromName: pt.from_name || getPartnerNickname(),
+              partnerTaskId: pt.id,
+              createdAt: Number(pt.created_at || Date.now()),
+              updatedAt: Date.now()
+            }));
+            mergedCount++;
+          }
+          myOut.ackedTaskIds.push(pt.id);
         }
-        if (!pt.acked) toAck.push(pt.id);
       }
       if (mergedCount > 0) {
         persistAll(false, true);
+        await saveMyOutBox(vault);
         scheduleCouplePush();
-      }
-      if (toAck.length) {
-        coupleRequest('/api/partner-task/ack', 'POST', { memberId: role, taskIds: toAck });
+      } else if (myOut.ackedTaskIds.length !== ackSet.size) {
+        await saveMyOutBox(vault);
       }
 
       renderActiveTab();
@@ -3581,6 +3842,25 @@ input, textarea {
       return res;
     } finally {
       state.coupleRuntime.syncing = false;
+    }
+  }
+
+  async function markCoupleEventsRead(eventKeys) {
+    const vault = getActiveVault();
+    if (!vault || !Array.isArray(eventKeys) || !eventKeys.length) return;
+    const out = normOutBox(state.coupleRuntime.myOut);
+    const set = new Set(out.readIds);
+    let changed = false;
+    for (const k of eventKeys) {
+      if (k && !set.has(k)) {
+        set.add(k);
+        out.readIds.push(k);
+        changed = true;
+      }
+    }
+    if (changed) {
+      state.coupleRuntime.myOut = out;
+      await saveMyOutBox(vault);
     }
   }
 
@@ -3628,10 +3908,9 @@ input, textarea {
     txt.onclick = async () => {
       hideCoupleNoticePill();
       haptic();
-      const reactionIds = items.filter(x => x.kind === 'reaction' || x.kind === 'reaction_reply').map(x => x.id);
-      const partnerTaskIds = items.filter(x => x.kind === 'partner_task').map(x => x.id);
-      coupleRequest('/api/events/read', 'POST', { memberId: getMyRole(), reactionIds, partnerTaskIds });
+      const keys = items.map(x => x.eventKey).filter(Boolean);
       state.coupleRuntime.unreadItems = [];
+      markCoupleEventsRead(keys);
 
       if (top.kind === 'partner_task') {
         state.viewScope = 'self';
@@ -3737,7 +4016,7 @@ input, textarea {
     if (isOwner) {
       if (!existing) return;
       if (!existing.is_read_by_owner) {
-        coupleRequest('/api/events/read', 'POST', { memberId: getMyRole(), reactionIds: [existing.id], partnerTaskIds: [] });
+        markCoupleEventsRead([existing.eventKey]);
         existing.is_read_by_owner = 1;
         state.coupleRuntime.unreadItems = (state.coupleRuntime.unreadItems || []).filter(x => x.id !== existing.id);
       }
@@ -3756,20 +4035,19 @@ input, textarea {
             const reply = document.getElementById('rxReplyInp').value.trim();
             if (!reply) { toast('写一句话再回复吧'); return; }
             haptic();
-            const res = await coupleRequest('/api/reaction/reply', 'POST', {
-              memberId: getMyRole(),
-              targetMemberId: ownerId,
-              recordId: rec.id,
-              reply
-            });
+            const out = normOutBox(state.coupleRuntime.myOut);
+            const nowTs = Date.now();
+            out.repliesOnSelf[rec.id] = { reply, reply_at: nowTs };
+            state.coupleRuntime.myOut = out;
+            const res = await saveMyOutBox();
             if (res && res.ok) {
               existing.reply = reply;
-              existing.reply_at = res.replyAt || Date.now();
+              existing.reply_at = nowTs;
               closeSheet();
               renderActiveTab();
               toast('已回复');
             } else {
-              toast('发送失败：' + (res.error || '网络异常'));
+              toast('发送失败：' + ((res && res.error) || '网络异常'));
             }
           };
         }
@@ -3780,7 +4058,7 @@ input, textarea {
     let selTag = existing ? (existing.tag || '') : '';
     const initNote = existing ? (existing.note || '') : '';
     if (existing && existing.reply && !existing.is_read_by_sender) {
-      coupleRequest('/api/events/read', 'POST', { memberId: getMyRole(), reactionIds: [existing.id], partnerTaskIds: [] });
+      markCoupleEventsRead([existing.eventKey]);
       existing.is_read_by_sender = 1;
       state.coupleRuntime.unreadItems = (state.coupleRuntime.unreadItems || []).filter(x => x.id !== existing.id);
     }
@@ -3813,36 +4091,40 @@ input, textarea {
         document.getElementById('btnSaveRx').onclick = async () => {
           const note = document.getElementById('rxNoteInp').value.trim();
           haptic();
-          const res = await coupleRequest('/api/reaction/set', 'POST', {
-            fromMemberId: getMyRole(),
-            fromName: getMyNickname(),
-            targetMemberId: ownerId,
-            recordId: rec.id,
-            recordLabel: cat.n + ' ¥' + fmtCents(rec.cents),
-            tag: selTag,
-            note
-          });
+          const out = normOutBox(state.coupleRuntime.myOut);
+          if (!selTag && !note) {
+            delete out.reactionsOnPartner[rec.id];
+          } else {
+            out.reactionsOnPartner[rec.id] = {
+              id: 'rr_' + rec.id,
+              target_member_id: ownerId,
+              record_id: rec.id,
+              record_label: cat.n + ' ¥' + fmtCents(rec.cents),
+              from_member_id: getMyRole(),
+              from_name: getMyNickname(),
+              tag: selTag,
+              note,
+              updated_at: Date.now()
+            };
+          }
+          state.coupleRuntime.myOut = out;
+          const res = await saveMyOutBox();
           if (res && res.ok) {
             closeSheet();
             await couplePull(true);
             toast(selTag || note ? '已发送给 ' + getPartnerNickname() : '已撤回回应');
           } else {
-            toast('发送失败：' + (res.error || '网络异常'));
+            toast('发送失败：' + ((res && res.error) || '网络异常'));
           }
         };
         const clr = document.getElementById('btnClrRx');
         if (clr) {
           clr.onclick = async () => {
             haptic();
-            const res = await coupleRequest('/api/reaction/set', 'POST', {
-              fromMemberId: getMyRole(),
-              fromName: getMyNickname(),
-              targetMemberId: ownerId,
-              recordId: rec.id,
-              recordLabel: '',
-              tag: '',
-              note: ''
-            });
+            const out = normOutBox(state.coupleRuntime.myOut);
+            delete out.reactionsOnPartner[rec.id];
+            state.coupleRuntime.myOut = out;
+            const res = await saveMyOutBox();
             if (res && res.ok) {
               closeSheet();
               await couplePull(true);
@@ -5745,15 +6027,21 @@ input, textarea {
         if (!raw) { toast('请输入要提醒的内容'); return; }
         haptic();
         const parsed = parseQuickTask(raw);
-        const res = await coupleRequest('/api/partner-task/add', 'POST', {
-          fromMemberId: getMyRole(),
-          fromName: getMyNickname(),
-          toMemberId: getOtherRole(getMyRole()),
+        const out = normOutBox(state.coupleRuntime.myOut);
+        const ptItem = {
+          id: uid('pt'),
+          from_member_id: getMyRole(),
+          from_name: getMyNickname(),
+          to_member_id: getOtherRole(getMyRole()),
           title: parsed.title,
-          dueDate: ptDraft.due || parsed.due || '',
-          dueTime: ptDraft.time || parsed.time || '',
-          note: ''
-        });
+          due_date: ptDraft.due || parsed.due || '',
+          due_time: ptDraft.time || parsed.time || '',
+          note: '',
+          created_at: Date.now()
+        };
+        out.tasksForPartner.unshift(ptItem);
+        state.coupleRuntime.myOut = out;
+        const res = await saveMyOutBox();
         if (res && res.ok) {
           inp.value = '';
           ptDraft.due = '';
@@ -5761,7 +6049,7 @@ input, textarea {
           await couplePull(true);
           toast('已发送提醒给 ' + getPartnerNickname());
         } else {
-          toast('发送失败：' + (res.error || '网络异常'));
+          toast('发送失败：' + ((res && res.error) || '网络异常'));
         }
       }
       document.getElementById('partnerTaskSend').onclick = sendPartnerTask;
@@ -6074,10 +6362,8 @@ input, textarea {
   function openCoupleSettings() {
     let selRole = getMyRole();
     let shareAst = !!state.couple.shareAssets;
-    let showSrv = false;
     const curNick = state.couple.nickname || (selRole === 'her' ? '米线大王' : '笨蛋小玽');
     const curPass = state.couple.passphrase || '';
-    const curSrv = state.couple.serverUrl || DEFAULT_COUPLE_SERVER;
 
     function renderModal(body) {
       body.innerHTML =
@@ -6094,12 +6380,6 @@ input, textarea {
           '<div class="form-row"><span class="form-lbl">我的昵称</span><input class="form-input" type="text" id="cpNickInp" maxlength="16" placeholder="输入昵称" value="' + esc(curNick) + '"></div>' +
           '<div class="form-row"><span class="form-lbl">专属口令</span><input class="form-input" type="text" id="cpPassInp" maxlength="40" placeholder="输入专属口令" value="' + esc(curPass) + '"></div>' +
           '<div class="form-row"><span class="form-lbl">共享总余额</span><button class="ios-chip' + (shareAst ? ' active' : '') + '" id="cpShareAstBtn">' + (shareAst ? '已向对方展示' : '已隐藏（默认）') + '</button></div>' +
-        '</div>' +
-        '<div style="text-align:right;margin-bottom:10px">' +
-          '<button class="sheet-act-btn muted" id="cpToggleSrv" style="font-size:12.5px">自定义同步服务器地址 ▾</button>' +
-        '</div>' +
-        '<div class="form-card" id="cpSrvCard" style="display:' + (showSrv ? 'block' : 'none') + '">' +
-          '<div class="form-row"><span class="form-lbl">服务器</span><input class="form-input" type="text" id="cpSrvInp" value="' + esc(curSrv) + '"></div>' +
         '</div>' +
         '<button class="ios-btn primary" id="cpConnectBtn" style="margin-bottom:10px">' + (state.couple.enabled ? '保存并重新同步' : '测试连接并开启双人空间') + '</button>' +
         (state.couple.enabled ? '<button class="ios-btn secondary" id="cpUnbindBtn" style="color:var(--red)">退出双人空间（不影响本地账本）</button>' : '') +
@@ -6124,45 +6404,46 @@ input, textarea {
         b.classList.toggle('active', shareAst);
         b.textContent = shareAst ? '已向对方展示' : '已隐藏（默认）';
       };
-      document.getElementById('cpToggleSrv').onclick = () => {
-        showSrv = !showSrv;
-        document.getElementById('cpSrvCard').style.display = showSrv ? 'block' : 'none';
-      };
       document.getElementById('cpConnectBtn').onclick = async () => {
         const nick = document.getElementById('cpNickInp').value.trim() || (selRole === 'her' ? '米线大王' : '笨蛋小玽');
         const pass = document.getElementById('cpPassInp').value.trim();
-        const srv = (document.getElementById('cpSrvInp').value.trim() || DEFAULT_COUPLE_SERVER).replace(/\/+$/, '');
         if (!pass) { toast('请先输入专属口令'); return; }
         const stEl = document.getElementById('cpStatusHint');
         stEl.style.display = 'block';
         stEl.style.color = 'var(--label-2)';
-        stEl.textContent = '正在连接服务器 ' + srv + ' ...';
-        const token = sha256Hex(COUPLE_SALT + ':' + pass);
-        const hRes = await coupleRequest('/api/health', 'GET', null, srv, '');
-        if (!hRes || !hRes.ok) {
+        stEl.textContent = '正在校验口令...';
+        const vault = unlockCoupleVault(pass);
+        if (!vault) {
           stEl.style.color = 'var(--red)';
-          stEl.textContent = '连接失败（' + (hRes.error || '无法连接服务器') + '）。请检查网络或确认服务器端口已启动。';
+          stEl.textContent = '专属口令不正确，请核对后重试';
+          return;
+        }
+        stEl.textContent = '正在连接双云空间...';
+        const fRes = await fetchGistDual(vault);
+        if (!fRes || !fRes.ok) {
+          stEl.style.color = 'var(--red)';
+          stEl.textContent = '连接失败（' + ((fRes && fRes.error) || '无法连接双云空间') + '）';
           return;
         }
         state.couple = {
           enabled: true,
-          serverUrl: srv,
           passphrase: pass,
-          token,
+          token: sha256Hex('gouji_v2:' + pass),
           role: selRole,
           nickname: nick,
           shareAssets: shareAst,
-          lastSyncAt: Date.now()
+          lastSyncAt: Date.now(),
+          lastProvider: fRes.provider
         };
         saveCouplePrefs();
         stEl.style.color = 'var(--tint)';
-        stEl.textContent = '服务器连通！正在同步双方数据...';
+        stEl.textContent = '已连通（' + (fRes.provider === 'gitee' ? 'Gitee 主通道' : 'GitHub 备用通道') + '），正在同步数据...';
         await couplePush(false);
         await couplePull(true);
         closeSheet();
         updateFabVisibility();
         renderActiveTab();
-        toast('双人空间已连接');
+        toast('双人空间已连接（' + (fRes.provider === 'gitee' ? 'Gitee 主通道' : 'GitHub 备用通道') + '）');
       };
       const unbindBtn = document.getElementById('cpUnbindBtn');
       if (unbindBtn) {
@@ -6207,7 +6488,7 @@ input, textarea {
         '</div>' +
         (state.couple.enabled ? (
           '<div class="ios-row plain ios-row-tap" id="btnCoupleSyncNow">' +
-            '<div class="row-main"><div class="row-title" style="color:var(--tint)">立即双向同步</div><div class="row-sub">' + (state.couple.lastSyncAt ? '上次同步：' + new Date(state.couple.lastSyncAt).toLocaleTimeString() : '点击上传并拉取对方最新数据') + '</div></div>' +
+            '<div class="row-main"><div class="row-title" style="color:var(--tint)">立即双向同步</div><div class="row-sub">' + (state.couple.lastSyncAt ? ((state.couple.lastProvider === 'github' ? 'GitHub' : 'Gitee') + ' · ' + new Date(state.couple.lastSyncAt).toLocaleTimeString()) : '点击上传并拉取对方最新数据') + '</div></div>' +
             svg('refresh', 'chevron') +
           '</div>'
         ) : '') +

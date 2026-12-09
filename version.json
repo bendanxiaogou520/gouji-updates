@@ -1,6 +1,6 @@
 {
     "schema":  1,
-    "updatedAt":  "2026-12-09T21:45:13+08:00",
+    "updatedAt":  "2026-12-09T22:13:26+08:00",
     "apkCode":  5,
     "apkVersion":  "1.1.0",
     "apkNotes":  "玽记 v1.1.0 双人空间版：内置情侣头像，支持 Altare 私有服务器实时同步",
@@ -12,15 +12,15 @@
                     "https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.1.0/gouji-v1.1.0.apk"
                 ],
     "minApkCode":  1,
-    "webCode":  10,
-    "webVersion":  "1.1.0.10",
-    "webNotes":  "双人空间界面精简：身份改为笨蛋小玽与米线大王，去除冗余说明文字",
-    "webSha256":  "f97348bc470ce56b1166e7361ed44bdfed9f9d09e528bc551bb3e05a9fdf6d3a",
+    "webCode":  11,
+    "webVersion":  "1.1.0.11",
+    "webNotes":  "升级 Gitee+GitHub 双云加密同步，国内手机不开梯子秒连",
+    "webSha256":  "185916b6887a1e97af7ceb54201e8dfc6f4478b9b7285a37ec01f450d46f5cb9",
     "webUrls":  [
                     "https://gh-proxy.org/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-10/web/index.html",
+                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-11/web/index.html",
                     "https://gh-proxy.com/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-10/web/index.html",
+                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-11/web/index.html",
                     "https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html"
                 ]
 }
