@@ -2113,6 +2113,379 @@ input, textarea {
   border-radius: 11px;
   font-size: 18px;
 }
+
+/* ========================================================
+   双人情侣同步空间 & 互动样式（Apple iOS HIG）
+   ======================================================== */
+.couple-seg-wrap {
+  margin-bottom: 12px;
+}
+
+.couple-seg {
+  display: flex;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.couple-seg-btn {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--label-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  padding: 6px 8px;
+  border-radius: 9.5px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.couple-seg-btn.active {
+  background: var(--surface-elevated);
+  color: var(--label);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.couple-seg-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.couple-ava {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--fill);
+}
+
+.couple-ava-lg {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--fill);
+}
+
+.couple-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+.partner-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--tint-soft);
+  color: var(--tint);
+  border-radius: 12px;
+  padding: 7px 12px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.partner-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.partner-sync-btn {
+  border: none;
+  background: transparent;
+  color: var(--tint);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.partner-sync-btn:active {
+  background: rgba(0, 122, 255, 0.12);
+}
+
+.partner-sync-btn .svg-ico {
+  width: 14px;
+  height: 14px;
+}
+
+.couple-notice-pill {
+  position: fixed;
+  top: calc(var(--sb-h, 28px) + 48px);
+  left: 16px;
+  right: 16px;
+  max-width: 440px;
+  margin: 0 auto;
+  z-index: 55;
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  border: 0.5px solid var(--sep);
+  border-radius: 999px;
+  padding: 7px 10px 7px 8px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  transform: translateY(-18px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s var(--ease-spring), opacity 0.2s ease;
+}
+
+.couple-notice-pill.show {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.couple-notice-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.couple-notice-close {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
+  background: var(--fill);
+  color: var(--label-2);
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.priv-lock-ico {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-left: 4px;
+  color: var(--label-3);
+}
+
+.priv-lock-ico .svg-ico {
+  width: 13px;
+  height: 13px;
+}
+
+.rec-rx-strip {
+  margin-top: 5px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--tint-soft);
+  color: var(--tint);
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.rec-rx-strip.has-unread {
+  background: var(--pink-soft);
+  color: var(--pink);
+}
+
+.rec-rx-strip .svg-ico {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.rec-rx-txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rx-tag-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rx-tag-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: var(--sheet-card);
+  color: var(--label);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.rx-tag-btn .svg-ico {
+  width: 17px;
+  height: 17px;
+  color: var(--tint);
+}
+
+.rx-tag-btn.active {
+  border-color: var(--tint);
+  background: var(--tint-soft);
+  color: var(--tint);
+  font-weight: 600;
+}
+
+.couple-cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.couple-cmp-card {
+  background: var(--fill-2);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.couple-cmp-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.couple-cmp-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.couple-cmp-val {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  color: var(--label);
+}
+
+.couple-cmp-sub {
+  font-size: 11.5px;
+  color: var(--label-2);
+  margin-top: 2px;
+}
+
+.couple-bar-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.couple-bar-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.couple-bar-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.couple-bar-fill-me {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tint);
+}
+
+.couple-bar-fill-her {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--pink);
+}
+
+.pt-from-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--tint-soft);
+  color: var(--tint);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.partner-task-bar {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.partner-task-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.partner-task-row input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 14.5px;
+  color: var(--label);
+}
+
+.partner-task-opts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--sep);
+  flex-wrap: wrap;
+}
 </style>
 </head>
 <body>
@@ -2185,6 +2558,11 @@ input, textarea {
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="couple-notice-pill" id="coupleNoticePill">
+  <img class="couple-ava" id="coupleNoticeAva" alt="">
+  <div class="couple-notice-text" id="coupleNoticeText"></div>
+  <button class="couple-notice-close" id="coupleNoticeClose" aria-label="关闭">×</button>
+</div>
 
 <script>
 (function () {
@@ -2195,8 +2573,22 @@ input, textarea {
     LEDGER: 'gouji2_ledger',
     ASSETS: 'gouji2_assets',
     TASKS: 'gouji2_tasks',
-    PREFS: 'gouji2_prefs'
+    PREFS: 'gouji2_prefs',
+    COUPLE: 'gouji2_couple_v1'
   };
+
+  const DEFAULT_COUPLE_SERVER = 'http://sg-sgp02.altare.global:26706';
+  const COUPLE_SALT = 'gouji_couple_v1_salt_2026';
+  const COUPLE_AVATARS = {
+    me: 'data:image/jpeg;base64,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',
+    her: 'data:image/jpeg;base64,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'
+  };
+  const COUPLE_TAGS = [
+    { k: 'like', n: '喜欢', ico: 'heart', color: 'var(--pink)' },
+    { k: 'nice', n: '真会买', ico: 'sparkles', color: 'var(--orange)' },
+    { k: 'save', n: '省钱能手', ico: 'piggy', color: 'var(--green)' },
+    { k: 'treat', n: '请客啦', ico: 'gift', color: 'var(--tint)' }
+  ];
 
   const DEFAULT_ACCOUNTS = [
     { id: 'total', n: '总资产', kind: 'cash', base: 0, baseDate: null }
@@ -2260,7 +2652,14 @@ input, textarea {
     trash:   '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
     plus:    '<path d="M12 5v14M5 12h14"/>',
     grip:    '<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',
-    send:    '<path d="M12 19V5M5 12l7-7 7 7"/>'
+    send:    '<path d="M12 19V5M5 12l7-7 7 7"/>',
+    lock:    '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    heart:   '<path d="M12 20.5s-7.5-4.7-9.2-9C1.6 8.3 3.8 5 7 5c1.9 0 3.6 1 5 2.7C13.4 6 15.1 5 17 5c3.2 0 5.4 3.3 4.2 6.5-1.7 4.3-9.2 9-9.2 9z"/>',
+    sparkles:'<path d="M12 3l1.8 4.6L18.5 9.5l-4.7 1.9L12 16l-1.8-4.6L5.5 9.5l4.7-1.9z"/><path d="M19 16l.8 2 .2.2 2 .8-2 .8-.2.2-.8 2-.8-2-.2-.2-2-.8 2-.8.2-.2z"/>',
+    piggy:   '<path d="M19 10c0-3.3-3.1-6-7-6-3.3 0-6.1 2-6.8 4.7L3 10v4l2.2.8c.6 1.5 1.7 2.7 3.1 3.4V20h2.5v-1.2c.4.1.8.2 1.2.2s.8-.1 1.2-.2V20h2.5v-1.8c2-.9 3.3-2.9 3.3-5.2v-1l2-1v-2z"/><circle cx="15" cy="9.5" r=".8"/>',
+    gift:    '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13"/><path d="M12 8H8.5a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8zM12 8h3.5a2.5 2.5 0 0 0 0-5C13 3 12 8 12 8z"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
+    msg:     '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'
   };
 
   const CAT_GLYPHS = {
@@ -2370,6 +2769,63 @@ input, textarea {
 
   function uid(prefix) {
     return (prefix || 'g') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function sha256Hex(asciiStr) {
+    const str = unescape(encodeURIComponent(String(asciiStr || '')));
+    const mathPow = Math.pow;
+    const maxWord = mathPow(2, 32);
+    const words = [];
+    const len = str.length * 8;
+    const hash = [];
+    const k = [];
+    let primeCounter = 0;
+    const isComposite = {};
+    for (let candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+      }
+    }
+    const padded = str + '\x80';
+    for (let i = 0; i < padded.length; i++) {
+      words[i >> 2] |= padded.charCodeAt(i) << ((3 - (i % 4)) * 8);
+    }
+    while ((words.length % 16) !== 14) words.push(0);
+    words.push((len / maxWord) | 0);
+    words.push(len | 0);
+    function rr(v, n) { return (v >>> n) | (v << (32 - n)); }
+    for (let j = 0; j < words.length; j += 16) {
+      const w = words.slice(j, j + 16);
+      const oldHash = hash.slice(0);
+      for (let i = 0; i < 64; i++) {
+        if (i >= 16) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const s0 = rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3);
+          const s1 = rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10);
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+        }
+        const a = hash[0], b = hash[1], c = hash[2], d = hash[3], e = hash[4], f = hash[5], g = hash[6], h = hash[7];
+        const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+        const ch = (e & f) ^ ((~e) & g);
+        const temp1 = (h + S1 + ch + k[i] + (w[i] | 0)) | 0;
+        const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const temp2 = (S0 + maj) | 0;
+        hash[7] = g; hash[6] = f; hash[5] = e; hash[4] = (d + temp1) | 0;
+        hash[3] = c; hash[2] = b; hash[1] = a; hash[0] = (temp1 + temp2) | 0;
+      }
+      for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+    let out = '';
+    for (let i = 0; i < 8; i++) {
+      for (let j = 3; j >= 0; j--) {
+        const b = (hash[i] >> (j * 8)) & 255;
+        out += (b < 16 ? '0' : '') + b.toString(16);
+      }
+    }
+    return out;
   }
 
   function haptic() {
@@ -2713,7 +3169,27 @@ input, textarea {
       apkCode: 1, apkVersion: '1.0.0', webCode: 1, webVersion: '1.0.0.1',
       usingOta: false, systemDark: false, lastBackupAt: '', backupDir: 'Documents/玽记2'
     },
-    otaCheckResult: null
+    otaCheckResult: null,
+    viewScope: 'self', // 'self' | 'partner' | 'both'
+    couple: {
+      enabled: false,
+      serverUrl: DEFAULT_COUPLE_SERVER,
+      passphrase: '',
+      token: '',
+      role: 'me', // 'me' | 'her'
+      nickname: '小玽',
+      shareAssets: false,
+      lastSyncAt: 0
+    },
+    coupleRuntime: {
+      partner: null,
+      partnerTasks: [],
+      reactions: [],
+      unreadItems: [],
+      syncing: false,
+      lastNoticeKey: '',
+      noticeTimer: null
+    }
   };
 
   function readJson(key, fallback) {
@@ -2766,6 +3242,21 @@ input, textarea {
     state.hideAssets = true;
     state.assetJustRevealed = false;
 
+    const cp = readJson(KEYS.COUPLE, null);
+    if (cp && typeof cp === 'object') {
+      const role = cp.role === 'her' ? 'her' : 'me';
+      state.couple = {
+        enabled: !!cp.enabled,
+        serverUrl: String(cp.serverUrl || DEFAULT_COUPLE_SERVER).replace(/\/+$/, ''),
+        passphrase: String(cp.passphrase || ''),
+        token: String(cp.token || ''),
+        role,
+        nickname: String(cp.nickname || (role === 'her' ? '她' : '小玽')),
+        shareAssets: !!cp.shareAssets,
+        lastSyncAt: Number(cp.lastSyncAt || 0)
+      };
+    }
+
     if (migrateToSingleAsset() || hadExtraLists || hadNonInboxTask) {
       persistAll(true);
     }
@@ -2791,7 +3282,8 @@ input, textarea {
       cents,
       note: String(r.note || ''),
       date,
-      ts: Number(r.ts || Date.now())
+      ts: Number(r.ts || Date.now()),
+      isPrivate: !!r.isPrivate
     };
     if (type === 'transfer') {
       out.fromAccount = String(r.fromAccount || '');
@@ -2832,7 +3324,10 @@ input, textarea {
       updatedAt: Number(t.updatedAt || Date.now()),
       tbd: !!t.tbd,
       remind: t.remind !== undefined ? Number(t.remind) : -1,
-      manualOrder: !!t.manualOrder
+      manualOrder: !!t.manualOrder,
+      fromPartner: !!t.fromPartner,
+      fromName: String(t.fromName || ''),
+      partnerTaskId: String(t.partnerTaskId || '')
     };
   }
 
@@ -2860,7 +3355,7 @@ input, textarea {
     };
   }
 
-  function persistAll(skipBackup) {
+  function persistAll(skipBackup, skipCouplePush) {
     try {
       localStorage.setItem(KEYS.LEDGER, JSON.stringify({ version: 1, records: state.records }));
       localStorage.setItem(KEYS.ASSETS, JSON.stringify({ version: 1, accounts: state.accounts }));
@@ -2878,6 +3373,483 @@ input, textarea {
         } catch (e) { }
       }, 800);
     }
+    if (!skipCouplePush && state.couple.enabled && state.couple.token) {
+      scheduleCouplePush();
+    }
+  }
+
+  function saveCouplePrefs() {
+    try {
+      localStorage.setItem(KEYS.COUPLE, JSON.stringify(state.couple));
+    } catch (e) { }
+  }
+
+  /* ======================== 3.5 双人情侣同步引擎 ======================== */
+  function getOtherRole(role) {
+    return role === 'her' ? 'me' : 'her';
+  }
+
+  function getMyRole() {
+    return state.couple.role === 'her' ? 'her' : 'me';
+  }
+
+  function getMyNickname() {
+    return (state.couple.nickname || '').trim() || (getMyRole() === 'her' ? '她' : '小玽');
+  }
+
+  function getPartnerNickname() {
+    const p = state.coupleRuntime.partner;
+    const pName = p && p.profile && p.profile.nickname ? String(p.profile.nickname).trim() : '';
+    return pName || (getMyRole() === 'her' ? '小玽' : '她');
+  }
+
+  function getPartnerAvatar() {
+    const p = state.coupleRuntime.partner;
+    const key = (p && p.profile && p.profile.avatarKey) ? p.profile.avatarKey : getOtherRole(getMyRole());
+    return COUPLE_AVATARS[key] || COUPLE_AVATARS[getOtherRole(getMyRole())];
+  }
+
+  function getMyAvatar() {
+    return COUPLE_AVATARS[getMyRole()];
+  }
+
+  function getCoupleScope() {
+    if (!state.couple.enabled) return 'self';
+    if (state.tab !== 'stats' && state.viewScope === 'both') return 'partner';
+    return state.viewScope || 'self';
+  }
+
+  function updateFabVisibility() {
+    const fab = document.getElementById('smartFab');
+    if (!fab) return;
+    const scope = getCoupleScope();
+    fab.style.display = (scope === 'self') ? '' : 'none';
+  }
+
+  function getViewRecords(scope) {
+    if (scope === 'partner') {
+      const p = state.coupleRuntime.partner;
+      return (p && Array.isArray(p.ledger)) ? p.ledger.map(normRecord).filter(Boolean).filter(r => !r.isPrivate) : [];
+    }
+    return state.records;
+  }
+
+  function getViewCats(scope, type) {
+    if (type === 'transfer') return getCats(type);
+    if (scope === 'partner') {
+      const base = BUILTIN_CATS[type] || BUILTIN_CATS.expense;
+      const p = state.coupleRuntime.partner;
+      const custom = (p && p.customCats && Array.isArray(p.customCats[type])) ? p.customCats[type] : [];
+      return base.concat(custom);
+    }
+    return getCats(type);
+  }
+
+  function findViewCat(scope, type, key) {
+    if (type === 'transfer') return findCat(type, key);
+    const list = getViewCats(scope, type);
+    const hit = list.find(c => c.k === key);
+    if (hit) return hit;
+    return { k: key || 'other', n: key || '其他', color: 'var(--brown)', soft: 'var(--brown-soft)', ico: 'other' };
+  }
+
+  function getRecordReaction(ownerId, recordId) {
+    return (state.coupleRuntime.reactions || []).find(
+      rx => rx.target_member_id === ownerId && rx.record_id === recordId
+    ) || null;
+  }
+
+  function getReactionTagInfo(tagKey) {
+    return COUPLE_TAGS.find(t => t.k === tagKey) || null;
+  }
+
+  async function coupleRequest(path, method, body, customServerUrl, customToken) {
+    const base = String(customServerUrl || state.couple.serverUrl || DEFAULT_COUPLE_SERVER).replace(/\/+$/, '');
+    const token = customToken !== undefined ? customToken : state.couple.token;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['X-Room-Token'] = token;
+      const resp = await fetch(base + path, {
+        method: method || 'GET',
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      const data = await resp.json().catch(() => ({ ok: false, error: 'HTTP ' + resp.status }));
+      if (!resp.ok && data.ok === undefined) data.ok = false;
+      return data;
+    } catch (e) {
+      return { ok: false, error: (e && e.name === 'AbortError') ? '连接超时' : (e && e.message ? e.message : '网络不可用') };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  let couplePushTimer = null;
+  function scheduleCouplePush() {
+    clearTimeout(couplePushTimer);
+    couplePushTimer = setTimeout(() => { couplePush(true); }, 1500);
+  }
+
+  async function couplePush(silent) {
+    if (!state.couple.enabled || !state.couple.token) return { ok: false };
+    const role = getMyRole();
+    const summary = calcNetAssets();
+    const payload = {
+      memberId: role,
+      role,
+      profile: { nickname: getMyNickname(), avatarKey: role },
+      shareAssets: !!state.couple.shareAssets,
+      ledger: state.records.filter(r => !r.isPrivate),
+      customCats: state.prefs.customCats,
+      monthBudget: state.prefs.monthlyBudgetCents || 0,
+      assetsSummary: state.couple.shareAssets ? {
+        net: summary.net,
+        baseDate: summary.baseDate,
+        trend: computeAssetTrend(6)
+      } : null,
+      tasks: state.tasks,
+      updatedAt: Date.now()
+    };
+    const res = await coupleRequest('/api/sync/push', 'POST', payload);
+    if (res && res.ok) {
+      state.couple.lastSyncAt = Date.now();
+      saveCouplePrefs();
+    } else if (!silent) {
+      toast('同步上传失败：' + (res.error || '网络异常'));
+    }
+    return res;
+  }
+
+  async function couplePull(silent) {
+    if (!state.couple.enabled || !state.couple.token || state.coupleRuntime.syncing) return null;
+    state.coupleRuntime.syncing = true;
+    try {
+      const role = getMyRole();
+      const res = await coupleRequest('/api/sync/pull?memberId=' + encodeURIComponent(role), 'GET');
+      if (!res || !res.ok) {
+        if (!silent && res && res.error) toast('拉取失败：' + res.error);
+        return null;
+      }
+      state.coupleRuntime.partner = res.partner || null;
+      state.coupleRuntime.partnerTasks = Array.isArray(res.partnerTasks) ? res.partnerTasks : [];
+      state.coupleRuntime.reactions = Array.isArray(res.reactions) ? res.reactions : [];
+      state.coupleRuntime.unreadItems = Array.isArray(res.unreadItems) ? res.unreadItems : [];
+      state.couple.lastSyncAt = Date.now();
+      saveCouplePrefs();
+
+      // 将对方新发来的待办自动合入本地「我的任务」
+      const toAck = [];
+      let mergedCount = 0;
+      for (const pt of state.coupleRuntime.partnerTasks) {
+        if (pt.to_member_id !== role) continue;
+        const exists = state.tasks.some(t => t.partnerTaskId === pt.id);
+        if (!exists && !pt.acked) {
+          state.tasks.push(normTask({
+            id: uid('t'),
+            listId: 'inbox',
+            title: pt.title,
+            note: pt.note || '',
+            due: pt.due_date || '',
+            time: pt.due_time || '',
+            fromPartner: true,
+            fromName: pt.from_name || getPartnerNickname(),
+            partnerTaskId: pt.id,
+            createdAt: Number(pt.created_at || Date.now()),
+            updatedAt: Date.now()
+          }));
+          mergedCount++;
+        }
+        if (!pt.acked) toAck.push(pt.id);
+      }
+      if (mergedCount > 0) {
+        persistAll(false, true);
+        scheduleCouplePush();
+      }
+      if (toAck.length) {
+        coupleRequest('/api/partner-task/ack', 'POST', { memberId: role, taskIds: toAck });
+      }
+
+      renderActiveTab();
+      updateCoupleNoticePill();
+      return res;
+    } finally {
+      state.coupleRuntime.syncing = false;
+    }
+  }
+
+  function hideCoupleNoticePill() {
+    const pill = document.getElementById('coupleNoticePill');
+    if (pill) pill.classList.remove('show');
+    clearTimeout(state.coupleRuntime.noticeTimer);
+  }
+
+  function updateCoupleNoticePill() {
+    const items = state.coupleRuntime.unreadItems || [];
+    const pill = document.getElementById('coupleNoticePill');
+    if (!pill || !state.couple.enabled || !items.length) {
+      hideCoupleNoticePill();
+      return;
+    }
+    const top = items[0];
+    const key = top.kind + ':' + top.id + ':' + top.ts;
+    if (state.coupleRuntime.lastNoticeKey === key) return;
+    state.coupleRuntime.lastNoticeKey = key;
+
+    const ava = document.getElementById('coupleNoticeAva');
+    const txt = document.getElementById('coupleNoticeText');
+    if (ava) ava.src = getPartnerAvatar();
+
+    let msg = '';
+    if (top.kind === 'partner_task') {
+      msg = (top.fromName || getPartnerNickname()) + ' 给你加了待办：' + (top.title || '');
+    } else if (top.kind === 'reaction') {
+      const ti = getReactionTagInfo(top.tag);
+      msg = (top.fromName || getPartnerNickname()) + (ti ? ' 对你「' + (top.recordLabel || '账单') + '」点了个' + ti.n : ' 给你留了悄悄话') + (top.note ? '：' + top.note : '');
+    } else if (top.kind === 'reaction_reply') {
+      msg = getPartnerNickname() + ' 回复了你的悄悄话：' + (top.reply || '');
+    }
+    if (txt) txt.textContent = msg;
+
+    pill.classList.add('show');
+    clearTimeout(state.coupleRuntime.noticeTimer);
+    state.coupleRuntime.noticeTimer = setTimeout(hideCoupleNoticePill, 8000);
+
+    document.getElementById('coupleNoticeClose').onclick = e => {
+      e.stopPropagation();
+      hideCoupleNoticePill();
+    };
+    txt.onclick = async () => {
+      hideCoupleNoticePill();
+      haptic();
+      const reactionIds = items.filter(x => x.kind === 'reaction' || x.kind === 'reaction_reply').map(x => x.id);
+      const partnerTaskIds = items.filter(x => x.kind === 'partner_task').map(x => x.id);
+      coupleRequest('/api/events/read', 'POST', { memberId: getMyRole(), reactionIds, partnerTaskIds });
+      state.coupleRuntime.unreadItems = [];
+
+      if (top.kind === 'partner_task') {
+        state.viewScope = 'self';
+        switchTab('tasks');
+      } else if (top.kind === 'reaction') {
+        state.viewScope = 'self';
+        switchTab('ledger');
+        const rec = state.records.find(r => r.id === top.recordId);
+        if (rec) openCoupleReactionModal(rec, true);
+      } else if (top.kind === 'reaction_reply') {
+        state.viewScope = 'partner';
+        switchTab('ledger');
+        const partnerRecs = getViewRecords('partner');
+        const rec = partnerRecs.find(r => r.id === top.recordId);
+        if (rec) openCoupleReactionModal(rec, false);
+      }
+    };
+  }
+
+  function renderCoupleSwitchBar(includeBoth) {
+    if (!state.couple.enabled) return '';
+    const scope = getCoupleScope();
+    const myName = getMyNickname();
+    const herName = getPartnerNickname();
+    const unread = state.coupleRuntime.unreadItems || [];
+    const hasSelfUnread = unread.some(x => x.kind === 'partner_task' || x.kind === 'reaction');
+    const hasPartnerUnread = unread.some(x => x.kind === 'reaction_reply');
+
+    let banner = '';
+    if (scope === 'partner') {
+      const p = state.coupleRuntime.partner;
+      const syncHint = p && p.serverUpdatedAt
+        ? ('更新于 ' + new Date(p.serverUpdatedAt).toTimeString().slice(0, 5))
+        : '等待对方同步数据';
+      banner =
+        '<div class="partner-banner">' +
+          '<div class="partner-banner-left">' +
+            '<img class="couple-ava" src="' + getPartnerAvatar() + '" alt="">' +
+            '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">正在查看 · ' + esc(herName) + '（' + esc(syncHint) + '）</span>' +
+          '</div>' +
+          '<button class="partner-sync-btn" id="btnPartnerRefresh">' + svg('refresh') + '刷新</button>' +
+        '</div>';
+    }
+
+    return (
+      '<div class="couple-seg-wrap">' +
+        '<div class="couple-seg">' +
+          '<button class="couple-seg-btn' + (scope === 'self' ? ' active' : '') + '" data-vscope="self">' +
+            '<img class="couple-ava" src="' + getMyAvatar() + '" alt="">' +
+            '<span class="couple-seg-name">' + esc(myName) + '</span>' +
+            (hasSelfUnread ? '<span class="couple-dot"></span>' : '') +
+          '</button>' +
+          '<button class="couple-seg-btn' + (scope === 'partner' ? ' active' : '') + '" data-vscope="partner">' +
+            '<img class="couple-ava" src="' + getPartnerAvatar() + '" alt="">' +
+            '<span class="couple-seg-name">' + esc(herName) + '</span>' +
+            (hasPartnerUnread ? '<span class="couple-dot"></span>' : '') +
+          '</button>' +
+          (includeBoth ? (
+            '<button class="couple-seg-btn' + (scope === 'both' ? ' active' : '') + '" data-vscope="both">' +
+              '<span class="couple-seg-name">双人对比</span>' +
+            '</button>'
+          ) : '') +
+        '</div>' +
+      '</div>' +
+      banner
+    );
+  }
+
+  function bindCoupleSwitchBar(pane) {
+    if (!pane || !state.couple.enabled) return;
+    pane.querySelectorAll('[data-vscope]').forEach(btn => {
+      btn.onclick = () => {
+        const next = btn.dataset.vscope;
+        if (state.viewScope === next) return;
+        haptic();
+        state.viewScope = next;
+        updateFabVisibility();
+        renderNavLeft();
+        renderActiveTab();
+        if (next === 'partner' || next === 'both') {
+          couplePull(true);
+        }
+      };
+    });
+    const refBtn = document.getElementById('btnPartnerRefresh');
+    if (refBtn) {
+      refBtn.onclick = async () => {
+        haptic();
+        toast('正在同步...');
+        const res = await couplePull(false);
+        if (res) toast('已更新最新数据');
+      };
+    }
+  }
+
+  function openCoupleReactionModal(rec, isOwner) {
+    const scope = isOwner ? 'self' : 'partner';
+    const ownerId = isOwner ? getMyRole() : getOtherRole(getMyRole());
+    const cat = findViewCat(scope, rec.type, rec.cat);
+    const label = cat.n + (rec.note ? ' · ' + rec.note : '') + ' ¥' + fmtCents(rec.cents);
+    const existing = getRecordReaction(ownerId, rec.id);
+
+    if (isOwner) {
+      if (!existing) return;
+      if (!existing.is_read_by_owner) {
+        coupleRequest('/api/events/read', 'POST', { memberId: getMyRole(), reactionIds: [existing.id], partnerTaskIds: [] });
+        existing.is_read_by_owner = 1;
+        state.coupleRuntime.unreadItems = (state.coupleRuntime.unreadItems || []).filter(x => x.id !== existing.id);
+      }
+      const ti = getReactionTagInfo(existing.tag);
+      openSheet('来自 ' + esc(existing.from_name || getPartnerNickname()) + ' 的回应', '<button class="sheet-act-btn" id="btnSendReply">回复</button>',
+        '<div class="ios-card-pad">' +
+          '<div style="font-size:13px;color:var(--label-2);margin-bottom:8px">' + esc(rec.date + ' · ' + label) + '</div>' +
+          (ti ? '<div class="rec-rx-strip" style="margin-bottom:10px">' + svg(ti.ico) + '<span>' + esc(ti.n) + '</span></div>' : '') +
+          (existing.note ? '<div style="font-size:15px;color:var(--label);line-height:1.5;margin-bottom:6px">「' + esc(existing.note) + '」</div>' : '') +
+        '</div>' +
+        '<div class="form-card">' +
+          '<div class="form-row"><input class="form-input left" type="text" id="rxReplyInp" maxlength="80" placeholder="回一句悄悄话..." value="' + esc(existing.reply || '') + '"></div>' +
+        '</div>',
+        () => {
+          document.getElementById('btnSendReply').onclick = async () => {
+            const reply = document.getElementById('rxReplyInp').value.trim();
+            if (!reply) { toast('写一句话再回复吧'); return; }
+            haptic();
+            const res = await coupleRequest('/api/reaction/reply', 'POST', {
+              memberId: getMyRole(),
+              targetMemberId: ownerId,
+              recordId: rec.id,
+              reply
+            });
+            if (res && res.ok) {
+              existing.reply = reply;
+              existing.reply_at = res.replyAt || Date.now();
+              closeSheet();
+              renderActiveTab();
+              toast('已回复');
+            } else {
+              toast('发送失败：' + (res.error || '网络异常'));
+            }
+          };
+        }
+      );
+      return;
+    }
+
+    let selTag = existing ? (existing.tag || '') : '';
+    const initNote = existing ? (existing.note || '') : '';
+    if (existing && existing.reply && !existing.is_read_by_sender) {
+      coupleRequest('/api/events/read', 'POST', { memberId: getMyRole(), reactionIds: [existing.id], partnerTaskIds: [] });
+      existing.is_read_by_sender = 1;
+      state.coupleRuntime.unreadItems = (state.coupleRuntime.unreadItems || []).filter(x => x.id !== existing.id);
+    }
+
+    openSheet('给 ' + esc(getPartnerNickname()) + ' 留个回应', '<button class="sheet-act-btn" id="btnSaveRx">发送</button>',
+      '<div class="ios-card-pad">' +
+        '<div style="font-size:13px;color:var(--label-2);margin-bottom:4px">' + esc(rec.date) + '</div>' +
+        '<div style="font-size:16px;font-weight:600;color:var(--label)">' + esc(label) + '</div>' +
+        (existing && existing.reply ? '<div style="margin-top:8px;padding-top:8px;border-top:0.5px solid var(--sep);font-size:13.5px;color:var(--tint)">' + esc(getPartnerNickname()) + ' 回复：' + esc(existing.reply) + '</div>' : '') +
+      '</div>' +
+      '<div class="rx-tag-grid">' +
+        COUPLE_TAGS.map(t =>
+          '<button class="rx-tag-btn' + (selTag === t.k ? ' active' : '') + '" data-rx-tag="' + t.k + '">' +
+            svg(t.ico) + '<span>' + esc(t.n) + '</span>' +
+          '</button>'
+        ).join('') +
+      '</div>' +
+      '<div class="form-card">' +
+        '<div class="form-row"><input class="form-input left" type="text" id="rxNoteInp" maxlength="80" placeholder="留一句悄悄话（选填）..." value="' + esc(initNote) + '"></div>' +
+      '</div>' +
+      (existing ? '<button class="ios-btn secondary" id="btnClrRx" style="color:var(--red)">撤回我的回应</button>' : ''),
+      body => {
+        body.querySelectorAll('[data-rx-tag]').forEach(btn => {
+          btn.onclick = () => {
+            haptic();
+            selTag = selTag === btn.dataset.rxTag ? '' : btn.dataset.rxTag;
+            body.querySelectorAll('[data-rx-tag]').forEach(x => x.classList.toggle('active', x.dataset.rxTag === selTag));
+          };
+        });
+        document.getElementById('btnSaveRx').onclick = async () => {
+          const note = document.getElementById('rxNoteInp').value.trim();
+          haptic();
+          const res = await coupleRequest('/api/reaction/set', 'POST', {
+            fromMemberId: getMyRole(),
+            fromName: getMyNickname(),
+            targetMemberId: ownerId,
+            recordId: rec.id,
+            recordLabel: cat.n + ' ¥' + fmtCents(rec.cents),
+            tag: selTag,
+            note
+          });
+          if (res && res.ok) {
+            closeSheet();
+            await couplePull(true);
+            toast(selTag || note ? '已发送给 ' + getPartnerNickname() : '已撤回回应');
+          } else {
+            toast('发送失败：' + (res.error || '网络异常'));
+          }
+        };
+        const clr = document.getElementById('btnClrRx');
+        if (clr) {
+          clr.onclick = async () => {
+            haptic();
+            const res = await coupleRequest('/api/reaction/set', 'POST', {
+              fromMemberId: getMyRole(),
+              fromName: getMyNickname(),
+              targetMemberId: ownerId,
+              recordId: rec.id,
+              recordLabel: '',
+              tag: '',
+              note: ''
+            });
+            if (res && res.ok) {
+              closeSheet();
+              await couplePull(true);
+              toast('已撤回回应');
+            } else {
+              toast('操作失败');
+            }
+          };
+        }
+      }
+    );
   }
 
   window.__onBackupDone = function (jsonStr) {
@@ -3319,6 +4291,7 @@ input, textarea {
     document.getElementById('navInlineTitle').textContent = TAB_TITLES[tab];
     document.getElementById('mainScroll').scrollTop = 0;
     document.getElementById('iosNavbar').classList.remove('stuck');
+    updateFabVisibility();
     renderNavLeft();
     renderActiveTab();
   }
@@ -3354,6 +4327,7 @@ input, textarea {
   }
 
   function renderActiveTab() {
+    updateFabVisibility();
     if (state.tab === 'ledger') renderLedger();
     else if (state.tab === 'stats') renderStats();
     else if (state.tab === 'assets') renderAssets();
@@ -3367,10 +4341,14 @@ input, textarea {
   /* ======================== 8. Tab 1: 明细 (Ledger) ======================== */
   function renderLedger() {
     const pane = document.getElementById('pane-ledger');
+    const scope = getCoupleScope();
+    const isPartner = scope === 'partner';
+    const allRecs = getViewRecords(scope);
+    const pObj = state.coupleRuntime.partner;
     const ym = state.ledgerMonth;
     const [y, m] = ym.split('-').map(Number);
 
-    const monthRecords = state.records.filter(r => monthOf(r.date) === ym);
+    const monthRecords = allRecs.filter(r => monthOf(r.date) === ym);
     let exp = 0, inc = 0;
     for (const r of monthRecords) {
       if (r.type === 'expense') exp += r.cents;
@@ -3379,9 +4357,9 @@ input, textarea {
     const net = inc - exp;
 
     let filtered = state.ledgerQuery.trim()
-      ? state.records.filter(r => {
+      ? allRecs.filter(r => {
           const q = state.ledgerQuery.trim().toLowerCase();
-          const c = findCat(r.type, r.cat).n.toLowerCase();
+          const c = findViewCat(scope, r.type, r.cat).n.toLowerCase();
           return r.note.toLowerCase().includes(q) || c.includes(q) || r.date.includes(q);
         })
       : monthRecords;
@@ -3392,7 +4370,7 @@ input, textarea {
     });
 
     // 预算进度
-    const budget = state.prefs.monthlyBudgetCents || 0;
+    const budget = isPartner ? Number((pObj && pObj.monthBudget) || 0) : (state.prefs.monthlyBudgetCents || 0);
     let budgetHtml = '';
     if (budget > 0) {
       const pct = Math.min(100, Math.round((exp / budget) * 100));
@@ -3406,7 +4384,7 @@ input, textarea {
         dailyHint = rem >= 0 ? ' · 日均可用 ¥' + fmtCents(Math.floor(rem / leftDays)) : '';
       }
       budgetHtml =
-        '<div class="budget-bar-wrap" id="ledGoBudget" style="cursor:pointer">' +
+        '<div class="budget-bar-wrap" id="ledGoBudget" style="cursor:' + (isPartner ? 'default' : 'pointer') + '">' +
           '<div class="budget-bar-head">' +
             '<span>月预算 ¥' + fmtCents(budget) + '</span>' +
             '<span class="tnum">' + (rem >= 0 ? '剩余 ¥' + fmtCents(rem) : '超支 ¥' + fmtCents(-rem)) + dailyHint + '</span>' +
@@ -3441,15 +4419,27 @@ input, textarea {
               '<span class="tnum">' + esc(summary.join('  ')) + '</span>' +
             '</div>' +
             '<div class="ios-card">' +
-              g.items.map(r => renderRecordRow(r)).join('') +
+              g.items.map(r => renderRecordRow(r, isPartner, scope)).join('') +
             '</div>'
           );
         }).join('')
       : '<div class="ios-card"><div class="empty-state">' +
           svg('list') +
-          '<div class="empty-title">' + (state.ledgerQuery.trim() ? '没有找到匹配的记录' : '本月还没有账目') + '</div>' +
-          '<div class="empty-sub">点右下角「+」快速记一笔</div>' +
+          '<div class="empty-title">' + (state.ledgerQuery.trim() ? '没有找到匹配的记录' : (isPartner ? (pObj ? 'TA 本月还没有账目' : '暂未收到对方数据') : '本月还没有账目')) + '</div>' +
+          '<div class="empty-sub">' + (isPartner ? '对方记账后会自动同步到这里，也可点上方刷新' : '点右下角「+」快速记一笔') + '</div>' +
         '</div></div>';
+
+    const assetsColHtml = (() => {
+      if (isPartner) {
+        const hasAst = !!(pObj && pObj.shareAssets && pObj.assetsSummary);
+        const pNet = hasAst ? Number(pObj.assetsSummary.net || 0) : 0;
+        return '<div id="ledGoAssets" style="cursor:pointer"><div class="hero-metric-lbl">TA的总资产</div><div class="hero-metric-val tnum">' +
+          (hasAst ? maskMoney((pNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(pNet))) : '未公开') +
+        '</div></div>';
+      }
+      const assetsNet = calcNetAssets().net;
+      return '<div id="ledGoAssets" style="cursor:pointer"><div class="hero-metric-lbl">总资产</div><div class="hero-metric-val tnum">' + maskMoney((assetsNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(assetsNet))) + '</div></div>';
+    })();
 
     pane.innerHTML =
       '<div class="large-title-wrap">' +
@@ -3460,6 +4450,7 @@ input, textarea {
           '<button class="step-arrow" id="ledNextM">' + svg('right') + '</button>' +
         '</div>' +
       '</div>' +
+      renderCoupleSwitchBar(false) +
       (state.ledgerSearchOpen ? (
         '<div class="search-box">' +
           svg('search') +
@@ -3476,26 +4467,24 @@ input, textarea {
         '<div class="hero-metrics">' +
           '<div><div class="hero-metric-lbl">本月收入</div><div class="hero-metric-val tnum" style="color:var(--green)">¥' + fmtCents(inc) + '</div></div>' +
           '<div><div class="hero-metric-lbl">本月结余</div><div class="hero-metric-val tnum">' + (net < 0 ? '-¥' + fmtCents(-net) : '¥' + fmtCents(net)) + '</div></div>' +
-          (() => {
-            const assetsNet = calcNetAssets().net;
-            return '<div id="ledGoAssets" style="cursor:pointer"><div class="hero-metric-lbl">总资产</div><div class="hero-metric-val tnum">' + maskMoney((assetsNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(assetsNet))) + '</div></div>';
-          })() +
+          assetsColHtml +
         '</div>' +
         budgetHtml +
       '</div>' +
       listHtml +
-      (state.records.length ? (() => {
-        let minD = state.records[0].date, totalFlow = 0;
-        for (const r of state.records) {
+      (allRecs.length ? (() => {
+        let minD = allRecs[0].date, totalFlow = 0;
+        for (const r of allRecs) {
           if (r.date < minD) minD = r.date;
           if (r.type !== 'transfer') totalFlow += r.cents;
         }
         const spanDays = Math.max(1, Math.floor((new Date(todayStr() + 'T00:00:00') - new Date(minD + 'T00:00:00')) / 86400000) + 1);
-        return '<div class="ledger-plaque tnum">已记 ' + state.records.length + ' 笔 · 跨越 ' + spanDays + ' 天 · 经手 ¥' + fmtYuanShort(totalFlow) + '</div>';
+        return '<div class="ledger-plaque tnum">' + (isPartner ? esc(getPartnerNickname()) + ' ' : '') + '已记 ' + allRecs.length + ' 笔 · 跨越 ' + spanDays + ' 天 · 经手 ¥' + fmtYuanShort(totalFlow) + '</div>';
       })() : '');
 
-    animateMoney(document.getElementById('ledHeroExp'), 'ledgerExp', exp, '¥');
-    if (state.lastAddedRecId) {
+    bindCoupleSwitchBar(pane);
+    animateMoney(document.getElementById('ledHeroExp'), 'ledgerExp_' + scope, exp, '¥');
+    if (!isPartner && state.lastAddedRecId) {
       const addedEl = pane.querySelector('.swipe-wrap.rec-just-added');
       const clearAdded = () => {
         if (addedEl) addedEl.classList.remove('rec-just-added');
@@ -3514,11 +4503,11 @@ input, textarea {
 
     document.getElementById('ledPrevM').onclick = () => { state.ledgerMonth = shiftMonth(ym, -1); renderLedger(); };
     document.getElementById('ledNextM').onclick = () => { state.ledgerMonth = shiftMonth(ym, 1); renderLedger(); };
-    document.getElementById('ledPickM').onclick = () => openMonthPicker(ym, newYm => { state.ledgerMonth = newYm; renderLedger(); });
+    document.getElementById('ledPickM').onclick = () => openMonthPicker(ym, newYm => { state.ledgerMonth = newYm; renderLedger(); }, allRecs);
     const goAssets = document.getElementById('ledGoAssets');
     if (goAssets) goAssets.onclick = () => switchTab('assets');
     const goBudget = document.getElementById('ledGoBudget');
-    if (goBudget) goBudget.onclick = () => { haptic(); openBudgetModal(); };
+    if (goBudget && !isPartner) goBudget.onclick = () => { haptic(); openBudgetModal(); };
 
     const sInp = document.getElementById('ledgerSearchInp');
     if (sInp) {
@@ -3527,21 +4516,35 @@ input, textarea {
     const sClr = document.getElementById('ledSearchClr');
     if (sClr) sClr.onclick = () => { state.ledgerQuery = ''; renderLedger(); };
 
+    pane.querySelectorAll('[data-rx-rec-id]').forEach(el => {
+      el.onclick = e => {
+        e.stopPropagation();
+        const rec = allRecs.find(x => x.id === el.dataset.rxRecId);
+        if (rec) openCoupleReactionModal(rec, !isPartner);
+      };
+    });
     pane.querySelectorAll('[data-rec-id]').forEach(row => {
       row.onclick = () => {
         if (row.dataset.open === '1') { closeSwipeFg(row, false); return; }
-        const rec = state.records.find(x => x.id === row.dataset.recId);
-        if (rec) openRecordDrawer(rec);
+        const rec = allRecs.find(x => x.id === row.dataset.recId);
+        if (!rec) return;
+        if (isPartner) openCoupleReactionModal(rec, false);
+        else openRecordDrawer(rec);
       };
     });
-    bindSwipeRows(pane, id => {
-      haptic();
-      deleteRecordWithUndo(id);
-    });
+    if (!isPartner) {
+      bindSwipeRows(pane, id => {
+        haptic();
+        deleteRecordWithUndo(id);
+      });
+    }
   }
 
-  function renderRecordRow(r, noSwipe) {
-    const cat = findCat(r.type, r.cat);
+  function renderRecordRow(r, noSwipe, scopeArg) {
+    const scope = scopeArg || getCoupleScope();
+    const cat = findViewCat(scope, r.type, r.cat);
+    const ownerId = scope === 'partner' ? getOtherRole(getMyRole()) : getMyRole();
+    const rx = state.couple.enabled ? getRecordReaction(ownerId, r.id) : null;
     let title = cat.n;
     const subParts = [];
     if (r.type === 'transfer') {
@@ -3552,13 +4555,32 @@ input, textarea {
     } else {
       if (r.note) subParts.push(esc(r.note));
     }
+    let rxHtml = '';
+    if (rx) {
+      const ti = getReactionTagInfo(rx.tag);
+      const isUnread = (scope === 'self' && !rx.is_read_by_owner) || (scope === 'partner' && rx.reply && !rx.is_read_by_sender);
+      const txtParts = [];
+      if (ti) txtParts.push(ti.n);
+      if (rx.note) txtParts.push(rx.note);
+      if (rx.reply) txtParts.push('回复：' + rx.reply);
+      rxHtml =
+        '<div class="rec-rx-strip' + (isUnread ? ' has-unread' : '') + '" data-rx-rec-id="' + esc(r.id) + '">' +
+          svg(ti ? ti.ico : 'msg') +
+          '<span class="rec-rx-txt">' + esc(txtParts.join(' · ')) + '</span>' +
+          (isUnread ? '<span class="couple-dot"></span>' : '') +
+        '</div>';
+    }
+    const lockHtml = (scope === 'self' && r.isPrivate)
+      ? '<span class="priv-lock-ico" title="仅自己可见">' + svg('lock') + '</span>'
+      : '';
     const amtPrefix = r.type === 'income' ? '+' : (r.type === 'expense' ? '-' : '');
     const inner =
       '<div class="ios-row ios-row-tap' + (noSwipe ? '' : ' swipe-fg') + '" data-rec-id="' + esc(r.id) + '">' +
         '<div class="cat-badge solid" style="background-color:' + cat.color + '">' + catIcon(cat.ico) + '</div>' +
         '<div class="row-main">' +
-          '<div class="row-title">' + esc(title) + '</div>' +
+          '<div class="row-title">' + esc(title) + lockHtml + '</div>' +
           (subParts.length ? '<div class="row-sub">' + subParts.join(' ') + '</div>' : '') +
+          rxHtml +
         '</div>' +
         '<div class="amt-col">' +
           '<div class="amt-val tnum ' + r.type + '">' + amtPrefix + '¥' + fmtCents(r.cents) + '</div>' +
@@ -3572,9 +4594,9 @@ input, textarea {
     '</div>';
   }
 
-  function openMonthPicker(currentYm, onSelect) {
+  function openMonthPicker(currentYm, onSelect, recsList) {
     const ymSet = new Set([todayStr().slice(0, 7), currentYm]);
-    state.records.forEach(r => ymSet.add(monthOf(r.date)));
+    (recsList || state.records).forEach(r => ymSet.add(monthOf(r.date)));
     const list = Array.from(ymSet).sort((a, b) => (a < b ? 1 : -1));
     openSheet('选择月份', '',
       '<div class="ios-card">' +
@@ -3599,7 +4621,8 @@ input, textarea {
     const isEdit = !!existing;
     const draft = existing ? {
       ...existing,
-      type: existing.type === 'income' ? 'income' : 'expense'
+      type: existing.type === 'income' ? 'income' : 'expense',
+      isPrivate: !!existing.isPrivate
     } : {
       id: null,
       type: 'expense',
@@ -3607,7 +4630,8 @@ input, textarea {
       cents: 0,
       note: '',
       date: state.ledgerMonth === todayStr().slice(0, 7) ? todayStr() : state.ledgerMonth + '-01',
-      account: 'total'
+      account: 'total',
+      isPrivate: false
     };
     let expr = draft.cents > 0 ? (draft.cents / 100).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') : '0';
 
@@ -3661,6 +4685,10 @@ input, textarea {
         '<div class="rec-dock">' +
           '<div class="chip-scroll" style="margin-bottom:7px;padding-bottom:0">' +
             '<button class="ios-chip" id="btnRecDatePick" style="background:var(--tint-soft);color:var(--tint);font-weight:600">' + esc(dateShort) + ' ▾</button>' +
+            '<button class="ios-chip' + (draft.isPrivate ? ' active' : '') + '" id="btnRecPrivate">' +
+              '<svg class="svg-ico" style="width:13px;height:13px" viewBox="0 0 24 24">' + ICONS.lock + '</svg>' +
+              '<span>' + (draft.isPrivate ? '仅自己可见' : '共享给TA') + '</span>' +
+            '</button>' +
             smartTags.map(t => '<button class="ios-chip' + (draft.note === t ? ' active' : '') + '" data-note-tag="' + esc(t) + '">' + esc(t) + '</button>').join('') +
           '</div>' +
           '<div class="rec-fused-bar">' +
@@ -3706,7 +4734,8 @@ input, textarea {
           note: draft.note.trim(),
           date: draft.date || todayStr(),
           ts: existing ? existing.ts : Date.now(),
-          account: 'total'
+          account: 'total',
+          isPrivate: !!draft.isPrivate
         };
         state.prefs.lastAccount = 'total';
         if (isEdit) {
@@ -3760,6 +4789,11 @@ input, textarea {
           onSelect: val => { draft.date = val || todayStr(); renderContent(body, head); }
         });
       };
+      document.getElementById('btnRecPrivate').onclick = () => {
+        haptic();
+        draft.isPrivate = !draft.isPrivate;
+        renderContent(body, head);
+      };
       document.getElementById('recNote').oninput = e => { draft.note = e.target.value; };
 
       document.getElementById('btnRecSave').onclick = () => { haptic(); commitRecord(false); };
@@ -3800,6 +4834,146 @@ input, textarea {
   }
 
   /* ======================== 10. Tab 2: 统计 (Stats) ======================== */
+  function renderCoupleStatsComparison(pane, isMonth, keyLabel) {
+    const myRecs = state.records;
+    const herRecs = getViewRecords('partner');
+    const matchRec = r => r.type === state.statsType && (isMonth ? monthOf(r.date) === state.statsMonth : r.date.startsWith(state.statsYear + '-'));
+    const myList = myRecs.filter(matchRec);
+    const herList = herRecs.filter(matchRec);
+
+    let myTotal = 0, herTotal = 0;
+    const catMap = new Map();
+    for (const r of myList) {
+      myTotal += r.cents;
+      const cat = findViewCat('self', r.type, r.cat);
+      const cur = catMap.get(cat.n) || { name: cat.n, ico: cat.ico, color: cat.color, me: 0, her: 0 };
+      cur.me += r.cents;
+      catMap.set(cat.n, cur);
+    }
+    for (const r of herList) {
+      herTotal += r.cents;
+      const cat = findViewCat('partner', r.type, r.cat);
+      const cur = catMap.get(cat.n) || { name: cat.n, ico: cat.ico, color: cat.color, me: 0, her: 0 };
+      cur.her += r.cents;
+      catMap.set(cat.n, cur);
+    }
+
+    const todayD = todayStr();
+    const daysElapsed = isMonth
+      ? Math.max(1, state.statsMonth === todayD.slice(0, 7) ? new Date().getDate() : daysInMonth(state.statsMonth))
+      : Math.max(1, state.statsYear === todayD.slice(0, 4)
+          ? Math.floor((new Date(todayD + 'T00:00:00') - new Date(state.statsYear + '-01-01T00:00:00')) / 86400000) + 1
+          : 365);
+
+    const myAvg = Math.round(myTotal / daysElapsed);
+    const herAvg = Math.round(herTotal / daysElapsed);
+    const myName = getMyNickname();
+    const herName = getPartnerNickname();
+    const isExp = state.statsType === 'expense';
+    const sumTotal = myTotal + herTotal;
+
+    let winnerHint = '';
+    if (isExp && (myTotal > 0 || herTotal > 0)) {
+      if (myTotal === herTotal) winnerHint = '两人花销刚好打平';
+      else if (myTotal < herTotal) winnerHint = myName + ' 本期更省钱，少花了 ¥' + fmtCents(herTotal - myTotal);
+      else winnerHint = herName + ' 本期更省钱，少花了 ¥' + fmtCents(myTotal - herTotal);
+    } else if (!isExp && (myTotal > 0 || herTotal > 0)) {
+      winnerHint = '两人本期合计收入 ¥' + fmtCents(sumTotal);
+    } else {
+      winnerHint = '本期暂无双人记账对比数据';
+    }
+
+    const catRows = Array.from(catMap.values())
+      .sort((a, b) => (b.me + b.her) - (a.me + a.her))
+      .slice(0, 8);
+    const maxCatVal = Math.max(1, ...catRows.map(c => Math.max(c.me, c.her)));
+
+    pane.innerHTML =
+      '<div class="large-title-wrap">' +
+        '<h1 class="large-title">统计</h1>' +
+        '<div class="month-stepper">' +
+          '<button class="step-arrow" id="stPrev">' + svg('left') + '</button>' +
+          '<button class="month-label-btn tnum" id="stPick">' + keyLabel + '</button>' +
+          '<button class="step-arrow" id="stNext">' + svg('right') + '</button>' +
+        '</div>' +
+      '</div>' +
+      renderCoupleSwitchBar(true) +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">' +
+        '<div class="segmented">' +
+          '<button class="seg-btn' + (isMonth ? ' active' : '') + '" data-sp="month">月度</button>' +
+          '<button class="seg-btn' + (!isMonth ? ' active' : '') + '" data-sp="year">年度</button>' +
+        '</div>' +
+        '<div class="segmented">' +
+          '<button class="seg-btn' + (state.statsType === 'expense' ? ' active' : '') + '" data-st="expense">支出</button>' +
+          '<button class="seg-btn' + (state.statsType === 'income' ? ' active' : '') + '" data-st="income">收入</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ios-card-pad">' +
+        '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px">' +
+          '<span style="font-size:14px;font-weight:600">' + keyLabel + ' · 双人' + (isExp ? '支出' : '收入') + '对比</span>' +
+          '<span class="tnum" style="font-size:12.5px;color:var(--label-2)">合计 ¥' + fmtCents(sumTotal) + '</span>' +
+        '</div>' +
+        '<div class="couple-cmp-grid">' +
+          '<div class="couple-cmp-card">' +
+            '<div class="couple-cmp-head">' +
+              '<img class="couple-ava" src="' + getMyAvatar() + '" alt="">' +
+              '<span class="couple-cmp-name">' + esc(myName) + '</span>' +
+            '</div>' +
+            '<div class="couple-cmp-val tnum" style="color:var(--tint)">¥' + fmtCents(myTotal) + '</div>' +
+            '<div class="couple-cmp-sub tnum">' + myList.length + ' 笔 · 日均 ¥' + fmtCents(myAvg) + '</div>' +
+          '</div>' +
+          '<div class="couple-cmp-card">' +
+            '<div class="couple-cmp-head">' +
+              '<img class="couple-ava" src="' + getPartnerAvatar() + '" alt="">' +
+              '<span class="couple-cmp-name">' + esc(herName) + '</span>' +
+            '</div>' +
+            '<div class="couple-cmp-val tnum" style="color:var(--pink)">¥' + fmtCents(herTotal) + '</div>' +
+            '<div class="couple-cmp-sub tnum">' + herList.length + ' 笔 · 日均 ¥' + fmtCents(herAvg) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="summary-quote" style="margin-top:0">' + esc(winnerHint) + '</div>' +
+      '</div>' +
+      '<div class="group-header"><span>分类对比排行</span><span style="font-size:11.5px;color:var(--label-2)">蓝 ' + esc(myName) + ' · 粉 ' + esc(herName) + '</span></div>' +
+      (catRows.length
+        ? '<div class="ios-card">' +
+            catRows.map(c =>
+              '<div class="ios-row plain">' +
+                '<div class="cat-badge solid" style="background-color:' + c.color + '">' + catIcon(c.ico) + '</div>' +
+                '<div class="row-main">' +
+                  '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">' +
+                    '<span class="row-title">' + esc(c.name) + '</span>' +
+                    '<span class="tnum" style="font-size:12px;color:var(--label-2)">¥' + fmtCents(c.me) + ' / ¥' + fmtCents(c.her) + '</span>' +
+                  '</div>' +
+                  '<div class="couple-bar-pair">' +
+                    '<div class="couple-bar-line"><div class="couple-bar-track"><div class="couple-bar-fill-me" style="width:' + Math.max(c.me ? 3 : 0, Math.round((c.me / maxCatVal) * 100)) + '%"></div></div></div>' +
+                    '<div class="couple-bar-line"><div class="couple-bar-track"><div class="couple-bar-fill-her" style="width:' + Math.max(c.her ? 3 : 0, Math.round((c.her / maxCatVal) * 100)) + '%"></div></div></div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            ).join('') +
+          '</div>'
+        : '<div class="ios-card"><div class="empty-state">' + svg('other') + '<div class="empty-title">暂无双人分类数据</div></div></div>');
+
+    bindCoupleSwitchBar(pane);
+    document.getElementById('stPrev').onclick = () => {
+      state.selectedBarIdx = -1;
+      if (isMonth) state.statsMonth = shiftMonth(state.statsMonth, -1);
+      else state.statsYear = String(Number(state.statsYear) - 1);
+      renderStats();
+    };
+    document.getElementById('stNext').onclick = () => {
+      state.selectedBarIdx = -1;
+      if (isMonth) state.statsMonth = shiftMonth(state.statsMonth, 1);
+      else state.statsYear = String(Number(state.statsYear) + 1);
+      renderStats();
+    };
+    document.getElementById('stPick').onclick = () => {
+      if (isMonth) openMonthPicker(state.statsMonth, ym => { state.statsMonth = ym; state.selectedBarIdx = -1; renderStats(); }, myRecs.concat(herRecs));
+    };
+    pane.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { state.statsPeriod = b.dataset.sp; state.selectedBarIdx = -1; renderStats(); });
+    pane.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { state.statsType = b.dataset.st; state.selectedBarIdx = -1; renderStats(); });
+  }
+
   function renderStats() {
     const pane = document.getElementById('pane-stats');
     const isMonth = state.statsPeriod === 'month';
@@ -3807,7 +4981,15 @@ input, textarea {
       ? (() => { const [y, m] = state.statsMonth.split('-').map(Number); return y + '年' + m + '月'; })()
       : state.statsYear + '年';
 
-    const targetRecords = state.records.filter(r => {
+    const scope = getCoupleScope();
+    if (scope === 'both') {
+      renderCoupleStatsComparison(pane, isMonth, keyLabel);
+      return;
+    }
+    const isPartner = scope === 'partner';
+    const allRecs = getViewRecords(scope);
+
+    const targetRecords = allRecs.filter(r => {
       if (r.type !== state.statsType) return false;
       return isMonth ? monthOf(r.date) === state.statsMonth : r.date.startsWith(state.statsYear + '-');
     });
@@ -3857,7 +5039,7 @@ input, textarea {
     // 环比上期对比 + 一句话摘要
     const prevKey = isMonth ? shiftMonth(state.statsMonth, -1) : String(Number(state.statsYear) - 1);
     let prevTotal = 0;
-    for (const r of state.records) {
+    for (const r of allRecs) {
       if (r.type !== state.statsType) continue;
       if (isMonth ? monthOf(r.date) === prevKey : r.date.startsWith(prevKey + '-')) prevTotal += r.cents;
     }
@@ -3871,7 +5053,7 @@ input, textarea {
 
     // 分类排行 + 环形图
     const catArr = Array.from(byCat.entries())
-      .map(([k, cents]) => ({ cat: findCat(state.statsType, k), cents }))
+      .map(([k, cents]) => ({ cat: findViewCat(scope, state.statsType, k), cents }))
       .sort((a, b) => b.cents - a.cents);
 
     let summaryQuote = '';
@@ -3991,10 +5173,10 @@ input, textarea {
           ? Math.floor((new Date(todayD + 'T00:00:00') - new Date(state.statsYear + '-01-01T00:00:00')) / 86400000) + 1
           : 365);
     const dailyAvgCents = Math.round(total / daysElapsed);
-    const streakDays = computeRecordStreak();
+    const streakDays = computeRecordStreak(allRecs);
     const topItem = catArr[0] || null;
     const topItemPct = (topItem && total > 0) ? ((topItem.cents / total) * 100).toFixed(1) : '0';
-    const maxRecCat = maxRec ? findCat(maxRec.type, maxRec.cat).n : '';
+    const maxRecCat = maxRec ? findViewCat(scope, maxRec.type, maxRec.cat).n : '';
     const maxRecSub = maxRec ? (maxRecCat + (maxRec.note ? ' · ' + maxRec.note : '')) : '暂无记录';
     const insightTitle = state.statsType === 'income' ? '收入洞察' : '消费洞察';
     const insightHtml =
@@ -4036,6 +5218,7 @@ input, textarea {
           '<button class="step-arrow" id="stNext">' + svg('right') + '</button>' +
         '</div>' +
       '</div>' +
+      renderCoupleSwitchBar(true) +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">' +
         '<div class="segmented">' +
           '<button class="seg-btn' + (isMonth ? ' active' : '') + '" data-sp="month">月度</button>' +
@@ -4060,24 +5243,27 @@ input, textarea {
       insightHtml +
       heatmapHtml +
       (total > 0 ? '<div class="ios-card-pad"><div style="font-size:14px;font-weight:600;margin-bottom:8px">分类占比</div>' + donutSvg + '</div>' : '') +
-      '<div class="group-header"><span>分类排行（点击看明细）</span><button class="sheet-act-btn" style="font-size:13px;padding:0" id="btnBudgetQuick">月预算设置</button></div>' +
+      '<div class="group-header"><span>分类排行（点击看明细）</span>' + (isPartner ? '' : '<button class="sheet-act-btn" style="font-size:13px;padding:0" id="btnBudgetQuick">月预算设置</button>') + '</div>' +
       rankHtml;
 
-    animateMoney(document.getElementById('stHeroTotal'), 'statsTotal', total, '¥');
+    bindCoupleSwitchBar(pane);
+    animateMoney(document.getElementById('stHeroTotal'), 'statsTotal_' + scope, total, '¥');
 
     pane.querySelectorAll('[data-hm-date]').forEach(btn => {
       btn.onclick = () => {
         const dStr = btn.dataset.hmDate;
-        const dayRecs = state.records.filter(r => r.date === dStr && r.type === state.statsType);
+        const dayRecs = allRecs.filter(r => r.date === dStr && r.type === state.statsType);
         if (!dayRecs.length) { toast(dStr.slice(5) + ' 暂无记录'); return; }
         haptic();
         openSheet(esc(fmtDateCN(dStr)), '',
-          '<div class="ios-card">' + dayRecs.map(r => renderRecordRow(r, true)).join('') + '</div>',
+          '<div class="ios-card">' + dayRecs.map(r => renderRecordRow(r, true, scope)).join('') + '</div>',
           body => {
             body.querySelectorAll('[data-rec-id]').forEach(el => {
               el.onclick = () => {
-                const rec = state.records.find(x => x.id === el.dataset.recId);
-                if (rec) openRecordDrawer(rec);
+                const rec = allRecs.find(x => x.id === el.dataset.recId);
+                if (!rec) return;
+                if (isPartner) openCoupleReactionModal(rec, false);
+                else openRecordDrawer(rec);
               };
             });
           }
@@ -4098,25 +5284,28 @@ input, textarea {
       renderStats();
     };
     document.getElementById('stPick').onclick = () => {
-      if (isMonth) openMonthPicker(state.statsMonth, ym => { state.statsMonth = ym; state.selectedBarIdx = -1; renderStats(); });
+      if (isMonth) openMonthPicker(state.statsMonth, ym => { state.statsMonth = ym; state.selectedBarIdx = -1; renderStats(); }, allRecs);
     };
     pane.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { state.statsPeriod = b.dataset.sp; state.selectedBarIdx = -1; renderStats(); });
     pane.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { state.statsType = b.dataset.st; state.selectedBarIdx = -1; renderStats(); });
     pane.querySelectorAll('[data-bar]').forEach(b => b.onclick = () => { state.selectedBarIdx = Number(b.dataset.bar); renderStats(); });
-    document.getElementById('btnBudgetQuick').onclick = openBudgetModal;
+    const bqBtn = document.getElementById('btnBudgetQuick');
+    if (bqBtn) bqBtn.onclick = openBudgetModal;
 
     pane.querySelectorAll('[data-stat-cat]').forEach(row => {
       row.onclick = () => {
         const ck = row.dataset.statCat;
-        const cat = findCat(state.statsType, ck);
+        const cat = findViewCat(scope, state.statsType, ck);
         const list = targetRecords.filter(r => r.cat === ck).sort((a, b) => (a.date < b.date ? 1 : -1));
         openSheet(esc(cat.n) + '明细', '',
-          '<div class="ios-card">' + list.map(r => renderRecordRow(r, true)).join('') + '</div>',
+          '<div class="ios-card">' + list.map(r => renderRecordRow(r, true, scope)).join('') + '</div>',
           body => {
             body.querySelectorAll('[data-rec-id]').forEach(el => {
               el.onclick = () => {
-                const rec = state.records.find(x => x.id === el.dataset.recId);
-                if (rec) openRecordDrawer(rec);
+                const rec = allRecs.find(x => x.id === el.dataset.recId);
+                if (!rec) return;
+                if (isPartner) openCoupleReactionModal(rec, false);
+                else openRecordDrawer(rec);
               };
             });
           }
@@ -4146,7 +5335,7 @@ input, textarea {
   }
 
   /* ======================== 11. Tab 3: 资产 (Assets) ======================== */
-  function computeAssetTrend(monthsCount) {
+  function computeAssetTrend(monthsCount, recsArg, netArg) {
     const count = monthsCount || 6;
     const curYm = todayStr().slice(0, 7);
     const arr = [];
@@ -4156,7 +5345,7 @@ input, textarea {
       arr.push({ ym, y, m, inc: 0, exp: 0, net: 0, balance: 0, hasRecords: false });
     }
     const map = new Map(arr.map(x => [x.ym, x]));
-    for (const r of state.records) {
+    for (const r of (recsArg || state.records)) {
       if (r.type === 'transfer') continue;
       const item = map.get(monthOf(r.date));
       if (!item) continue;
@@ -4167,7 +5356,7 @@ input, textarea {
     for (const item of arr) {
       item.net = item.inc - item.exp;
     }
-    const curNet = calcNetAssets().net;
+    const curNet = netArg !== undefined ? netArg : calcNetAssets().net;
     arr[arr.length - 1].balance = curNet;
     for (let i = arr.length - 2; i >= 0; i--) {
       arr[i].balance = arr[i + 1].balance - arr[i + 1].net;
@@ -4177,9 +5366,37 @@ input, textarea {
 
   function renderAssets() {
     const pane = document.getElementById('pane-assets');
-    const summary = calcNetAssets();
+    const scope = getCoupleScope();
+    const isPartner = scope === 'partner';
     const curYm = todayStr().slice(0, 7);
-    const trend = computeAssetTrend(6);
+
+    if (isPartner) {
+      const p = state.coupleRuntime.partner;
+      const ast = (p && p.shareAssets && p.assetsSummary) ? p.assetsSummary : null;
+      if (!ast) {
+        pane.innerHTML =
+          '<div class="large-title-wrap">' +
+            '<h1 class="large-title">资产</h1>' +
+            '<span class="large-sub">' + esc(getPartnerNickname()) + '</span>' +
+          '</div>' +
+          renderCoupleSwitchBar(false) +
+          '<div class="ios-card"><div class="empty-state">' +
+            svg('lock') +
+            '<div class="empty-title">' + esc(getPartnerNickname()) + ' 暂未开启总余额共享</div>' +
+            '<div class="empty-sub">对方可以在「设置 → 双人情侣空间」中随时开关总余额共享</div>' +
+          '</div></div>';
+        bindCoupleSwitchBar(pane);
+        return;
+      }
+    }
+
+    const pObj = state.coupleRuntime.partner;
+    const summary = isPartner
+      ? { net: Number(pObj.assetsSummary.net || 0), baseDate: pObj.assetsSummary.baseDate || null }
+      : calcNetAssets();
+    const trend = isPartner
+      ? (Array.isArray(pObj.assetsSummary.trend) && pObj.assetsSummary.trend.length ? pObj.assetsSummary.trend : computeAssetTrend(6, getViewRecords('partner'), summary.net))
+      : computeAssetTrend(6);
     const curMonthObj = trend[trend.length - 1] || { inc: 0, exp: 0, net: 0 };
     const monthInc = curMonthObj.inc;
     const monthNet = curMonthObj.net;
@@ -4232,9 +5449,10 @@ input, textarea {
         '<h1 class="large-title">资产</h1>' +
         '<span class="large-sub">' + (summary.baseDate ? '校准于 ' + summary.baseDate : '实时统计全部流水') + '</span>' +
       '</div>' +
+      renderCoupleSwitchBar(false) +
       '<div class="hero-card">' +
         '<div class="hero-top">' +
-          '<span class="hero-kicker">总资产</span>' +
+          '<span class="hero-kicker">' + (isPartner ? esc(getPartnerNickname()) + ' 的总资产' : '总资产') + '</span>' +
           '<span class="hero-kicker">' + (state.hideAssets ? '点左上角眼睛查看' : '余额跟随流水自动变动') + '</span>' +
         '</div>' +
         '<div class="hero-big tnum' + revealCls + '" id="astHeroNet">' + maskMoney((summary.net < 0 ? '-¥' : '¥') + fmtCents(Math.abs(summary.net))) + '</div>' +
@@ -4243,7 +5461,7 @@ input, textarea {
           '<div><div class="hero-metric-lbl">本月结余</div><div class="hero-metric-val tnum' + revealCls + '">' + maskMoney((monthNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(monthNet))) + '</div></div>' +
         '</div>' +
       '</div>' +
-      '<button class="ios-btn primary" id="btnCalibrateTotal" style="margin-bottom:16px">一键校准总余额</button>' +
+      (isPartner ? '' : '<button class="ios-btn primary" id="btnCalibrateTotal" style="margin-bottom:16px">一键校准总余额</button>') +
       '<div class="group-header"><span>近 6 个月存款走势</span><span class="tnum">' + (state.hideAssets ? '已隐藏' : (lastPt.item.balance - firstPt.item.balance >= 0 ? '+' : '-') + '¥' + fmtYuanShort(Math.abs(lastPt.item.balance - firstPt.item.balance))) + '</span></div>' +
       '<div class="ios-card">' +
         '<div class="ast-trend-wrap">' +
@@ -4267,20 +5485,24 @@ input, textarea {
         }).join('') +
       '</div>';
 
+    bindCoupleSwitchBar(pane);
     if (!state.hideAssets) {
       const heroEl = document.getElementById('astHeroNet');
       if (state.assetJustRevealed) {
-        animateMoney(heroEl, 'assetsNet', summary.net, '¥', { from: Math.round(summary.net * 0.72), duration: 480 });
+        animateMoney(heroEl, 'assetsNet_' + scope, summary.net, '¥', { from: Math.round(summary.net * 0.72), duration: 480 });
         state.assetJustRevealed = false;
       } else {
-        animateMoney(heroEl, 'assetsNet', summary.net, '¥');
+        animateMoney(heroEl, 'assetsNet_' + scope, summary.net, '¥');
       }
     }
 
-    document.getElementById('btnCalibrateTotal').onclick = () => {
-      haptic();
-      openCalibrateTotalModal();
-    };
+    const calBtn = document.getElementById('btnCalibrateTotal');
+    if (calBtn) {
+      calBtn.onclick = () => {
+        haptic();
+        openCalibrateTotalModal();
+      };
+    }
   }
 
   function openCalibrateTotalModal() {
@@ -4320,12 +5542,40 @@ input, textarea {
   }
 
   /* ======================== 12. Tab 4: 待办 (Tasks) ======================== */
+  function getPartnerViewTasks() {
+    const p = state.coupleRuntime.partner;
+    const baseList = (p && Array.isArray(p.tasks)) ? p.tasks.map(normTask).filter(Boolean) : [];
+    const existingPtIds = new Set(baseList.map(t => t.partnerTaskId).filter(Boolean));
+    const myRole = getMyRole();
+    const pendingSent = (state.coupleRuntime.partnerTasks || [])
+      .filter(pt => pt.from_member_id === myRole && !existingPtIds.has(pt.id))
+      .map(pt => normTask({
+        id: pt.id,
+        listId: 'inbox',
+        title: pt.title,
+        note: pt.note || '',
+        due: pt.due_date || '',
+        time: pt.due_time || '',
+        done: false,
+        fromPartner: true,
+        fromName: pt.from_name || getMyNickname(),
+        partnerTaskId: pt.id,
+        createdAt: Number(pt.created_at || Date.now()),
+        updatedAt: Number(pt.created_at || Date.now())
+      }))
+      .filter(Boolean);
+    return pendingSent.concat(baseList);
+  }
+
   function renderTasks() {
     const pane = document.getElementById('pane-tasks');
+    const scope = getCoupleScope();
+    const isPartner = scope === 'partner';
     const today = todayStr();
-    const topTasks = state.tasks.filter(t => !t.parentId);
+    const sourceTasks = isPartner ? getPartnerViewTasks() : state.tasks;
+    const topTasks = sourceTasks.filter(t => !t.parentId);
     const subMap = new Map();
-    state.tasks.filter(t => t.parentId).forEach(st => {
+    sourceTasks.filter(t => t.parentId).forEach(st => {
       if (!subMap.has(st.parentId)) subMap.set(st.parentId, []);
       subMap.get(st.parentId).push(st);
     });
@@ -4383,13 +5633,15 @@ input, textarea {
       };
     }
 
-    const canReorder = state.taskFilter !== 'done' && !state.taskQuery.trim() && visible.length > 1;
+    const canReorder = !isPartner && state.taskFilter !== 'done' && !state.taskQuery.trim() && visible.length > 1;
+    const ptDraft = state._partnerTaskDraft || (state._partnerTaskDraft = { due: '', time: '' });
 
     pane.innerHTML =
       '<div class="large-title-wrap">' +
         '<h1 class="large-title">待办</h1>' +
         '<button class="sheet-act-btn" style="font-size:14px" id="btnToggleDone">' + (state.taskFilter === 'done' ? '返回未完成' : '已完成 (' + topTasks.filter(t => t.done).length + ')') + '</button>' +
       '</div>' +
+      renderCoupleSwitchBar(false) +
       '<div class="smart-grid">' +
         tiles.map(tl =>
           '<button class="smart-tile' + (state.taskFilter === tl.id ? ' active' : '') + '" data-tf="' + tl.id + '">' +
@@ -4401,10 +5653,24 @@ input, textarea {
           '</button>'
         ).join('') +
       '</div>' +
-      '<div class="quick-task-bar">' +
-        '<input id="quickTaskInp" type="text" placeholder="一句话快记，如：明天下午3点交作业">' +
-        '<button class="quick-task-send" id="quickTaskSend" aria-label="添加">' + svg('send') + '</button>' +
-      '</div>' +
+      (isPartner ? (
+        '<div class="partner-task-bar">' +
+          '<div class="partner-task-row">' +
+            '<input id="partnerTaskInp" type="text" placeholder="给 ' + esc(getPartnerNickname()) + ' 加一条提醒...">' +
+            '<button class="quick-task-send" id="partnerTaskSend" aria-label="发送提醒">' + svg('send') + '</button>' +
+          '</div>' +
+          '<div class="partner-task-opts">' +
+            '<button class="ios-chip" id="ptDateBtn" style="' + (ptDraft.due ? 'background:var(--tint-soft);color:var(--tint);font-weight:600' : '') + '">' + svg('cal') + '<span>' + esc(ptDraft.due || '选日期') + '</span></button>' +
+            '<button class="ios-chip" id="ptTimeBtn" style="' + (ptDraft.time ? 'background:var(--tint-soft);color:var(--tint);font-weight:600' : '') + '">' + svg('clock') + '<span>' + esc(ptDraft.time || '选时间') + '</span></button>' +
+            '<span style="font-size:11.5px;color:var(--label-2);margin-left:auto">对方只能自己打勾完成</span>' +
+          '</div>' +
+        '</div>'
+      ) : (
+        '<div class="quick-task-bar">' +
+          '<input id="quickTaskInp" type="text" placeholder="一句话快记，如：明天下午3点交作业">' +
+          '<button class="quick-task-send" id="quickTaskSend" aria-label="添加">' + svg('send') + '</button>' +
+        '</div>'
+      )) +
       '<div class="search-box">' +
         svg('search') +
         '<input id="taskSearchInp" type="search" placeholder="搜索待办标题或备注..." value="' + esc(state.taskQuery) + '">' +
@@ -4415,108 +5681,171 @@ input, textarea {
             const subs = subMap.get(t.id) || [];
             const subDone = subs.filter(s => s.done).length;
             const dl = deadlineBadge(t);
-            return '<div class="swipe-wrap task-wrap" data-swipe-id="' + esc(t.id) + '" data-task-id="' + esc(t.id) + '">' +
-              '<button class="swipe-del-btn" aria-label="删除">删除</button>' +
-              '<div class="task-row swipe-fg">' +
+            const fromBadge = t.fromPartner
+              ? '<span class="pt-from-badge">' + esc(t.fromName || 'TA') + ' 提醒</span>'
+              : '';
+            const rowInner =
+              '<div class="task-row' + (isPartner ? '' : ' swipe-fg') + '">' +
                 (dl && dl.bar ? dl.bar : '') +
-                '<button class="task-check' + (t.done ? ' done' : '') + '" data-chk="' + esc(t.id) + '">' + (t.done ? svg('check') : '') + '</button>' +
-                '<div class="task-body" data-tid="' + esc(t.id) + '">' +
+                '<button class="task-check' + (t.done ? ' done' : '') + '"' + (isPartner ? ' data-ro-chk="1" style="opacity:.75"' : ' data-chk="' + esc(t.id) + '"') + '>' + (t.done ? svg('check') : '') + '</button>' +
+                '<div class="task-body"' + (isPartner ? '' : ' data-tid="' + esc(t.id) + '"') + '>' +
                   '<div class="task-title' + (t.done ? ' done' : '') + '">' + esc(t.title) + '</div>' +
                   (t.note ? '<div class="task-note">' + esc(t.note) + '</div>' : '') +
                   '<div class="task-meta">' +
+                    fromBadge +
                     (typeof dl === 'string' ? dl : (dl && dl.tag ? dl.tag : '')) +
                     (t.rrule ? '<span class="task-tag">' + svg('repeat') + '重复</span>' : '') +
                     (subs.length ? '<span class="task-tag">' + subDone + '/' + subs.length + ' 子任务</span>' : '') +
                   '</div>' +
                 '</div>' +
-                '<button class="star-btn' + (t.starred ? ' starred' : '') + '" data-star="' + esc(t.id) + '">' + svg('star') + '</button>' +
-                (canReorder ? '<button class="grip-btn" data-grip="' + esc(t.id) + '" aria-label="拖动排序">' + svg('grip') + '</button>' : '') +
-              '</div>' +
+                (isPartner ? '' : (
+                  '<button class="star-btn' + (t.starred ? ' starred' : '') + '" data-star="' + esc(t.id) + '">' + svg('star') + '</button>' +
+                  (canReorder ? '<button class="grip-btn" data-grip="' + esc(t.id) + '" aria-label="拖动排序">' + svg('grip') + '</button>' : '')
+                )) +
+              '</div>';
+            if (isPartner) return rowInner;
+            return '<div class="swipe-wrap task-wrap" data-swipe-id="' + esc(t.id) + '" data-task-id="' + esc(t.id) + '">' +
+              '<button class="swipe-del-btn" aria-label="删除">删除</button>' +
+              rowInner +
             '</div>';
           }).join('') + '</div>'
-        : '<div class="ios-card"><div class="empty-state">' + svg('check') + '<div class="empty-title">暂无待办事项</div><div class="empty-sub">在上方输入或点右下角「+」新建提醒</div></div></div>');
+        : '<div class="ios-card"><div class="empty-state">' + svg('check') + '<div class="empty-title">' + (isPartner ? esc(getPartnerNickname()) + ' 暂无此类待办' : '暂无待办事项') + '</div><div class="empty-sub">' + (isPartner ? '你可以在上方给对方发一条提醒' : '在上方输入或点右下角「+」新建提醒') + '</div></div></div>');
 
+    bindCoupleSwitchBar(pane);
     pane.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { state.taskFilter = b.dataset.tf; renderTasks(); });
     document.getElementById('btnToggleDone').onclick = () => {
       state.taskFilter = state.taskFilter === 'done' ? 'all' : 'done';
       renderTasks();
     };
 
-    function submitQuickTask() {
-      const inp = document.getElementById('quickTaskInp');
-      const raw = inp.value.trim();
-      if (!raw) return;
-      haptic();
-      const parsed = parseQuickTask(raw);
-      const t = normTask({
-        id: uid('t'),
-        listId: 'inbox',
-        title: parsed.title,
-        due: parsed.due || (state.taskFilter === 'today' ? today : ''),
-        time: parsed.time,
-        starred: state.taskFilter === 'starred'
+    if (isPartner) {
+      document.getElementById('ptDateBtn').onclick = () => {
+        haptic();
+        openIosDatePicker({
+          value: ptDraft.due,
+          allowClear: true,
+          quickModes: 'task',
+          onSelect: val => { ptDraft.due = val || ''; renderTasks(); }
+        });
+      };
+      document.getElementById('ptTimeBtn').onclick = () => {
+        haptic();
+        openIosTimePicker({
+          value: ptDraft.time,
+          onSelect: val => { ptDraft.time = val || ''; renderTasks(); }
+        });
+      };
+      async function sendPartnerTask() {
+        const inp = document.getElementById('partnerTaskInp');
+        const raw = inp.value.trim();
+        if (!raw) { toast('请输入要提醒的内容'); return; }
+        haptic();
+        const parsed = parseQuickTask(raw);
+        const res = await coupleRequest('/api/partner-task/add', 'POST', {
+          fromMemberId: getMyRole(),
+          fromName: getMyNickname(),
+          toMemberId: getOtherRole(getMyRole()),
+          title: parsed.title,
+          dueDate: ptDraft.due || parsed.due || '',
+          dueTime: ptDraft.time || parsed.time || '',
+          note: ''
+        });
+        if (res && res.ok) {
+          inp.value = '';
+          ptDraft.due = '';
+          ptDraft.time = '';
+          await couplePull(true);
+          toast('已发送提醒给 ' + getPartnerNickname());
+        } else {
+          toast('发送失败：' + (res.error || '网络异常'));
+        }
+      }
+      document.getElementById('partnerTaskSend').onclick = sendPartnerTask;
+      document.getElementById('partnerTaskInp').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); sendPartnerTask(); }
       });
-      state.tasks.push(t);
-      persistAll();
-      inp.value = '';
-      renderTasks();
-      toast(t.due ? ('已添加 · ' + t.due + (t.time ? ' ' + t.time : '')) : '已添加待办');
+      pane.querySelectorAll('[data-ro-chk]').forEach(b => {
+        b.onclick = () => toast('只能由 ' + getPartnerNickname() + ' 自己打勾完成哦');
+      });
+    } else {
+      function submitQuickTask() {
+        const inp = document.getElementById('quickTaskInp');
+        const raw = inp.value.trim();
+        if (!raw) return;
+        haptic();
+        const parsed = parseQuickTask(raw);
+        const t = normTask({
+          id: uid('t'),
+          listId: 'inbox',
+          title: parsed.title,
+          due: parsed.due || (state.taskFilter === 'today' ? today : ''),
+          time: parsed.time,
+          starred: state.taskFilter === 'starred'
+        });
+        state.tasks.push(t);
+        persistAll();
+        inp.value = '';
+        renderTasks();
+        toast(t.due ? ('已添加 · ' + t.due + (t.time ? ' ' + t.time : '')) : '已添加待办');
+      }
+      document.getElementById('quickTaskSend').onclick = submitQuickTask;
+      document.getElementById('quickTaskInp').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); submitQuickTask(); }
+      });
     }
-    document.getElementById('quickTaskSend').onclick = submitQuickTask;
-    document.getElementById('quickTaskInp').addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); submitQuickTask(); }
-    });
 
     const tInp = document.getElementById('taskSearchInp');
     tInp.oninput = () => { state.taskQuery = tInp.value; renderTasks(); setTimeout(() => { const i = document.getElementById('taskSearchInp'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 0); };
     const tClr = document.getElementById('taskSearchClr');
     if (tClr) tClr.onclick = () => { state.taskQuery = ''; renderTasks(); };
 
-    pane.querySelectorAll('[data-chk]').forEach(b => {
-      b.onclick = () => {
-        haptic();
-        const t = state.tasks.find(x => x.id === b.dataset.chk);
-        if (!t) return;
-        const willDone = !t.done;
-        t.done = willDone;
-        t.doneAt = willDone ? Date.now() : 0;
-        t.updatedAt = Date.now();
-        persistAll();
-        if (willDone) {
-          b.classList.add('done', 'animating');
-          b.innerHTML = svg('check');
-          const titleEl = b.closest('.task-row')?.querySelector('.task-title');
-          if (titleEl) titleEl.classList.add('done');
-          setTimeout(() => renderTasks(), 260);
-        } else {
+    if (!isPartner) {
+      pane.querySelectorAll('[data-chk]').forEach(b => {
+        b.onclick = () => {
+          haptic();
+          const t = state.tasks.find(x => x.id === b.dataset.chk);
+          if (!t) return;
+          const willDone = !t.done;
+          t.done = willDone;
+          t.doneAt = willDone ? Date.now() : 0;
+          t.updatedAt = Date.now();
+          persistAll();
+          if (willDone) {
+            b.classList.add('done', 'animating');
+            b.innerHTML = svg('check');
+            const titleEl = b.closest('.task-row')?.querySelector('.task-title');
+            if (titleEl) titleEl.classList.add('done');
+            setTimeout(() => renderTasks(), 260);
+          } else {
+            renderTasks();
+          }
+        };
+      });
+      pane.querySelectorAll('[data-star]').forEach(b => {
+        b.onclick = () => {
+          haptic();
+          const t = state.tasks.find(x => x.id === b.dataset.star);
+          if (!t) return;
+          t.starred = !t.starred;
+          t.updatedAt = Date.now();
+          persistAll();
           renderTasks();
-        }
-      };
-    });
-    pane.querySelectorAll('[data-star]').forEach(b => {
-      b.onclick = () => {
-        haptic();
-        const t = state.tasks.find(x => x.id === b.dataset.star);
-        if (!t) return;
-        t.starred = !t.starred;
-        t.updatedAt = Date.now();
-        persistAll();
-        renderTasks();
-      };
-    });
-    pane.querySelectorAll('[data-tid]').forEach(el => {
-      el.onclick = () => {
-        const fg = el.closest('.swipe-fg');
-        if (fg && fg.dataset.open === '1') { closeSwipeFg(fg, false); return; }
-        const t = state.tasks.find(x => x.id === el.dataset.tid);
-        if (t) openTaskDrawer(t);
-      };
-    });
+        };
+      });
+      pane.querySelectorAll('[data-tid]').forEach(el => {
+        el.onclick = () => {
+          const fg = el.closest('.swipe-fg');
+          if (fg && fg.dataset.open === '1') { closeSwipeFg(fg, false); return; }
+          const t = state.tasks.find(x => x.id === el.dataset.tid);
+          if (t) openTaskDrawer(t);
+        };
+      });
 
-    bindSwipeRows(pane, id => {
-      haptic();
-      deleteTaskWithUndo(id);
-    });
+      bindSwipeRows(pane, id => {
+        haptic();
+        deleteTaskWithUndo(id);
+      });
+    }
 
     // 拖动手柄排序
     const card = document.getElementById('taskListCard');
@@ -4738,9 +6067,144 @@ input, textarea {
   }
 
   /* ======================== 13. 设置页与热更新 ======================== */
+  function openCoupleSettings() {
+    let selRole = getMyRole();
+    let shareAst = !!state.couple.shareAssets;
+    let showSrv = false;
+    const curNick = state.couple.nickname || (selRole === 'her' ? '她' : '小玽');
+    const curPass = state.couple.passphrase || '';
+    const curSrv = state.couple.serverUrl || DEFAULT_COUPLE_SERVER;
+
+    function renderModal(body) {
+      body.innerHTML =
+        '<div class="group-header"><span>我是谁</span></div>' +
+        '<div class="couple-cmp-grid" style="margin-bottom:12px">' +
+          '<button class="rx-tag-btn' + (selRole === 'me' ? ' active' : '') + '" data-crole="me" style="justify-content:center">' +
+            '<img class="couple-ava" src="' + COUPLE_AVATARS.me + '" alt=""><span>我（小熊）</span>' +
+          '</button>' +
+          '<button class="rx-tag-btn' + (selRole === 'her' ? ' active' : '') + '" data-crole="her" style="justify-content:center">' +
+            '<img class="couple-ava" src="' + COUPLE_AVATARS.her + '" alt=""><span>她（女生）</span>' +
+          '</button>' +
+        '</div>' +
+        '<div class="form-card">' +
+          '<div class="form-row"><span class="form-lbl">我的昵称</span><input class="form-input" type="text" id="cpNickInp" maxlength="16" placeholder="如：小玽 / 宝贝" value="' + esc(curNick) + '"></div>' +
+          '<div class="form-row"><span class="form-lbl">专属口令</span><input class="form-input" type="text" id="cpPassInp" maxlength="40" placeholder="两人填同一个暗号（如纪念日）" value="' + esc(curPass) + '"></div>' +
+          '<div class="form-row"><span class="form-lbl">共享总余额</span><button class="ios-chip' + (shareAst ? ' active' : '') + '" id="cpShareAstBtn">' + (shareAst ? '已向对方展示' : '已隐藏（默认）') + '</button></div>' +
+        '</div>' +
+        '<div style="text-align:right;margin-bottom:10px">' +
+          '<button class="sheet-act-btn muted" id="cpToggleSrv" style="font-size:12.5px">自定义同步服务器地址 ▾</button>' +
+        '</div>' +
+        '<div class="form-card" id="cpSrvCard" style="display:' + (showSrv ? 'block' : 'none') + '">' +
+          '<div class="form-row"><span class="form-lbl">服务器</span><input class="form-input" type="text" id="cpSrvInp" value="' + esc(curSrv) + '"></div>' +
+        '</div>' +
+        '<button class="ios-btn primary" id="cpConnectBtn" style="margin-bottom:10px">' + (state.couple.enabled ? '保存并重新同步' : '测试连接并开启双人空间') + '</button>' +
+        (state.couple.enabled ? '<button class="ios-btn secondary" id="cpUnbindBtn" style="color:var(--red)">退出双人空间（不影响本地账本）</button>' : '') +
+        '<div id="cpStatusHint" style="font-size:12.5px;color:var(--label-2);padding:10px 4px 0;line-height:1.5">双方输入相同的专属口令并分别选择不同身份即可自动配对；勾选「仅自己可见」的单笔账单绝不会上传到服务器。</div>';
+
+      body.querySelectorAll('[data-crole]').forEach(btn => {
+        btn.onclick = () => {
+          haptic();
+          selRole = btn.dataset.crole;
+          const nickEl = document.getElementById('cpNickInp');
+          if (nickEl && (!nickEl.value.trim() || nickEl.value.trim() === '小玽' || nickEl.value.trim() === '她')) {
+            nickEl.value = selRole === 'her' ? '她' : '小玽';
+          }
+          body.querySelectorAll('[data-crole]').forEach(x => x.classList.toggle('active', x.dataset.crole === selRole));
+        };
+      });
+      document.getElementById('cpShareAstBtn').onclick = () => {
+        haptic();
+        shareAst = !shareAst;
+        const b = document.getElementById('cpShareAstBtn');
+        b.classList.toggle('active', shareAst);
+        b.textContent = shareAst ? '已向对方展示' : '已隐藏（默认）';
+      };
+      document.getElementById('cpToggleSrv').onclick = () => {
+        showSrv = !showSrv;
+        document.getElementById('cpSrvCard').style.display = showSrv ? 'block' : 'none';
+      };
+      document.getElementById('cpConnectBtn').onclick = async () => {
+        const nick = document.getElementById('cpNickInp').value.trim() || (selRole === 'her' ? '她' : '小玽');
+        const pass = document.getElementById('cpPassInp').value.trim();
+        const srv = (document.getElementById('cpSrvInp').value.trim() || DEFAULT_COUPLE_SERVER).replace(/\/+$/, '');
+        if (!pass) { toast('请先填写你们俩的专属口令'); return; }
+        const stEl = document.getElementById('cpStatusHint');
+        stEl.textContent = '正在连接服务器 ' + srv + ' ...';
+        const token = sha256Hex(COUPLE_SALT + ':' + pass);
+        const hRes = await coupleRequest('/api/health', 'GET', null, srv, '');
+        if (!hRes || !hRes.ok) {
+          stEl.style.color = 'var(--red)';
+          stEl.textContent = '连接失败（' + (hRes.error || '无法连接服务器') + '）。请检查网络或确认服务器端口已启动。';
+          return;
+        }
+        state.couple = {
+          enabled: true,
+          serverUrl: srv,
+          passphrase: pass,
+          token,
+          role: selRole,
+          nickname: nick,
+          shareAssets: shareAst,
+          lastSyncAt: Date.now()
+        };
+        saveCouplePrefs();
+        stEl.style.color = 'var(--tint)';
+        stEl.textContent = '服务器连通！正在同步双方数据...';
+        await couplePush(false);
+        await couplePull(true);
+        closeSheet();
+        updateFabVisibility();
+        renderActiveTab();
+        toast('双人空间已连接');
+      };
+      const unbindBtn = document.getElementById('cpUnbindBtn');
+      if (unbindBtn) {
+        unbindBtn.onclick = async () => {
+          const ok = await showDialog({
+            title: '退出双人空间？',
+            message: '退出后仅关闭同步与互看，你本地的所有账目与待办都会完整保留。',
+            buttons: [{ text: '取消', role: 'cancel', value: false }, { text: '确认退出', role: 'danger', value: true }]
+          });
+          if (!ok) return;
+          state.couple.enabled = false;
+          state.viewScope = 'self';
+          state.coupleRuntime.partner = null;
+          state.coupleRuntime.unreadItems = [];
+          saveCouplePrefs();
+          hideCoupleNoticePill();
+          closeSheet();
+          updateFabVisibility();
+          renderActiveTab();
+          toast('已退出双人空间');
+        };
+      }
+    }
+
+    openSheet('双人情侣空间', '', '', body => {
+      renderModal(body);
+    });
+  }
+
   function openSettings() {
     const info = state.appInfo;
+    const cpSub = state.couple.enabled
+      ? ('已连接 · 我是「' + getMyNickname() + '」' + (state.coupleRuntime.partner ? (' ↔ ' + getPartnerNickname()) : '（等待对方加入）'))
+      : '和女朋友互相看明细、统计、待办提醒与悄悄话';
     openSheet('设置与数据', '',
+      '<div class="group-header"><span>双人情侣空间</span></div>' +
+      '<div class="ios-card">' +
+        '<div class="ios-row plain ios-row-tap" id="setCoupleRow">' +
+          '<img class="couple-ava-lg" src="' + getMyAvatar() + '" alt="">' +
+          '<div class="row-main"><div class="row-title">' + (state.couple.enabled ? '双人空间管理' : '开启双人情侣同步') + '</div><div class="row-sub">' + esc(cpSub) + '</div></div>' +
+          svg('chev', 'chevron') +
+        '</div>' +
+        (state.couple.enabled ? (
+          '<div class="ios-row plain ios-row-tap" id="btnCoupleSyncNow">' +
+            '<div class="row-main"><div class="row-title" style="color:var(--tint)">立即双向同步</div><div class="row-sub">' + (state.couple.lastSyncAt ? '上次同步：' + new Date(state.couple.lastSyncAt).toLocaleTimeString() : '点击上传并拉取对方最新数据') + '</div></div>' +
+            svg('refresh', 'chevron') +
+          '</div>'
+        ) : '') +
+      '</div>' +
       '<div class="group-header"><span>外观与预算</span></div>' +
       '<div class="ios-card">' +
         '<div class="ios-row plain">' +
@@ -4790,6 +6254,20 @@ input, textarea {
         (info.usingOta ? '<div class="ios-row plain ios-row-tap" id="btnResetOta"><div class="row-main"><div class="row-title" style="color:var(--red)">恢复内置界面</div><div class="row-sub">清除热更新缓存并回退到安装包原版</div></div></div>' : '') +
       '</div>',
       body => {
+        document.getElementById('setCoupleRow').onclick = openCoupleSettings;
+        const syncNowBtn = document.getElementById('btnCoupleSyncNow');
+        if (syncNowBtn) {
+          syncNowBtn.onclick = async () => {
+            haptic();
+            toast('正在同步...');
+            await couplePush(false);
+            const res = await couplePull(false);
+            if (res) {
+              toast('双向同步完成');
+              openSettings();
+            }
+          };
+        }
         body.querySelectorAll('[data-tm]').forEach(b => {
           b.onclick = () => {
             state.prefs.themeMode = b.dataset.tm;
@@ -4836,9 +6314,9 @@ input, textarea {
     );
   }
 
-  function computeRecordStreak() {
+  function computeRecordStreak(recsArg) {
     const dateSet = new Set();
-    for (const r of state.records) {
+    for (const r of (recsArg || state.records)) {
       if (r.type !== 'transfer' && r.date) dateSet.add(r.date);
     }
     if (!dateSet.size) return 0;
@@ -5135,12 +6613,21 @@ input, textarea {
       }
     };
 
+    updateFabVisibility();
     renderNavLeft();
     renderActiveTab();
 
     if (window.GoujiNative && GoujiNative.markWebReady) {
       try { GoujiNative.markWebReady(); } catch (e) { }
     }
+    if (state.couple.enabled && state.couple.token) {
+      setTimeout(() => { couplePull(true); }, 700);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.couple.enabled && state.couple.token) {
+        couplePull(true);
+      }
+    });
     setTimeout(checkOtaSilent, 1800);
   }
 
