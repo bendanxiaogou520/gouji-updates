@@ -1,6 +1,6 @@
 {
     "schema":  1,
-    "updatedAt":  "2026-12-09T22:13:26+08:00",
+    "updatedAt":  "2026-12-09T23:50:15+08:00",
     "apkCode":  5,
     "apkVersion":  "1.1.0",
     "apkNotes":  "玽记 v1.1.0 双人空间版：内置情侣头像，支持 Altare 私有服务器实时同步",
@@ -12,15 +12,15 @@
                     "https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.1.0/gouji-v1.1.0.apk"
                 ],
     "minApkCode":  1,
-    "webCode":  11,
-    "webVersion":  "1.1.0.11",
-    "webNotes":  "升级 Gitee+GitHub 双云加密同步，国内手机不开梯子秒连",
-    "webSha256":  "185916b6887a1e97af7ceb54201e8dfc6f4478b9b7285a37ec01f450d46f5cb9",
+    "webCode":  12,
+    "webVersion":  "1.1.0.12",
+    "webNotes":  "移除恢复内置按钮防误触；修复并升级全自动双向同步与顶部状态提示；待办页新增双人纪念日与倒数日横滑卡片",
+    "webSha256":  "8f146e7f91170519132ef3dc6b0ec09e9eedccc8c9644c55f6b1c520f94bb609",
     "webUrls":  [
                     "https://gh-proxy.org/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-11/web/index.html",
+                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-12/web/index.html",
                     "https://gh-proxy.com/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-11/web/index.html",
+                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-12/web/index.html",
                     "https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html"
                 ]
 }

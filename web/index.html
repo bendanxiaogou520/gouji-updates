@@ -228,6 +228,204 @@ input, textarea {
   display: none;
 }
 
+@keyframes navSyncSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.nav-sync-pill {
+  height: 26px;
+  border-radius: 999px;
+  border: none;
+  background: var(--fill);
+  color: var(--label-2);
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.16s ease, background-color 0.16s ease;
+}
+
+.nav-sync-pill.hidden {
+  display: none;
+}
+
+.nav-sync-pill .svg-ico {
+  width: 13px;
+  height: 13px;
+}
+
+.nav-sync-pill.syncing {
+  color: var(--tint);
+  background: var(--tint-soft);
+  padding: 0 7px;
+}
+
+.nav-sync-pill.syncing .svg-ico {
+  animation: navSyncSpin 0.9s linear infinite;
+}
+
+.nav-sync-pill.error {
+  color: var(--red);
+  background: var(--red-soft);
+}
+
+.nav-sync-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* ========================================================
+   双人纪念日 & 倒数日横滑小卡（Apple iOS HIG）
+   ======================================================== */
+.anniv-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin: 0 -16px 12px;
+  padding: 2px 16px;
+}
+
+.anniv-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.anniv-card {
+  flex: 0 0 auto;
+  min-width: 148px;
+  max-width: 210px;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 10px 12px;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  transition: transform 0.14s var(--ease-ios), background-color 0.14s ease;
+}
+
+.anniv-card:active {
+  transform: scale(0.97);
+  background: var(--fill-2);
+}
+
+.anniv-card-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.anniv-ico {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.anniv-ico .svg-ico {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.2;
+}
+
+.anniv-title {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--label-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.anniv-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.anniv-days {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--label);
+  line-height: 1.2;
+}
+
+.anniv-days.today {
+  color: var(--red);
+}
+
+.anniv-days.up {
+  color: var(--pink);
+}
+
+.anniv-date-sub {
+  font-size: 11px;
+  color: var(--label-3);
+  white-space: nowrap;
+}
+
+.anniv-add-card {
+  flex: 0 0 auto;
+  width: 56px;
+  border-radius: 14px;
+  border: none;
+  background: var(--surface);
+  color: var(--tint);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 10px 6px;
+  transition: transform 0.14s var(--ease-ios), background-color 0.14s ease;
+}
+
+.anniv-add-card:active {
+  transform: scale(0.96);
+  background: var(--fill-2);
+}
+
+.anniv-add-card.empty {
+  width: auto;
+  flex: 1 0 100%;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  color: var(--label-2);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.anniv-add-card.empty .svg-ico {
+  color: var(--tint);
+}
+
+.anniv-presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
 /* ========================================================
    主滚动区域 + Large Title
    ======================================================== */
@@ -2494,6 +2692,7 @@ input, textarea {
   <div class="nav-left-slot" id="navLeftSlot"></div>
   <div class="nav-inline-title" id="navInlineTitle">明细</div>
   <div class="nav-right-slot">
+    <button class="nav-sync-pill hidden" id="navSyncBadge" aria-label="同步状态"></button>
     <button class="nav-tint-btn" id="btnSettings" aria-label="设置">
       <svg class="svg-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span class="nav-badge-dot hidden" id="otaDot"></span>
@@ -2574,7 +2773,8 @@ input, textarea {
     ASSETS: 'gouji2_assets',
     TASKS: 'gouji2_tasks',
     PREFS: 'gouji2_prefs',
-    COUPLE: 'gouji2_couple_v1'
+    COUPLE: 'gouji2_couple_v1',
+    ANNIV: 'gouji2_anniv_v1'
   };
 
   const COUPLE_VAULT = {
@@ -3148,6 +3348,7 @@ input, textarea {
     accounts: [],
     lists: [{ id: 'inbox', name: '我的任务' }],
     tasks: [],
+    anniversaries: [],
     prefs: {
       themeMode: 'system',
       lastAccount: 'total',
@@ -3192,6 +3393,9 @@ input, textarea {
       reactions: [],
       unreadItems: [],
       syncing: false,
+      syncActiveCount: 0,
+      syncError: '',
+      syncBadgeTimer: null,
       lastNoticeKey: '',
       noticeTimer: null
     }
@@ -3265,6 +3469,11 @@ input, textarea {
         lastProvider: String(cp.lastProvider || '')
       };
     }
+
+    const ann = readJson(KEYS.ANNIV, null);
+    state.anniversaries = (ann && Array.isArray(ann.items))
+      ? ann.items.map(normAnniversary).filter(Boolean)
+      : [];
 
     if (migrateToSingleAsset() || hadExtraLists || hadNonInboxTask) {
       persistAll(true);
@@ -3340,6 +3549,154 @@ input, textarea {
     };
   }
 
+  function normAnniversary(a) {
+    if (!a || typeof a !== 'object') return null;
+    const date = String(a.date || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    const mode = ['countup', 'countdown', 'annual'].includes(a.mode) ? a.mode : 'countdown';
+    return {
+      id: String(a.id || uid('ann')),
+      title: String(a.title || '').trim().slice(0, 24) || '重要日子',
+      date,
+      mode,
+      updatedAt: Number(a.updatedAt || Date.now()),
+      deleted: !!a.deleted,
+      by: String(a.by || '')
+    };
+  }
+
+  function daysBetweenStr(fromStr, toStr) {
+    const [y1, m1, d1] = String(fromStr).split('-').map(Number);
+    const [y2, m2, d2] = String(toStr).split('-').map(Number);
+    const t1 = Date.UTC(y1, m1 - 1, d1);
+    const t2 = Date.UTC(y2, m2 - 1, d2);
+    return Math.round((t2 - t1) / 86400000);
+  }
+
+  function nextAnnualOccurrence(dateStr, todayVal) {
+    const today = todayVal || todayStr();
+    const parts = String(dateStr).split('-').map(Number);
+    const m = parts[1], d = parts[2];
+    const ty = Number(today.slice(0, 4));
+    function buildInYear(yr) {
+      const maxD = new Date(yr, m, 0).getDate();
+      return yr + '-' + pad2(m) + '-' + pad2(Math.min(d, maxD));
+    }
+    const thisYr = buildInYear(ty);
+    return thisYr >= today ? thisYr : buildInYear(ty + 1);
+  }
+
+  function calcAnniversaryDisplay(rawItem, todayVal) {
+    const item = normAnniversary(rawItem);
+    if (!item) return null;
+    const today = todayVal || todayStr();
+    if (item.mode === 'countup') {
+      const diff = daysBetweenStr(item.date, today);
+      if (diff >= 0) {
+        return {
+          daysText: '第 ' + (diff + 1) + ' 天',
+          subText: item.date,
+          tone: 'up',
+          sortBucket: 0,
+          sortVal: -diff,
+          icon: 'heart',
+          iconBg: 'var(--pink-soft)',
+          iconColor: 'var(--pink)'
+        };
+      }
+      return {
+        daysText: '还有 ' + (-diff) + ' 天',
+        subText: item.date,
+        tone: 'future',
+        sortBucket: 2,
+        sortVal: -diff,
+        icon: 'heart',
+        iconBg: 'var(--pink-soft)',
+        iconColor: 'var(--pink)'
+      };
+    }
+    if (item.mode === 'annual') {
+      const nextDate = nextAnnualOccurrence(item.date, today);
+      const diff = daysBetweenStr(today, nextDate);
+      return {
+        daysText: diff === 0 ? '就是今天' : ('还有 ' + diff + ' 天'),
+        subText: '每年 ' + Number(item.date.slice(5, 7)) + '.' + Number(item.date.slice(8, 10)),
+        tone: diff === 0 ? 'today' : 'future',
+        sortBucket: diff === 0 ? 1 : 2,
+        sortVal: diff,
+        icon: 'repeat',
+        iconBg: 'var(--orange-soft)',
+        iconColor: 'var(--orange)'
+      };
+    }
+    const diff = daysBetweenStr(today, item.date);
+    if (diff === 0) {
+      return {
+        daysText: '就是今天',
+        subText: item.date,
+        tone: 'today',
+        sortBucket: 1,
+        sortVal: 0,
+        icon: 'cal',
+        iconBg: 'var(--red-soft)',
+        iconColor: 'var(--red)'
+      };
+    }
+    if (diff > 0) {
+      return {
+        daysText: '还有 ' + diff + ' 天',
+        subText: item.date,
+        tone: 'future',
+        sortBucket: 2,
+        sortVal: diff,
+        icon: 'cal',
+        iconBg: 'var(--tint-soft)',
+        iconColor: 'var(--tint)'
+      };
+    }
+    return {
+      daysText: '已过 ' + (-diff) + ' 天',
+      subText: item.date,
+      tone: 'past',
+      sortBucket: 3,
+      sortVal: -diff,
+      icon: 'cal',
+      iconBg: 'var(--fill)',
+      iconColor: 'var(--label-2)'
+    };
+  }
+
+  function mergeAnniversaries(localList, remoteList) {
+    const map = new Map();
+    const now = Date.now();
+    const pruneBefore = now - 90 * 86400000;
+    let changed = false;
+
+    for (const raw of (Array.isArray(localList) ? localList : [])) {
+      const item = normAnniversary(raw);
+      if (!item) continue;
+      if (item.deleted && item.updatedAt < pruneBefore) {
+        changed = true;
+        continue;
+      }
+      map.set(item.id, item);
+    }
+    for (const raw of (Array.isArray(remoteList) ? remoteList : [])) {
+      const item = normAnniversary(raw);
+      if (!item) continue;
+      if (item.deleted && item.updatedAt < pruneBefore) continue;
+      const cur = map.get(item.id);
+      if (!cur) {
+        map.set(item.id, item);
+        changed = true;
+      } else if (item.updatedAt > cur.updatedAt) {
+        map.set(item.id, item);
+        changed = true;
+      }
+    }
+    return { items: Array.from(map.values()), changed };
+  }
+
   let backupTimer = null;
   function buildSnapshots() {
     const nowIso = new Date().toISOString();
@@ -3354,6 +3711,7 @@ input, textarea {
       jizhang: ledgerObj,
       zichan: assetObj,
       gouban: taskObj,
+      anniversaries: state.anniversaries,
       prefs: state.prefs
     };
     return {
@@ -3370,6 +3728,7 @@ input, textarea {
       localStorage.setItem(KEYS.ASSETS, JSON.stringify({ version: 1, accounts: state.accounts }));
       localStorage.setItem(KEYS.TASKS, JSON.stringify({ version: 2, lists: state.lists, tasks: state.tasks }));
       localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+      localStorage.setItem(KEYS.ANNIV, JSON.stringify({ version: 1, items: state.anniversaries }));
     } catch (e) {
       toast('存储空间不足，保存失败');
     }
@@ -3382,7 +3741,7 @@ input, textarea {
         } catch (e) { }
       }, 800);
     }
-    if (!skipCouplePush && state.couple.enabled && state.couple.token) {
+    if (!skipCouplePush && state.couple.enabled && getActiveVault()) {
       scheduleCouplePush();
     }
   }
@@ -3746,6 +4105,61 @@ input, textarea {
     return res;
   }
 
+  function renderNavSyncBadge() {
+    const el = document.getElementById('navSyncBadge');
+    if (!el) return;
+    if (!state.couple.enabled || !getActiveVault()) {
+      el.className = 'nav-sync-pill hidden';
+      el.innerHTML = '';
+      el.onclick = null;
+      return;
+    }
+    if (state.coupleRuntime.syncActiveCount > 0) {
+      el.className = 'nav-sync-pill syncing';
+      el.innerHTML = svg('refresh');
+      el.title = '正在同步';
+      el.onclick = null;
+      return;
+    }
+    if (state.coupleRuntime.syncError) {
+      el.className = 'nav-sync-pill error';
+      el.innerHTML = '<span class="nav-sync-dot"></span><span>同步失败</span>';
+      el.title = state.coupleRuntime.syncError;
+      el.onclick = async () => {
+        haptic();
+        toast('正在重试同步...');
+        const p1 = await couplePush(false);
+        const p2 = await couplePull(false);
+        if (p1 && p1.ok && p2) toast('同步成功');
+      };
+      return;
+    }
+    el.className = 'nav-sync-pill hidden';
+    el.innerHTML = '';
+    el.onclick = null;
+  }
+
+  function beginCoupleSyncBadge() {
+    clearTimeout(state.coupleRuntime.syncBadgeTimer);
+    state.coupleRuntime.syncActiveCount = (state.coupleRuntime.syncActiveCount || 0) + 1;
+    renderNavSyncBadge();
+  }
+
+  function endCoupleSyncBadge(ok, errMsg) {
+    state.coupleRuntime.syncActiveCount = Math.max(0, (state.coupleRuntime.syncActiveCount || 1) - 1);
+    if (ok) {
+      state.coupleRuntime.syncError = '';
+    } else if (errMsg) {
+      state.coupleRuntime.syncError = errMsg;
+    }
+    if (state.coupleRuntime.syncActiveCount === 0 && ok && !state.coupleRuntime.syncError) {
+      clearTimeout(state.coupleRuntime.syncBadgeTimer);
+      state.coupleRuntime.syncBadgeTimer = setTimeout(renderNavSyncBadge, 350);
+    } else {
+      renderNavSyncBadge();
+    }
+  }
+
   let couplePushTimer = null;
   function scheduleCouplePush() {
     clearTimeout(couplePushTimer);
@@ -3755,55 +4169,83 @@ input, textarea {
   async function couplePush(silent) {
     const vault = getActiveVault();
     if (!state.couple.enabled || !vault) return { ok: false };
-    const role = getMyRole();
-    const summary = calcNetAssets();
-    const payload = {
-      memberId: role,
-      role,
-      profile: { nickname: getMyNickname(), avatarKey: role },
-      shareAssets: !!state.couple.shareAssets,
-      ledger: state.records.filter(r => !r.isPrivate),
-      customCats: state.prefs.customCats,
-      monthBudget: state.prefs.monthlyBudgetCents || 0,
-      assetsSummary: state.couple.shareAssets ? {
-        net: summary.net,
-        baseDate: summary.baseDate,
-        trend: computeAssetTrend(6)
-      } : null,
-      tasks: state.tasks,
-      updatedAt: Date.now(),
-      serverUpdatedAt: Date.now()
-    };
-    const files = {};
-    files[role + '.json'] = payload;
-    const res = await patchGistDual(vault, files);
-    if (res && res.ok) {
-      state.couple.lastSyncAt = Date.now();
-      state.couple.lastProvider = res.provider;
-      saveCouplePrefs();
-    } else if (!silent) {
-      toast('同步上传失败：' + ((res && res.error) || '网络异常'));
+    beginCoupleSyncBadge();
+    try {
+      const role = getMyRole();
+      const summary = calcNetAssets();
+      const pruneBefore = Date.now() - 90 * 86400000;
+      const cleanAnniv = (state.anniversaries || []).filter(a => !(a.deleted && a.updatedAt < pruneBefore));
+      const payload = {
+        memberId: role,
+        role,
+        profile: { nickname: getMyNickname(), avatarKey: role },
+        shareAssets: !!state.couple.shareAssets,
+        ledger: state.records.filter(r => !r.isPrivate),
+        customCats: state.prefs.customCats,
+        monthBudget: state.prefs.monthlyBudgetCents || 0,
+        assetsSummary: state.couple.shareAssets ? {
+          net: summary.net,
+          baseDate: summary.baseDate,
+          trend: computeAssetTrend(6)
+        } : null,
+        tasks: state.tasks,
+        anniversaries: cleanAnniv,
+        updatedAt: Date.now(),
+        serverUpdatedAt: Date.now()
+      };
+      const files = {};
+      files[role + '.json'] = payload;
+      const res = await patchGistDual(vault, files);
+      if (res && res.ok) {
+        state.couple.lastSyncAt = Date.now();
+        state.couple.lastProvider = res.provider;
+        saveCouplePrefs();
+        endCoupleSyncBadge(true);
+      } else {
+        const err = (res && res.error) || '网络异常';
+        endCoupleSyncBadge(false, err);
+        if (!silent) toast('同步上传失败：' + err);
+      }
+      return res;
+    } catch (e) {
+      endCoupleSyncBadge(false, '网络异常');
+      if (!silent) toast('同步上传失败：网络异常');
+      return { ok: false, error: '网络异常' };
     }
-    return res;
   }
 
   async function couplePull(silent) {
     const vault = getActiveVault();
     if (!state.couple.enabled || !vault || state.coupleRuntime.syncing) return null;
     state.coupleRuntime.syncing = true;
+    beginCoupleSyncBadge();
+    let syncOk = false;
+    let syncErr = '';
     try {
       const res = await fetchGistDual(vault);
       if (!res || !res.ok) {
+        syncErr = (res && res.error) || '网络异常';
         if (!silent && res && res.error) toast('拉取失败：' + res.error);
         return null;
       }
+      syncOk = true;
       state.couple.lastProvider = res.provider;
       state.couple.lastSyncAt = Date.now();
       saveCouplePrefs();
 
       rebuildCoupleRuntimeFromFiles(res.files);
 
-      const role = getMyRole();
+      const pSnap = state.coupleRuntime.partner;
+      if (pSnap && Array.isArray(pSnap.anniversaries)) {
+        const mergedAnniv = mergeAnniversaries(state.anniversaries, pSnap.anniversaries);
+        if (mergedAnniv.changed) {
+          state.anniversaries = mergedAnniv.items;
+          try {
+            localStorage.setItem(KEYS.ANNIV, JSON.stringify({ version: 1, items: state.anniversaries }));
+          } catch (e) { }
+        }
+      }
+
       const myOut = state.coupleRuntime.myOut;
       const ackSet = new Set(myOut.ackedTaskIds || []);
       let mergedCount = 0;
@@ -3840,8 +4282,12 @@ input, textarea {
       renderActiveTab();
       updateCoupleNoticePill();
       return res;
+    } catch (e) {
+      syncErr = '网络异常';
+      return null;
     } finally {
       state.coupleRuntime.syncing = false;
+      endCoupleSyncBadge(syncOk, syncErr);
     }
   }
 
@@ -5853,6 +6299,195 @@ input, textarea {
     return pendingSent.concat(baseList);
   }
 
+  function renderAnniversaryStrip() {
+    const today = todayStr();
+    const list = (state.anniversaries || [])
+      .filter(a => a && !a.deleted)
+      .map(a => ({ item: a, view: calcAnniversaryDisplay(a, today) }))
+      .filter(x => x.view)
+      .sort((a, b) => {
+        if (a.view.sortBucket !== b.view.sortBucket) return a.view.sortBucket - b.view.sortBucket;
+        if (a.view.sortVal !== b.view.sortVal) return a.view.sortVal - b.view.sortVal;
+        return (b.item.updatedAt || 0) - (a.item.updatedAt || 0);
+      });
+
+    if (!list.length) {
+      return '<div class="anniv-strip">' +
+        '<button class="anniv-add-card empty" id="btnAddAnniv">' +
+          '<span class="anniv-ico" style="background:var(--pink-soft);color:var(--pink)">' + svg('heart') + '</span>' +
+          '<span>添加双人纪念日 / 倒数日</span>' +
+        '</button>' +
+      '</div>';
+    }
+
+    return '<div class="anniv-strip">' +
+      list.map(({ item, view }) =>
+        '<button class="anniv-card" data-anniv-id="' + esc(item.id) + '">' +
+          '<div class="anniv-card-top">' +
+            '<span class="anniv-ico" style="background:' + view.iconBg + ';color:' + view.iconColor + '">' + svg(view.icon) + '</span>' +
+            '<span class="anniv-title">' + esc(item.title) + '</span>' +
+          '</div>' +
+          '<div class="anniv-main">' +
+            '<span class="anniv-days tnum ' + view.tone + '">' + esc(view.daysText) + '</span>' +
+            '<span class="anniv-date-sub tnum">' + esc(view.subText) + '</span>' +
+          '</div>' +
+        '</button>'
+      ).join('') +
+      '<button class="anniv-add-card" id="btnAddAnniv" aria-label="添加纪念日">' +
+        svg('plus') +
+        '<span style="font-size:11px;font-weight:500">添加</span>' +
+      '</button>' +
+    '</div>';
+  }
+
+  function openAnniversaryModal(editId) {
+    const existing = editId ? state.anniversaries.find(a => a.id === editId && !a.deleted) : null;
+    const isEdit = !!existing;
+    const draft = existing ? { ...existing } : {
+      id: null,
+      title: '',
+      date: todayStr(),
+      mode: 'countdown'
+    };
+
+    function renderSheet(body) {
+      const presets = [
+        { title: '在一起', mode: 'countup' },
+        { title: '下次见面', mode: 'countdown' },
+        { title: getPartnerNickname() + '生日', mode: 'annual' }
+      ];
+      body.innerHTML =
+        (!isEdit ? (
+          '<div class="anniv-presets">' +
+            presets.map((p, idx) =>
+              '<button class="ios-chip" style="background:var(--surface);padding:6px 12px" data-ap="' + idx + '">' + esc(p.title) + '</button>'
+            ).join('') +
+          '</div>'
+        ) : '') +
+        '<div class="form-card">' +
+          '<div class="form-row">' +
+            '<span class="form-lbl">名称</span>' +
+            '<input class="form-input" type="text" id="annTitleInp" maxlength="20" placeholder="如：在一起、下次见面" value="' + esc(draft.title) + '">' +
+          '</div>' +
+          '<div class="form-row">' +
+            '<span class="form-lbl">模式</span>' +
+            '<div class="segmented" style="width:210px">' +
+              '<button class="seg-btn' + (draft.mode === 'countup' ? ' active' : '') + '" data-amode="countup">正数日</button>' +
+              '<button class="seg-btn' + (draft.mode === 'countdown' ? ' active' : '') + '" data-amode="countdown">倒数日</button>' +
+              '<button class="seg-btn' + (draft.mode === 'annual' ? ' active' : '') + '" data-amode="annual">每年</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="form-row ios-row-tap" id="annDateRow">' +
+            '<span class="form-lbl">日期</span>' +
+            '<span class="tnum" style="font-size:15px;color:var(--tint);font-weight:500" id="annDateVal">' + esc(draft.date) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:12px;color:var(--label-2);padding:0 4px 12px;line-height:1.5">' +
+          (draft.mode === 'countup'
+            ? '正数日：从选定日期起累计天数（如恋爱纪念日），当天为第 1 天。'
+            : (draft.mode === 'annual'
+              ? '每年循环：每年同月同日自动重新倒数（如生日、周年纪念）。'
+              : '单次倒数：距离目标日期还剩多少天（如下次见面、考试）。')) +
+        '</div>' +
+        (isEdit ? '<button class="ios-btn secondary" id="annDelBtn" style="color:var(--red)">删除该纪念日</button>' : '');
+
+      if (!isEdit) {
+        body.querySelectorAll('[data-ap]').forEach(btn => {
+          btn.onclick = () => {
+            haptic();
+            const p = presets[Number(btn.dataset.ap)];
+            if (!p) return;
+            draft.title = p.title;
+            draft.mode = p.mode;
+            renderSheet(body);
+          };
+        });
+      }
+      const titleEl = document.getElementById('annTitleInp');
+      titleEl.oninput = () => { draft.title = titleEl.value; };
+      body.querySelectorAll('[data-amode]').forEach(btn => {
+        btn.onclick = () => {
+          haptic();
+          draft.title = titleEl.value;
+          draft.mode = btn.dataset.amode;
+          renderSheet(body);
+        };
+      });
+      document.getElementById('annDateRow').onclick = () => {
+        haptic();
+        draft.title = titleEl.value;
+        openIosDatePicker({
+          value: draft.date,
+          allowClear: false,
+          quickModes: draft.mode === 'countdown' ? 'task' : 'ledger',
+          onSelect: val => {
+            if (val) {
+              draft.date = val;
+              renderSheet(body);
+            }
+          }
+        });
+      };
+      const delBtn = document.getElementById('annDelBtn');
+      if (delBtn) {
+        delBtn.onclick = async () => {
+          const ok = await showDialog({
+            title: '删除纪念日？',
+            message: '删除后双方待办页顶部都将不再显示「' + existing.title + '」。',
+            buttons: [{ text: '取消', role: 'cancel', value: false }, { text: '删除', role: 'danger', value: true }]
+          });
+          if (!ok) return;
+          existing.deleted = true;
+          existing.updatedAt = Date.now();
+          existing.by = getMyRole();
+          persistAll();
+          closeSheet();
+          renderTasks();
+          toast('已删除');
+        };
+      }
+    }
+
+    openSheet(
+      isEdit ? '编辑纪念日' : '新建纪念日',
+      '<button class="sheet-act-btn" id="annSaveBtn">保存</button>',
+      '<div id="annSheetWrap"></div>',
+      body => {
+        const wrap = document.getElementById('annSheetWrap');
+        renderSheet(wrap);
+        document.getElementById('annSaveBtn').onclick = () => {
+          const tInp = document.getElementById('annTitleInp');
+          const cleanTitle = (tInp ? tInp.value : draft.title).trim();
+          if (!cleanTitle) { toast('请输入纪念日名称'); return; }
+          haptic();
+          const now = Date.now();
+          if (isEdit && existing) {
+            existing.title = cleanTitle.slice(0, 24);
+            existing.date = draft.date;
+            existing.mode = draft.mode;
+            existing.updatedAt = now;
+            existing.deleted = false;
+            existing.by = getMyRole();
+          } else {
+            state.anniversaries.push(normAnniversary({
+              id: uid('ann'),
+              title: cleanTitle,
+              date: draft.date,
+              mode: draft.mode,
+              updatedAt: now,
+              deleted: false,
+              by: getMyRole()
+            }));
+          }
+          persistAll();
+          closeSheet();
+          renderTasks();
+          toast(isEdit ? '已更新' : '已添加纪念日');
+        };
+      }
+    );
+  }
+
   function renderTasks() {
     const pane = document.getElementById('pane-tasks');
     const scope = getCoupleScope();
@@ -5928,6 +6563,7 @@ input, textarea {
         '<button class="sheet-act-btn" style="font-size:14px" id="btnToggleDone">' + (state.taskFilter === 'done' ? '返回未完成' : '已完成 (' + topTasks.filter(t => t.done).length + ')') + '</button>' +
       '</div>' +
       renderCoupleSwitchBar(false) +
+      renderAnniversaryStrip() +
       '<div class="smart-grid">' +
         tiles.map(tl =>
           '<button class="smart-tile' + (state.taskFilter === tl.id ? ' active' : '') + '" data-tf="' + tl.id + '">' +
@@ -5998,6 +6634,11 @@ input, textarea {
         : '<div class="ios-card"><div class="empty-state">' + svg('check') + '<div class="empty-title">' + (isPartner ? esc(getPartnerNickname()) + ' 暂无此类待办' : '暂无待办事项') + '</div><div class="empty-sub">' + (isPartner ? '你可以在上方给对方发一条提醒' : '在上方输入或点右下角「+」新建提醒') + '</div></div></div>');
 
     bindCoupleSwitchBar(pane);
+    const addAnnBtn = document.getElementById('btnAddAnniv');
+    if (addAnnBtn) addAnnBtn.onclick = () => { haptic(); openAnniversaryModal(null); };
+    pane.querySelectorAll('[data-anniv-id]').forEach(card => {
+      card.onclick = () => { haptic(); openAnniversaryModal(card.dataset.annivId); };
+    });
     pane.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { state.taskFilter = b.dataset.tf; renderTasks(); });
     document.getElementById('btnToggleDone').onclick = () => {
       state.taskFilter = state.taskFilter === 'done' ? 'all' : 'done';
@@ -6539,7 +7180,6 @@ input, textarea {
           '<div class="row-main"><div class="row-title" style="color:var(--tint)">检查云端界面更新</div><div class="row-sub" id="otaSubText">账本数据始终只保存在本地，更新仅拉取界面代码</div></div>' +
           svg('chev', 'chevron') +
         '</div>' +
-        (info.usingOta ? '<div class="ios-row plain ios-row-tap" id="btnResetOta"><div class="row-main"><div class="row-title" style="color:var(--red)">恢复内置界面</div><div class="row-sub">清除热更新缓存并回退到安装包原版</div></div></div>' : '') +
       '</div>',
       body => {
         document.getElementById('setCoupleRow').onclick = openCoupleSettings;
@@ -6592,12 +7232,8 @@ input, textarea {
           }
         };
         document.getElementById('btnCheckOta').onclick = runOtaCheckInteractive;
-        const resetBtn = document.getElementById('btnResetOta');
-        if (resetBtn) {
-          resetBtn.onclick = () => {
-            if (window.GoujiNative && GoujiNative.clearOtaCache) GoujiNative.clearOtaCache();
-          };
-        }
+        const impCsv = document.getElementById('btnRestoreBackup');
+        if (impCsv) impCsv.onclick = triggerRestoreBackup;
       }
     );
   }
@@ -6652,6 +7288,7 @@ input, textarea {
     const nextRecs = rawRecs ? rawRecs.map(normRecord).filter(Boolean) : state.records.slice();
     const nextAccts = rawAccts ? rawAccts.map(normAccount).filter(Boolean) : null;
     const nextTasks = rawTasks ? rawTasks.map(normTask).filter(Boolean).map(t => { t.listId = 'inbox'; return t; }) : state.tasks.slice();
+    const nextAnniv = Array.isArray(parsed.anniversaries) ? parsed.anniversaries.map(normAnniversary).filter(Boolean) : null;
 
     const ok = await showDialog({
       title: '确认恢复备份？',
@@ -6668,6 +7305,7 @@ input, textarea {
     }
     state.lists = [{ id: 'inbox', name: '我的任务' }];
     state.tasks = nextTasks;
+    if (nextAnniv) state.anniversaries = nextAnniv;
     state.taskListId = 'all';
     if (rawPrefs) {
       if (rawPrefs.monthlyBudgetCents !== undefined) {
@@ -6908,18 +7546,23 @@ input, textarea {
     if (window.GoujiNative && GoujiNative.markWebReady) {
       try { GoujiNative.markWebReady(); } catch (e) { }
     }
-    if (state.couple.enabled && state.couple.token) {
+    if (state.couple.enabled && getActiveVault()) {
       setTimeout(() => { couplePull(true); }, 700);
     }
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.couple.enabled && state.couple.token) {
+      if (document.visibilityState === 'visible' && state.couple.enabled && getActiveVault()) {
         couplePull(true);
       }
     });
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && state.couple.enabled && getActiveVault() && !state.coupleRuntime.syncing) {
+        couplePull(true);
+      }
+    }, 30000);
     setTimeout(checkOtaSilent, 1800);
   }
 
-  window.__testHelpers = { parseQuickTask, getSmartNoteTags, computeHeatmapLevels, computePeriodDelta, deleteRecordWithUndo, deleteTaskWithUndo, state };
+  window.__testHelpers = { parseQuickTask, getSmartNoteTags, computeHeatmapLevels, computePeriodDelta, deleteRecordWithUndo, deleteTaskWithUndo, calcAnniversaryDisplay, mergeAnniversaries, state };
 
   init();
 })();
