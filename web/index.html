@@ -469,11 +469,14 @@ input, textarea {
 
 .tab-pane.active {
   display: block;
-  animation: paneEnter 0.24s var(--ease-ios) both;
+}
+
+.tab-pane.tab-enter {
+  animation: paneEnter 0.19s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes paneEnter {
-  from { opacity: 0; transform: translateY(7px); }
+  from { opacity: 0.72; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -2684,6 +2687,129 @@ input, textarea {
   border-top: 0.5px solid var(--sep);
   flex-wrap: wrap;
 }
+
+/* ========================================================
+   全页 iOS 下拉刷新 + 长按账单快捷菜单
+   ======================================================== */
+.ptr-indicator {
+  height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--label-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: height 0.24s var(--ease-ios), opacity 0.2s ease;
+  opacity: 0;
+}
+
+.ptr-indicator.dragging {
+  transition: none;
+}
+
+.ptr-indicator.ready {
+  color: var(--tint);
+}
+
+.ptr-indicator .svg-ico {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.18s var(--ease-ios);
+}
+
+.ptr-indicator.ready .svg-ico {
+  transform: rotate(180deg);
+}
+
+.ptr-indicator.refreshing .svg-ico {
+  animation: navSyncSpin 0.85s linear infinite;
+}
+
+.ctx-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.ctx-backdrop.open {
+  display: flex;
+}
+
+.ctx-card {
+  width: 100%;
+  max-width: 290px;
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  border: 0.5px solid var(--sep);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+  animation: paneEnter 0.18s var(--ease-spring) both;
+}
+
+.ctx-head {
+  padding: 13px 16px;
+  border-bottom: 0.5px solid var(--sep);
+}
+
+.ctx-head-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--label);
+}
+
+.ctx-head-sub {
+  font-size: 12px;
+  color: var(--label-2);
+  margin-top: 2px;
+}
+
+.ctx-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--label);
+  cursor: pointer;
+  border-bottom: 0.5px solid var(--sep);
+}
+
+.ctx-item:last-child {
+  border-bottom: none;
+}
+
+.ctx-item:active {
+  background: var(--fill);
+}
+
+.ctx-item.danger {
+  color: var(--red);
+}
+
+.ctx-item .svg-ico {
+  width: 18px;
+  height: 18px;
+  color: var(--label-2);
+}
+
+.ctx-item.danger .svg-ico {
+  color: var(--red);
+}
 </style>
 </head>
 <body>
@@ -2701,6 +2827,7 @@ input, textarea {
 </nav>
 
 <main class="main" id="mainScroll">
+  <div class="ptr-indicator" id="ptrIndicator"><span id="ptrIco"></span><span id="ptrTxt">下拉刷新</span></div>
   <section class="tab-pane active" id="pane-ledger"></section>
   <section class="tab-pane" id="pane-stats"></section>
   <section class="tab-pane" id="pane-assets"></section>
@@ -2746,6 +2873,10 @@ input, textarea {
 
 <div class="picker-backdrop" id="pickerBackdrop">
   <div class="picker-card" id="pickerCard"></div>
+</div>
+
+<div class="ctx-backdrop" id="ctxBackdrop">
+  <div class="ctx-card" id="ctxCard"></div>
 </div>
 
 <div class="undo-bar" id="undoBar">
@@ -2862,7 +2993,9 @@ input, textarea {
     piggy:   '<path d="M19 10c0-3.3-3.1-6-7-6-3.3 0-6.1 2-6.8 4.7L3 10v4l2.2.8c.6 1.5 1.7 2.7 3.1 3.4V20h2.5v-1.2c.4.1.8.2 1.2.2s.8-.1 1.2-.2V20h2.5v-1.8c2-.9 3.3-2.9 3.3-5.2v-1l2-1v-2z"/><circle cx="15" cy="9.5" r=".8"/>',
     gift:    '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13"/><path d="M12 8H8.5a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8zM12 8h3.5a2.5 2.5 0 0 0 0-5C13 3 12 8 12 8z"/>',
     refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>',
-    msg:     '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'
+    msg:     '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+    copy:    '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    down:    '<path d="M12 5v14M5 12l7 7 7-7"/>'
   };
 
   const CAT_GLYPHS = {
@@ -3353,7 +3486,8 @@ input, textarea {
       themeMode: 'system',
       lastAccount: 'total',
       monthlyBudgetCents: 0,
-      customCats: { expense: [], income: [] }
+      customCats: { expense: [], income: [] },
+      dailyRemind: { enabled: false, time: '21:00' }
     },
     hideAssets: true,
     assetJustRevealed: false,
@@ -3445,6 +3579,10 @@ input, textarea {
         customCats: {
           expense: Array.isArray(p.customCats && p.customCats.expense) ? p.customCats.expense : [],
           income: Array.isArray(p.customCats && p.customCats.income) ? p.customCats.income : []
+        },
+        dailyRemind: {
+          enabled: !!(p.dailyRemind && p.dailyRemind.enabled),
+          time: (p.dailyRemind && /^\d{2}:\d{2}$/.test(String(p.dailyRemind.time || ''))) ? String(p.dailyRemind.time) : '21:00'
         }
       };
     }
@@ -3743,6 +3881,92 @@ input, textarea {
     }
     if (!skipCouplePush && state.couple.enabled && getActiveVault()) {
       scheduleCouplePush();
+    }
+    scheduleNativeSync();
+  }
+
+  let nativeSyncTimer = null;
+  function scheduleNativeSync() {
+    if (!window.GoujiNative) return;
+    clearTimeout(nativeSyncTimer);
+    nativeSyncTimer = setTimeout(pushNativeWidgetsAndReminders, 300);
+  }
+
+  function pushNativeWidgetsAndReminders() {
+    if (!window.GoujiNative) return;
+    const today = todayStr();
+    const curYm = today.slice(0, 7);
+    let monthExpenseCents = 0;
+    let todayExpenseCents = 0;
+    let todayHasRecord = false;
+    let lastRecordDate = '';
+
+    for (const r of state.records) {
+      if (r.type === 'transfer') continue;
+      if (!lastRecordDate || r.date > lastRecordDate) lastRecordDate = r.date;
+      if (r.date === today) todayHasRecord = true;
+      if (r.type === 'expense') {
+        if (monthOf(r.date) === curYm) monthExpenseCents += r.cents;
+        if (r.date === today) todayExpenseCents += r.cents;
+      }
+    }
+
+    const annivList = (state.anniversaries || [])
+      .filter(a => a && !a.deleted)
+      .map(a => ({ item: a, view: calcAnniversaryDisplay(a, today) }))
+      .filter(x => x.view)
+      .sort((a, b) => {
+        if (a.view.sortBucket !== b.view.sortBucket) return a.view.sortBucket - b.view.sortBucket;
+        if (a.view.sortVal !== b.view.sortVal) return a.view.sortVal - b.view.sortVal;
+        return (b.item.updatedAt || 0) - (a.item.updatedAt || 0);
+      });
+
+    const mainAnniv = annivList[0] || null;
+    const nextAnniv = annivList[1] || null;
+
+    if (GoujiNative.syncWidgetSnapshot) {
+      try {
+        GoujiNative.syncWidgetSnapshot(JSON.stringify({
+          monthExpenseCents,
+          todayExpenseCents,
+          budgetCents: state.prefs.monthlyBudgetCents || 0,
+          annivMainTitle: mainAnniv ? mainAnniv.item.title : '',
+          annivMainDays: mainAnniv ? mainAnniv.view.daysText : '',
+          annivNextText: nextAnniv ? (nextAnniv.item.title + ' · ' + nextAnniv.view.daysText) : ''
+        }));
+      } catch (e) { }
+    }
+
+    if (GoujiNative.syncReminders) {
+      try {
+        const now = Date.now();
+        const maxAt = now + 30 * 86400000;
+        const taskItems = [];
+        for (const t of state.tasks) {
+          if (t.done || !t.due) continue;
+          const timeStr = (t.time && /^\d{2}:\d{2}$/.test(t.time)) ? t.time : '09:00';
+          const parts = t.due.split('-').map(Number);
+          const tp = timeStr.split(':').map(Number);
+          const dt = new Date(parts[0], parts[1] - 1, parts[2], tp[0] || 9, tp[1] || 0, 0, 0);
+          const ms = dt.getTime();
+          if (ms > now + 5000 && ms <= maxAt) {
+            taskItems.push({
+              id: t.id,
+              title: t.title,
+              sub: (t.fromPartner ? (t.fromName || 'TA') + ' 提醒 · ' : '') + t.due + ' ' + timeStr,
+              triggerAt: ms
+            });
+          }
+        }
+        const dr = state.prefs.dailyRemind || { enabled: false, time: '21:00' };
+        GoujiNative.syncReminders(JSON.stringify({
+          dailyEnabled: !!dr.enabled,
+          dailyTime: dr.time || '21:00',
+          todayHasRecord,
+          lastRecordDate,
+          tasks: taskItems
+        }));
+      } catch (e) { }
     }
   }
 
@@ -4281,6 +4505,7 @@ input, textarea {
 
       renderActiveTab();
       updateCoupleNoticePill();
+      scheduleNativeSync();
       return res;
     } catch (e) {
       syncErr = '网络异常';
@@ -4962,6 +5187,10 @@ input, textarea {
   }
 
   window.__handleBack = function () {
+    if (ctxMenuOpen) {
+      closeRecordContextMenu();
+      return true;
+    }
     if (pickerOpen) {
       closePicker();
       return true;
@@ -5010,6 +5239,7 @@ input, textarea {
 
   function switchTab(tab) {
     if (!TAB_ORDER.includes(tab)) return;
+    const prevTab = state.tab;
     state.tab = tab;
     haptic();
     document.querySelectorAll('.tabbar-item').forEach(el => {
@@ -5018,7 +5248,14 @@ input, textarea {
     const idx = TAB_ORDER.indexOf(tab);
     document.getElementById('tabPill').style.transform = 'translateX(' + (idx * 100) + '%)';
     document.querySelectorAll('.tab-pane').forEach(p => {
-      p.classList.toggle('active', p.id === 'pane-' + tab);
+      const isTarget = p.id === 'pane-' + tab;
+      p.classList.toggle('active', isTarget);
+      if (isTarget && prevTab !== tab) {
+        p.classList.remove('tab-enter');
+        void p.offsetWidth;
+        p.classList.add('tab-enter');
+        setTimeout(() => p.classList.remove('tab-enter'), 220);
+      }
     });
     document.getElementById('navInlineTitle').textContent = TAB_TITLES[tab];
     document.getElementById('mainScroll').scrollTop = 0;
@@ -5257,6 +5494,7 @@ input, textarea {
     });
     pane.querySelectorAll('[data-rec-id]').forEach(row => {
       row.onclick = () => {
+        if (row.dataset.longPressed === '1') { row.dataset.longPressed = ''; return; }
         if (row.dataset.open === '1') { closeSwipeFg(row, false); return; }
         const rec = allRecs.find(x => x.id === row.dataset.recId);
         if (!rec) return;
@@ -5269,7 +5507,100 @@ input, textarea {
         haptic();
         deleteRecordWithUndo(id);
       });
+      bindRecordLongPress(pane);
     }
+  }
+
+  let ctxMenuOpen = false;
+  function closeRecordContextMenu() {
+    document.getElementById('ctxBackdrop').classList.remove('open');
+    ctxMenuOpen = false;
+  }
+
+  document.getElementById('ctxBackdrop').addEventListener('click', e => {
+    if (e.target.id === 'ctxBackdrop') closeRecordContextMenu();
+  });
+
+  function openRecordContextMenu(rec) {
+    const bd = document.getElementById('ctxBackdrop');
+    const card = document.getElementById('ctxCard');
+    const cat = findCat(rec.type, rec.cat);
+    const sign = rec.type === 'income' ? '+' : (rec.type === 'expense' ? '-' : '');
+    const subParts = [rec.date];
+    if (rec.note) subParts.push(rec.note);
+
+    card.innerHTML =
+      '<div class="ctx-head">' +
+        '<div class="ctx-head-title">' + esc(cat.n) + ' ' + sign + '¥' + fmtCents(rec.cents) + '</div>' +
+        '<div class="ctx-head-sub">' + esc(subParts.join(' · ')) + '</div>' +
+      '</div>' +
+      '<button class="ctx-item" id="ctxCopyBtn"><span>再记一笔（复制）</span>' + svg('copy') + '</button>' +
+      '<button class="ctx-item" id="ctxPrivBtn"><span>' + (rec.isPrivate ? '设为双方共享' : '设为仅自己可见') + '</span>' + svg('lock') + '</button>' +
+      '<button class="ctx-item danger" id="ctxDelBtn"><span>删除账目</span>' + svg('trash') + '</button>';
+
+    document.getElementById('ctxCopyBtn').onclick = () => {
+      haptic();
+      closeRecordContextMenu();
+      openRecordDrawer({
+        type: rec.type === 'income' ? 'income' : 'expense',
+        cat: rec.cat,
+        cents: rec.cents,
+        note: rec.note || '',
+        date: todayStr(),
+        isPrivate: !!rec.isPrivate,
+        _isCopy: true
+      });
+    };
+    document.getElementById('ctxPrivBtn').onclick = () => {
+      haptic();
+      rec.isPrivate = !rec.isPrivate;
+      persistAll();
+      closeRecordContextMenu();
+      renderLedger();
+      toast(rec.isPrivate ? '已设为仅自己可见' : '已设为双方共享');
+    };
+    document.getElementById('ctxDelBtn').onclick = () => {
+      haptic();
+      closeRecordContextMenu();
+      deleteRecordWithUndo(rec.id);
+    };
+
+    bd.classList.add('open');
+    ctxMenuOpen = true;
+  }
+
+  function bindRecordLongPress(container) {
+    if (!container) return;
+    container.querySelectorAll('[data-rec-id]').forEach(row => {
+      let timer = null, sx = 0, sy = 0;
+      function cancel() {
+        if (timer) { clearTimeout(timer); timer = null; }
+      }
+      row.addEventListener('touchstart', e => {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (e.target && e.target.closest('.rec-rx-strip')) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        cancel();
+        timer = setTimeout(() => {
+          timer = null;
+          if (row.dataset.open === '1') return;
+          const rec = state.records.find(x => x.id === row.dataset.recId);
+          if (!rec) return;
+          row.dataset.longPressed = '1';
+          haptic();
+          openRecordContextMenu(rec);
+        }, 450);
+      }, { passive: true });
+      row.addEventListener('touchmove', e => {
+        if (!timer || !e.touches || e.touches.length !== 1) return;
+        if (Math.abs(e.touches[0].clientX - sx) > 10 || Math.abs(e.touches[0].clientY - sy) > 10) {
+          cancel();
+        }
+      }, { passive: true });
+      row.addEventListener('touchend', cancel);
+      row.addEventListener('touchcancel', cancel);
+    });
   }
 
   function renderRecordRow(r, noSwipe, scopeArg) {
@@ -5350,7 +5681,7 @@ input, textarea {
 
   /* ======================== 9. 记一笔 / 编辑抽屉 ======================== */
   function openRecordDrawer(existing) {
-    const isEdit = !!existing;
+    const isEdit = !!(existing && !existing._isCopy);
     const draft = existing ? {
       ...existing,
       type: existing.type === 'income' ? 'income' : 'expense',
@@ -7153,6 +7484,20 @@ input, textarea {
           svg('chev', 'chevron') +
         '</div>' +
       '</div>' +
+      '<div class="group-header"><span>提醒与通知</span></div>' +
+      '<div class="ios-card">' +
+        '<div class="ios-row plain">' +
+          '<div class="row-main"><div class="row-title">每日记账提醒</div><div class="row-sub">当天已经记过账会自动跳过不打扰</div></div>' +
+          '<button class="ios-chip' + (state.prefs.dailyRemind && state.prefs.dailyRemind.enabled ? ' active' : '') + '" id="btnDailyRemToggle">' + (state.prefs.dailyRemind && state.prefs.dailyRemind.enabled ? '已开启' : '未开启') + '</button>' +
+        '</div>' +
+        ((state.prefs.dailyRemind && state.prefs.dailyRemind.enabled) ? (
+          '<div class="ios-row plain ios-row-tap" id="btnDailyRemTime">' +
+            '<div class="row-main"><div class="row-title">提醒时间</div><div class="row-sub">每天此时若未记账将发出系统通知</div></div>' +
+            '<span class="tnum" style="color:var(--tint);font-weight:600;margin-right:4px">' + esc(state.prefs.dailyRemind.time || '21:00') + '</span>' +
+            svg('chev', 'chevron') +
+          '</div>'
+        ) : '') +
+      '</div>' +
       '<div class="group-header"><span>数据备份</span></div>' +
       '<div class="ios-card">' +
         '<div class="ios-row plain">' +
@@ -7206,6 +7551,55 @@ input, textarea {
         });
         document.getElementById('setBudgetRow').onclick = openBudgetModal;
         document.getElementById('setCatsRow').onclick = () => openCustomCatModal('expense');
+        const drToggle = document.getElementById('btnDailyRemToggle');
+        if (drToggle) {
+          drToggle.onclick = () => {
+            haptic();
+            if (!state.prefs.dailyRemind) state.prefs.dailyRemind = { enabled: false, time: '21:00' };
+            const nextOn = !state.prefs.dailyRemind.enabled;
+            if (nextOn && window.GoujiNative && GoujiNative.getNotificationStatus) {
+              try {
+                const st = JSON.parse(GoujiNative.getNotificationStatus() || '{}');
+                if (st && st.granted === false && GoujiNative.requestNotificationPermission) {
+                  window.__onNotifPermResult = ok => {
+                    if (ok) {
+                      state.prefs.dailyRemind.enabled = true;
+                      persistAll();
+                      openSettings();
+                      toast('已开启每日记账提醒');
+                    } else {
+                      toast('请先在系统设置允许玽记发送通知');
+                      if (GoujiNative.openNotificationSettings) GoujiNative.openNotificationSettings();
+                    }
+                  };
+                  GoujiNative.requestNotificationPermission();
+                  return;
+                }
+              } catch (e) { }
+            }
+            state.prefs.dailyRemind.enabled = nextOn;
+            persistAll();
+            openSettings();
+            toast(nextOn ? '已开启每日记账提醒' : '已关闭每日记账提醒');
+          };
+        }
+        const drTimeBtn = document.getElementById('btnDailyRemTime');
+        if (drTimeBtn) {
+          drTimeBtn.onclick = () => {
+            haptic();
+            openIosTimePicker({
+              value: (state.prefs.dailyRemind && state.prefs.dailyRemind.time) || '21:00',
+              onSelect: val => {
+                if (!val) return;
+                if (!state.prefs.dailyRemind) state.prefs.dailyRemind = { enabled: true, time: '21:00' };
+                state.prefs.dailyRemind.time = val;
+                persistAll();
+                openSettings();
+                toast('已设每日 ' + val + ' 提醒');
+              }
+            });
+          };
+        }
         document.getElementById('btnBackupNow').onclick = () => {
           const s = buildSnapshots();
           if (window.GoujiNative && GoujiNative.exportBackupFile) {
@@ -7315,6 +7709,12 @@ input, textarea {
         state.prefs.customCats = {
           expense: Array.isArray(rawPrefs.customCats.expense) ? rawPrefs.customCats.expense : [],
           income: Array.isArray(rawPrefs.customCats.income) ? rawPrefs.customCats.income : []
+        };
+      }
+      if (rawPrefs.dailyRemind && typeof rawPrefs.dailyRemind === 'object') {
+        state.prefs.dailyRemind = {
+          enabled: !!rawPrefs.dailyRemind.enabled,
+          time: /^\d{2}:\d{2}$/.test(String(rawPrefs.dailyRemind.time || '')) ? String(rawPrefs.dailyRemind.time) : '21:00'
         };
       }
     }
@@ -7520,11 +7920,121 @@ input, textarea {
     });
   }
 
+  window.__onNativeAction = function (action) {
+    if (!action) return;
+    if (pickerOpen) closePicker();
+    if (ctxMenuOpen) closeRecordContextMenu();
+    if (activeOverlay === 'sheet') closeSheet();
+    if (action === 'add_record') {
+      state.viewScope = 'self';
+      switchTab('ledger');
+      setTimeout(() => openRecordDrawer(null), 60);
+    } else if (action === 'add_task') {
+      state.viewScope = 'self';
+      switchTab('tasks');
+      setTimeout(() => openTaskDrawer(null), 60);
+    } else if (action === 'open_tasks') {
+      switchTab('tasks');
+    }
+  };
+
+  function setupPullToRefresh() {
+    const main = document.getElementById('mainScroll');
+    const ind = document.getElementById('ptrIndicator');
+    const ico = document.getElementById('ptrIco');
+    const txt = document.getElementById('ptrTxt');
+    if (!main || !ind) return;
+    ico.innerHTML = svg('down');
+
+    let sy = 0, sx = 0, pullDist = 0, tracking = false, firedHaptic = false, refreshing = false;
+
+    main.addEventListener('touchstart', e => {
+      if (refreshing || activeOverlay || pickerOpen || ctxMenuOpen) return;
+      if (main.scrollTop > 0 || !e.touches || e.touches.length !== 1) return;
+      if (e.target && e.target.closest('.anniv-strip, .chip-scroll')) return;
+      sy = e.touches[0].clientY;
+      sx = e.touches[0].clientX;
+      pullDist = 0;
+      tracking = true;
+      firedHaptic = false;
+      ind.classList.add('dragging');
+    }, { passive: true });
+
+    main.addEventListener('touchmove', e => {
+      if (!tracking || !e.touches || e.touches.length !== 1) return;
+      if (main.scrollTop > 0) {
+        tracking = false;
+        ind.classList.remove('dragging', 'ready');
+        ind.style.height = '0px';
+        ind.style.opacity = '0';
+        return;
+      }
+      const dy = e.touches[0].clientY - sy;
+      const dx = e.touches[0].clientX - sx;
+      if (dy <= 0 || Math.abs(dx) > dy * 1.1) {
+        if (pullDist > 0) {
+          pullDist = 0;
+          ind.style.height = '0px';
+          ind.style.opacity = '0';
+        }
+        return;
+      }
+      pullDist = Math.min(76, dy * 0.48);
+      ind.style.height = pullDist + 'px';
+      ind.style.opacity = String(Math.min(1, pullDist / 36));
+      if (pullDist >= 52) {
+        ind.classList.add('ready');
+        txt.textContent = state.couple.enabled ? '松开同步双人数据' : '松开刷新';
+        if (!firedHaptic) { haptic(); firedHaptic = true; }
+      } else {
+        ind.classList.remove('ready');
+        txt.textContent = state.couple.enabled ? '下拉同步最新数据' : '下拉刷新';
+      }
+    }, { passive: true });
+
+    main.addEventListener('touchend', async () => {
+      if (!tracking) return;
+      tracking = false;
+      ind.classList.remove('dragging');
+      if (pullDist >= 52) {
+        refreshing = true;
+        ind.classList.remove('ready');
+        ind.classList.add('refreshing');
+        ico.innerHTML = svg('refresh');
+        ind.style.height = '44px';
+        ind.style.opacity = '1';
+        txt.textContent = state.couple.enabled ? '正在同步...' : '正在刷新...';
+        try {
+          if (state.couple.enabled && getActiveVault()) {
+            await couplePush(true);
+            const r = await couplePull(false);
+            if (r) toast('已是最新数据');
+          } else {
+            renderActiveTab();
+            toast('已刷新');
+          }
+        } finally {
+          refreshing = false;
+          ind.classList.remove('refreshing');
+          ico.innerHTML = svg('down');
+          ind.style.height = '0px';
+          ind.style.opacity = '0';
+        }
+      } else {
+        ind.classList.remove('ready');
+        ind.style.height = '0px';
+        ind.style.opacity = '0';
+      }
+      pullDist = 0;
+    });
+  }
+
   /* ======================== 16. 启动初始化 ======================== */
   function init() {
     loadAllState();
     syncSystemBarMetrics();
     applyTheme(true);
+    setupPullToRefresh();
 
     document.querySelectorAll('.tabbar-item').forEach(btn => {
       btn.onclick = () => switchTab(btn.dataset.tab);
@@ -7542,6 +8052,7 @@ input, textarea {
     updateFabVisibility();
     renderNavLeft();
     renderActiveTab();
+    scheduleNativeSync();
 
     if (window.GoujiNative && GoujiNative.markWebReady) {
       try { GoujiNative.markWebReady(); } catch (e) { }

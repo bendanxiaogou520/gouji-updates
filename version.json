@@ -1,26 +1,26 @@
 {
     "schema":  1,
-    "updatedAt":  "2026-12-09T23:50:15+08:00",
-    "apkCode":  5,
-    "apkVersion":  "1.1.0",
-    "apkNotes":  "玽记 v1.1.0 双人空间版：内置情侣头像，支持 Altare 私有服务器实时同步",
-    "apkSha256":  "3dde19967658c038034eb09a207583a54d7911555ac005389a31e94ae61bd1ef",
-    "apkSize":  2474089,
+    "updatedAt":  "2026-12-10T12:35:23+08:00",
+    "apkCode":  6,
+    "apkVersion":  "1.2.0",
+    "apkNotes":  "新增2款苹果风桌面小组件（账本概览/双人纪念日）、长按图标快捷菜单、待办与每日智能记账通知、全页下拉刷新与长按账单快捷菜单",
+    "apkSha256":  "56f488bf13b509face22ca4331f1d67da74082a7b855d4ba28f508498d225679",
+    "apkSize":  2497573,
     "apkUrls":  [
-                    "https://gh-proxy.org/https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.1.0/gouji-v1.1.0.apk",
-                    "https://gh-proxy.com/https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.1.0/gouji-v1.1.0.apk",
-                    "https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.1.0/gouji-v1.1.0.apk"
+                    "https://gh-proxy.org/https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.2.0/gouji-v1.2.0.apk",
+                    "https://gh-proxy.com/https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.2.0/gouji-v1.2.0.apk",
+                    "https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.2.0/gouji-v1.2.0.apk"
                 ],
     "minApkCode":  1,
-    "webCode":  12,
-    "webVersion":  "1.1.0.12",
-    "webNotes":  "移除恢复内置按钮防误触；修复并升级全自动双向同步与顶部状态提示；待办页新增双人纪念日与倒数日横滑卡片",
-    "webSha256":  "8f146e7f91170519132ef3dc6b0ec09e9eedccc8c9644c55f6b1c520f94bb609",
+    "webCode":  13,
+    "webVersion":  "1.2.0.13",
+    "webNotes":  "新增全页iOS下拉刷新、Tab丝滑过渡、长按账单快捷菜单、每日智能记账提醒设置与小组件数据联动",
+    "webSha256":  "a0978e0bfe2eefee684559e3931c8204ba317ee24e874373c12883fa6b9e8f79",
     "webUrls":  [
                     "https://gh-proxy.org/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-12/web/index.html",
+                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-13/web/index.html",
                     "https://gh-proxy.com/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-12/web/index.html",
+                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-13/web/index.html",
                     "https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html"
                 ]
 }
