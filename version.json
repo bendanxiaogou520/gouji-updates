@@ -1,6 +1,6 @@
 {
     "schema":  1,
-    "updatedAt":  "2026-12-10T12:35:23+08:00",
+    "updatedAt":  "2026-12-15T18:18:18+08:00",
     "apkCode":  6,
     "apkVersion":  "1.2.0",
     "apkNotes":  "新增2款苹果风桌面小组件（账本概览/双人纪念日）、长按图标快捷菜单、待办与每日智能记账通知、全页下拉刷新与长按账单快捷菜单",
@@ -12,15 +12,15 @@
                     "https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.2.0/gouji-v1.2.0.apk"
                 ],
     "minApkCode":  1,
-    "webCode":  13,
-    "webVersion":  "1.2.0.13",
-    "webNotes":  "新增全页iOS下拉刷新、Tab丝滑过渡、长按账单快捷菜单、每日智能记账提醒设置与小组件数据联动",
-    "webSha256":  "a0978e0bfe2eefee684559e3931c8204ba317ee24e874373c12883fa6b9e8f79",
+    "webCode":  14,
+    "webVersion":  "1.2.0.14",
+    "webNotes":  "1. 账单留言升级为多来回气泡聊天（去掉4个快捷标签、支持给自己账单留言与单条撤回，保留全部历史留言）；2. 纪念日/生日每年循环新增农历支持与苹果风农历滚轮",
+    "webSha256":  "e8fa9c3c5d8fe3517c791eccc24d791a7c6d831e9b9b8d30d9e14c80bba435b4",
     "webUrls":  [
                     "https://gh-proxy.org/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-13/web/index.html",
+                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-14/web/index.html",
                     "https://gh-proxy.com/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-13/web/index.html",
+                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-14/web/index.html",
                     "https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html"
                 ]
 }

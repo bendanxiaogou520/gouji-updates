@@ -2568,6 +2568,191 @@ input, textarea {
   font-weight: 600;
 }
 
+.sheet.sheet-chat .sheet-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.rx-chat-bill {
+  padding: 10px 16px;
+  background: var(--sheet-card);
+  border-bottom: 0.5px solid var(--sep);
+  flex-shrink: 0;
+}
+
+.rx-chat-bill-sub {
+  font-size: 12px;
+  color: var(--label-2);
+  margin-bottom: 2px;
+}
+
+.rx-chat-bill-main {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--label);
+}
+
+.rx-chat-list {
+  flex: 1;
+  min-height: 180px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rx-chat-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--label-2);
+  font-size: 13.5px;
+  padding: 28px 16px;
+}
+
+.rx-msg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.rx-msg-row.mine {
+  flex-direction: row-reverse;
+}
+
+.rx-msg-ava {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--fill);
+}
+
+.rx-msg-col {
+  display: flex;
+  flex-direction: column;
+  max-width: 76%;
+  align-items: flex-start;
+}
+
+.rx-msg-row.mine .rx-msg-col {
+  align-items: flex-end;
+}
+
+.rx-msg-bubble {
+  background: var(--surface-elevated);
+  color: var(--label);
+  border-radius: 18px 18px 18px 5px;
+  padding: 9px 13px;
+  font-size: 15px;
+  line-height: 1.42;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.rx-msg-row.mine .rx-msg-bubble {
+  background: var(--tint);
+  color: #FFFFFF;
+  border-radius: 18px 18px 5px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.rx-msg-row.mine .rx-msg-bubble:active {
+  opacity: 0.82;
+}
+
+.rx-msg-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  color: var(--tint);
+}
+
+.rx-msg-row.mine .rx-msg-tag {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.rx-msg-tag .svg-ico {
+  width: 13px;
+  height: 13px;
+}
+
+.rx-msg-meta {
+  font-size: 11px;
+  color: var(--label-3);
+  margin-top: 3px;
+  padding: 0 4px;
+}
+
+.rx-chat-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  border-top: 0.5px solid var(--sep);
+  background: var(--sheet-bg);
+  flex-shrink: 0;
+}
+
+.rx-chat-inp {
+  flex: 1;
+  min-height: 36px;
+  max-height: 96px;
+  resize: none;
+  border: 0.5px solid var(--sep);
+  border-radius: 18px;
+  background: var(--sheet-card);
+  color: var(--label);
+  padding: 8px 14px;
+  font-size: 15px;
+  line-height: 1.35;
+  font-family: inherit;
+  outline: none;
+}
+
+.rx-chat-inp:focus {
+  border-color: var(--tint);
+}
+
+.rx-chat-send {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--tint);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+
+.rx-chat-send:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.rx-chat-send:not(:disabled):active {
+  transform: scale(0.92);
+}
+
+.rx-chat-send .svg-ico {
+  width: 17px;
+  height: 17px;
+}
+
 .couple-cmp-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -3521,8 +3706,8 @@ input, textarea {
     },
     coupleRuntime: {
       partner: null,
-      myOut: { tasksForPartner: [], reactionsOnPartner: {}, repliesOnSelf: {}, readIds: [], ackedTaskIds: [] },
-      partnerOut: { tasksForPartner: [], reactionsOnPartner: {}, repliesOnSelf: {}, readIds: [], ackedTaskIds: [] },
+      myOut: { tasksForPartner: [], reactionsOnPartner: {}, repliesOnSelf: {}, comments: {}, readIds: [], ackedTaskIds: [] },
+      partnerOut: { tasksForPartner: [], reactionsOnPartner: {}, repliesOnSelf: {}, comments: {}, readIds: [], ackedTaskIds: [] },
       partnerTasks: [],
       reactions: [],
       unreadItems: [],
@@ -3687,16 +3872,164 @@ input, textarea {
     };
   }
 
+  const LUNAR_INFO = [
+    0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+    0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+    0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+    0x06566,0x0d4a0,0x0ea50,0x16a95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+    0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+    0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+    0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+    0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b6a0,0x195a6,
+    0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+    0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x05ac0,0x0ab60,0x096d5,0x092e0,
+    0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+    0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+    0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+    0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+    0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+    0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+    0x092e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+    0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+    0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+    0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,
+    0x0d520
+  ];
+  const LUNAR_MONTH_NAMES = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
+  const LUNAR_DAY_NAMES = [
+    '初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+    '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+    '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'
+  ];
+
+  function lunarLeapMonth(y) {
+    const info = LUNAR_INFO[y - 1900];
+    return info ? (info & 0xf) : 0;
+  }
+
+  function lunarLeapDays(y) {
+    if (!lunarLeapMonth(y)) return 0;
+    return (LUNAR_INFO[y - 1900] & 0x10000) ? 30 : 29;
+  }
+
+  function lunarMonthDays(y, m) {
+    const info = LUNAR_INFO[y - 1900];
+    if (!info) return 29;
+    return (info & (0x10000 >> m)) ? 30 : 29;
+  }
+
+  function lunarYearDays(y) {
+    let sum = 348;
+    const info = LUNAR_INFO[y - 1900] || 0;
+    for (let i = 0x8000; i > 0x8; i >>= 1) sum += (info & i) ? 1 : 0;
+    return sum + lunarLeapDays(y);
+  }
+
+  function formatLunarMD(m, d) {
+    const mn = LUNAR_MONTH_NAMES[Math.max(1, Math.min(12, Number(m || 1))) - 1] || '正月';
+    const dn = LUNAR_DAY_NAMES[Math.max(1, Math.min(30, Number(d || 1))) - 1] || '初一';
+    return mn + dn;
+  }
+
+  function solarToLunar(dateStr) {
+    const parts = String(dateStr || todayStr()).split('-').map(Number);
+    const targetUtc = Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+    const baseUtc = Date.UTC(1900, 0, 31);
+    let offset = Math.round((targetUtc - baseUtc) / 86400000);
+    if (offset < 0) offset = 0;
+
+    let y = 1900;
+    for (; y < 2100 && offset > 0; y++) {
+      const yd = lunarYearDays(y);
+      if (offset < yd) break;
+      offset -= yd;
+    }
+
+    const leap = lunarLeapMonth(y);
+    let isLeap = false;
+    let m = 1;
+    for (; m <= 12 && offset > 0; m++) {
+      let md = 0;
+      if (leap > 0 && m === leap + 1 && !isLeap) {
+        --m;
+        isLeap = true;
+        md = lunarLeapDays(y);
+      } else {
+        md = lunarMonthDays(y, m);
+      }
+      if (offset < md) break;
+      offset -= md;
+      if (isLeap && m === leap) isLeap = false;
+    }
+    if (offset === 0 && leap > 0 && m === leap + 1) {
+      if (isLeap) isLeap = false;
+      else { isLeap = true; --m; }
+    }
+    return { lYear: y, lMonth: m, lDay: offset + 1, isLeap };
+  }
+
+  function lunarToSolar(lYear, lMonth, lDay, isLeap) {
+    if (lYear < 1900 || lYear > 2100) return '';
+    let offset = 0;
+    for (let y = 1900; y < lYear; y++) offset += lunarYearDays(y);
+    const leap = lunarLeapMonth(lYear);
+    let passedLeap = false;
+    for (let m = 1; m < lMonth; m++) {
+      offset += lunarMonthDays(lYear, m);
+      if (leap > 0 && m === leap) offset += lunarLeapDays(lYear);
+    }
+    if (leap > 0 && lMonth === leap && isLeap) {
+      offset += lunarMonthDays(lYear, lMonth);
+      passedLeap = true;
+    }
+    const maxDays = (passedLeap ? lunarLeapDays(lYear) : lunarMonthDays(lYear, lMonth)) || 29;
+    const safeDay = Math.max(1, Math.min(Number(lDay || 1), maxDays));
+    offset += safeDay - 1;
+    const dt = new Date(Date.UTC(1900, 0, 31) + offset * 86400000);
+    return dt.getUTCFullYear() + '-' + pad2(dt.getUTCMonth() + 1) + '-' + pad2(dt.getUTCDate());
+  }
+
+  function nextLunarAnnualOccurrence(lunarMonth, lunarDay, todayVal) {
+    const today = todayVal || todayStr();
+    const ty = Number(today.slice(0, 4));
+    const candidates = [];
+    for (let yr = ty - 1; yr <= ty + 2; yr++) {
+      const s = lunarToSolar(yr, lunarMonth, lunarDay, false);
+      if (s && s >= today) candidates.push(s);
+    }
+    candidates.sort();
+    return candidates[0] || today;
+  }
+
   function normAnniversary(a) {
     if (!a || typeof a !== 'object') return null;
-    const date = String(a.date || '').slice(0, 10);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
     const mode = ['countup', 'countdown', 'annual'].includes(a.mode) ? a.mode : 'countdown';
+    const calendar = (mode === 'annual' && a.calendar === 'lunar') ? 'lunar' : 'solar';
+    let date = String(a.date || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      if (calendar === 'lunar') date = todayStr();
+      else return null;
+    }
+    let lunarMonth = Number(a.lunarMonth || 0);
+    let lunarDay = Number(a.lunarDay || 0);
+    if (calendar === 'lunar') {
+      if (!(lunarMonth >= 1 && lunarMonth <= 12) || !(lunarDay >= 1 && lunarDay <= 30)) {
+        const curL = solarToLunar(date);
+        if (!(lunarMonth >= 1 && lunarMonth <= 12)) lunarMonth = curL.lMonth;
+        if (!(lunarDay >= 1 && lunarDay <= 30)) lunarDay = curL.lDay;
+      }
+    } else {
+      lunarMonth = 0;
+      lunarDay = 0;
+    }
     return {
       id: String(a.id || uid('ann')),
       title: String(a.title || '').trim().slice(0, 24) || '重要日子',
       date,
       mode,
+      calendar,
+      lunarMonth,
+      lunarDay,
       updatedAt: Number(a.updatedAt || Date.now()),
       deleted: !!a.deleted,
       by: String(a.by || '')
@@ -3754,6 +4087,20 @@ input, textarea {
       };
     }
     if (item.mode === 'annual') {
+      if (item.calendar === 'lunar') {
+        const nextDate = nextLunarAnnualOccurrence(item.lunarMonth, item.lunarDay, today);
+        const diff = daysBetweenStr(today, nextDate);
+        return {
+          daysText: diff === 0 ? '就是今天' : ('还有 ' + diff + ' 天'),
+          subText: '农历 ' + formatLunarMD(item.lunarMonth, item.lunarDay) + ' · ' + Number(nextDate.slice(5, 7)) + '.' + Number(nextDate.slice(8, 10)),
+          tone: diff === 0 ? 'today' : 'future',
+          sortBucket: diff === 0 ? 1 : 2,
+          sortVal: diff,
+          icon: 'repeat',
+          iconBg: 'var(--orange-soft)',
+          iconColor: 'var(--orange)'
+        };
+      }
       const nextDate = nextAnnualOccurrence(item.date, today);
       const diff = daysBetweenStr(today, nextDate);
       return {
@@ -4189,9 +4536,20 @@ input, textarea {
       tasksForPartner: Array.isArray(o.tasksForPartner) ? o.tasksForPartner : [],
       reactionsOnPartner: (o.reactionsOnPartner && typeof o.reactionsOnPartner === 'object') ? o.reactionsOnPartner : {},
       repliesOnSelf: (o.repliesOnSelf && typeof o.repliesOnSelf === 'object') ? o.repliesOnSelf : {},
+      comments: (o.comments && typeof o.comments === 'object') ? o.comments : {},
       readIds: Array.isArray(o.readIds) ? o.readIds : [],
       ackedTaskIds: Array.isArray(o.ackedTaskIds) ? o.ackedTaskIds : []
     };
+  }
+
+  function rebuildCoupleRuntimeFromCurrent() {
+    const role = getMyRole();
+    const otherRole = getOtherRole(role);
+    const files = {};
+    if (state.coupleRuntime.partner) files[otherRole + '.json'] = state.coupleRuntime.partner;
+    files[role + '_out.json'] = normOutBox(state.coupleRuntime.myOut);
+    files[otherRole + '_out.json'] = normOutBox(state.coupleRuntime.partnerOut);
+    rebuildCoupleRuntimeFromFiles(files);
   }
 
   function rebuildCoupleRuntimeFromFiles(files) {
@@ -4206,7 +4564,6 @@ input, textarea {
 
     const myAckSet = new Set(myOut.ackedTaskIds || []);
     const myReadSet = new Set(myOut.readIds || []);
-    const pReadSet = new Set(pOut.readIds || []);
 
     const partnerTasks = [];
     for (const pt of pOut.tasksForPartner) {
@@ -4217,55 +4574,111 @@ input, textarea {
     }
     state.coupleRuntime.partnerTasks = partnerTasks;
 
-    const reactions = [];
+    const selfRecIds = new Set((state.records || []).map(r => r.id));
+    const partnerRecIds = new Set((state.coupleRuntime.partner && Array.isArray(state.coupleRuntime.partner.ledger)) ? state.coupleRuntime.partner.ledger.map(r => r.id) : []);
+    const threadMap = new Map();
+    function ensureThread(ownerId, recId, label) {
+      const key = ownerId + ':' + recId;
+      let th = threadMap.get(key);
+      if (!th) {
+        th = { ownerId, recId, record_label: label || '', messages: [] };
+        threadMap.set(key, th);
+      } else if (label && !th.record_label) {
+        th.record_label = label;
+      }
+      return th;
+    }
+
     for (const recId of Object.keys(pOut.reactionsOnPartner)) {
       const rx = pOut.reactionsOnPartner[recId];
-      if (!rx) continue;
-      const rep = myOut.repliesOnSelf[recId];
-      const rxKey = 'rx:' + recId + ':' + (rx.updated_at || 0);
-      const rpKey = rep ? ('rp:' + recId + ':' + (rep.reply_at || 0)) : '';
-      reactions.push({
-        id: rx.id || ('rx_' + role + '_' + recId),
-        eventKey: rxKey,
-        target_member_id: role,
-        record_id: recId,
-        record_label: rx.record_label || '',
+      if (!rx || (!rx.tag && !rx.note)) continue;
+      const th = ensureThread(role, recId, rx.record_label);
+      th.messages.push({
+        id: 'legacy_rx_' + recId,
+        legacyKind: 'partner_rx',
         from_member_id: otherRole,
         from_name: rx.from_name || getPartnerNickname(),
         tag: rx.tag || '',
-        note: rx.note || '',
-        reply: rep ? (rep.reply || '') : '',
-        reply_at: rep ? (rep.reply_at || 0) : 0,
-        is_read_by_owner: myReadSet.has(rxKey) ? 1 : 0,
-        is_read_by_sender: rpKey ? (pReadSet.has(rpKey) ? 1 : 0) : 1,
-        updated_at: rx.updated_at || 0
+        text: rx.note || '',
+        ts: Number(rx.updated_at || 0),
+        eventKey: 'rx:' + recId + ':' + (rx.updated_at || 0)
+      });
+    }
+    for (const recId of Object.keys(myOut.repliesOnSelf)) {
+      const rep = myOut.repliesOnSelf[recId];
+      if (!rep || !rep.reply) continue;
+      const th = ensureThread(role, recId, '');
+      th.messages.push({
+        id: 'legacy_rp_' + recId,
+        legacyKind: 'my_rp',
+        from_member_id: role,
+        from_name: getMyNickname(),
+        tag: '',
+        text: rep.reply,
+        ts: Number(rep.reply_at || 0),
+        eventKey: 'rp:' + recId + ':' + (rep.reply_at || 0)
       });
     }
     for (const recId of Object.keys(myOut.reactionsOnPartner)) {
       const rx = myOut.reactionsOnPartner[recId];
-      if (!rx) continue;
-      const rep = pOut.repliesOnSelf[recId];
-      const rxKey = 'rx:' + recId + ':' + (rx.updated_at || 0);
-      const rpKey = rep ? ('rp:' + recId + ':' + (rep.reply_at || 0)) : '';
-      reactions.push({
-        id: rx.id || ('rx_' + otherRole + '_' + recId),
-        eventKey: rpKey || rxKey,
-        target_member_id: otherRole,
-        record_id: recId,
-        record_label: rx.record_label || '',
+      if (!rx || (!rx.tag && !rx.note)) continue;
+      const th = ensureThread(otherRole, recId, rx.record_label);
+      th.messages.push({
+        id: 'legacy_rx_' + recId,
+        legacyKind: 'my_rx',
         from_member_id: role,
         from_name: rx.from_name || getMyNickname(),
         tag: rx.tag || '',
-        note: rx.note || '',
-        reply: rep ? (rep.reply || '') : '',
-        reply_at: rep ? (rep.reply_at || 0) : 0,
-        is_read_by_owner: pReadSet.has(rxKey) ? 1 : 0,
-        is_read_by_sender: rpKey ? (myReadSet.has(rpKey) ? 1 : 0) : 1,
-        updated_at: rx.updated_at || 0
+        text: rx.note || '',
+        ts: Number(rx.updated_at || 0),
+        eventKey: 'rx:' + recId + ':' + (rx.updated_at || 0)
       });
     }
-    state.coupleRuntime.reactions = reactions;
+    for (const recId of Object.keys(pOut.repliesOnSelf)) {
+      const rep = pOut.repliesOnSelf[recId];
+      if (!rep || !rep.reply) continue;
+      const th = ensureThread(otherRole, recId, '');
+      th.messages.push({
+        id: 'legacy_rp_' + recId,
+        legacyKind: 'partner_rp',
+        from_member_id: otherRole,
+        from_name: getPartnerNickname(),
+        tag: '',
+        text: rep.reply,
+        ts: Number(rep.reply_at || 0),
+        eventKey: 'rp:' + recId + ':' + (rep.reply_at || 0)
+      });
+    }
 
+    function appendComments(commentMap, defaultSender, defaultName) {
+      if (!commentMap || typeof commentMap !== 'object') return;
+      for (const recId of Object.keys(commentMap)) {
+        const arr = commentMap[recId];
+        if (!Array.isArray(arr)) continue;
+        for (const c of arr) {
+          if (!c || !c.id || !c.text) continue;
+          let ownerId = c.target_member_id;
+          if (ownerId !== 'me' && ownerId !== 'her') {
+            ownerId = selfRecIds.has(recId) ? role : (partnerRecIds.has(recId) ? otherRole : otherRole);
+          }
+          const th = ensureThread(ownerId, recId, c.record_label);
+          th.messages.push({
+            id: String(c.id),
+            legacyKind: '',
+            from_member_id: c.from_member_id || defaultSender,
+            from_name: c.from_name || defaultName,
+            tag: '',
+            text: String(c.text),
+            ts: Number(c.ts || 0),
+            eventKey: 'cm:' + c.id
+          });
+        }
+      }
+    }
+    appendComments(myOut.comments, role, getMyNickname());
+    appendComments(pOut.comments, otherRole, getPartnerNickname());
+
+    const reactions = [];
     const unreadItems = [];
     for (const pt of pOut.tasksForPartner) {
       const key = 'pt:' + pt.id;
@@ -4280,31 +4693,61 @@ input, textarea {
         });
       }
     }
-    for (const r of reactions) {
-      if (r.target_member_id === role && !r.is_read_by_owner) {
-        unreadItems.push({
-          kind: 'reaction',
-          id: r.id,
-          eventKey: r.eventKey,
-          recordId: r.record_id,
-          recordLabel: r.record_label,
-          fromName: r.from_name || getPartnerNickname(),
-          tag: r.tag,
-          note: r.note,
-          ts: Number(r.updated_at || 0)
-        });
-      } else if (r.from_member_id === role && r.reply && !r.is_read_by_sender) {
-        unreadItems.push({
-          kind: 'reaction_reply',
-          id: r.id,
-          eventKey: r.eventKey,
-          recordId: r.record_id,
-          recordLabel: r.record_label,
-          reply: r.reply,
-          ts: Number(r.reply_at || r.updated_at || 0)
-        });
+
+    for (const th of threadMap.values()) {
+      if (!th.messages.length) continue;
+      th.messages.sort((a, b) => (a.ts - b.ts) || String(a.id).localeCompare(String(b.id)));
+      const latest = th.messages[th.messages.length - 1];
+      const unreadMsgs = th.messages.filter(m => m.from_member_id === otherRole && !myReadSet.has(m.eventKey));
+      const unreadKeys = unreadMsgs.map(m => m.eventKey);
+      const hasUnread = unreadKeys.length > 0;
+      const rxObj = {
+        id: 'th_' + th.ownerId + '_' + th.recId,
+        target_member_id: th.ownerId,
+        record_id: th.recId,
+        record_label: th.record_label,
+        messages: th.messages,
+        latest,
+        count: th.messages.length,
+        unreadKeys,
+        hasUnread,
+        updated_at: latest.ts || 0
+      };
+      reactions.push(rxObj);
+
+      if (hasUnread) {
+        const lastUnread = unreadMsgs[unreadMsgs.length - 1];
+        if (th.ownerId === role) {
+          unreadItems.push({
+            kind: 'reaction',
+            id: rxObj.id,
+            eventKey: lastUnread.eventKey,
+            unreadKeys,
+            recordId: th.recId,
+            recordLabel: th.record_label,
+            fromName: lastUnread.from_name || getPartnerNickname(),
+            tag: lastUnread.tag || '',
+            note: lastUnread.text || '',
+            ts: Number(lastUnread.ts || 0)
+          });
+        } else {
+          unreadItems.push({
+            kind: 'reaction_reply',
+            id: rxObj.id,
+            eventKey: lastUnread.eventKey,
+            unreadKeys,
+            recordId: th.recId,
+            recordLabel: th.record_label,
+            fromName: lastUnread.from_name || getPartnerNickname(),
+            tag: lastUnread.tag || '',
+            reply: lastUnread.text || '',
+            ts: Number(lastUnread.ts || 0)
+          });
+        }
       }
     }
+
+    state.coupleRuntime.reactions = reactions;
     unreadItems.sort((a, b) => (b.ts || 0) - (a.ts || 0));
     state.coupleRuntime.unreadItems = unreadItems.slice(0, 20);
   }
@@ -4314,7 +4757,7 @@ input, textarea {
     if (!vault) return { ok: false, error: '口令无效' };
     const role = getMyRole();
     const out = normOutBox(state.coupleRuntime.myOut);
-    if (out.readIds.length > 300) out.readIds = out.readIds.slice(-300);
+    if (out.readIds.length > 500) out.readIds = out.readIds.slice(-500);
     if (out.ackedTaskIds.length > 300) out.ackedTaskIds = out.ackedTaskIds.slice(-300);
     if (out.tasksForPartner.length > 120) out.tasksForPartner = out.tasksForPartner.slice(0, 120);
     state.coupleRuntime.myOut = out;
@@ -4562,9 +5005,12 @@ input, textarea {
       msg = (top.fromName || getPartnerNickname()) + ' 给你加了待办：' + (top.title || '');
     } else if (top.kind === 'reaction') {
       const ti = getReactionTagInfo(top.tag);
-      msg = (top.fromName || getPartnerNickname()) + (ti ? ' 对你「' + (top.recordLabel || '账单') + '」点了个' + ti.n : ' 给你留了悄悄话') + (top.note ? '：' + top.note : '');
+      const text = top.note || (ti ? ti.n : '');
+      msg = (top.fromName || getPartnerNickname()) + ' 在「' + (top.recordLabel || '账单') + '」留言' + (text ? '：' + text : '');
     } else if (top.kind === 'reaction_reply') {
-      msg = getPartnerNickname() + ' 回复了你的悄悄话：' + (top.reply || '');
+      const ti = getReactionTagInfo(top.tag);
+      const text = top.reply || (ti ? ti.n : '');
+      msg = (top.fromName || getPartnerNickname()) + ' 回复了「' + (top.recordLabel || '账单') + '」' + (text ? '：' + text : '');
     }
     if (txt) txt.textContent = msg;
 
@@ -4579,7 +5025,11 @@ input, textarea {
     txt.onclick = async () => {
       hideCoupleNoticePill();
       haptic();
-      const keys = items.map(x => x.eventKey).filter(Boolean);
+      const keys = [];
+      items.forEach(x => {
+        if (Array.isArray(x.unreadKeys)) keys.push(...x.unreadKeys);
+        else if (x.eventKey) keys.push(x.eventKey);
+      });
       state.coupleRuntime.unreadItems = [];
       markCoupleEventsRead(keys);
 
@@ -4677,131 +5127,210 @@ input, textarea {
     }
   }
 
+  function formatMsgTime(ts) {
+    if (!ts) return '';
+    const d = new Date(Number(ts));
+    if (isNaN(d.getTime())) return '';
+    const ymd = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    const hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    return ymd === todayStr() ? hm : (pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + hm);
+  }
+
   function openCoupleReactionModal(rec, isOwner) {
     const scope = isOwner ? 'self' : 'partner';
-    const ownerId = isOwner ? getMyRole() : getOtherRole(getMyRole());
+    const myRole = getMyRole();
+    const ownerId = isOwner ? myRole : getOtherRole(myRole);
     const cat = findViewCat(scope, rec.type, rec.cat);
     const label = cat.n + (rec.note ? ' · ' + rec.note : '') + ' ¥' + fmtCents(rec.cents);
     const existing = getRecordReaction(ownerId, rec.id);
 
-    if (isOwner) {
-      if (!existing) return;
-      if (!existing.is_read_by_owner) {
-        markCoupleEventsRead([existing.eventKey]);
-        existing.is_read_by_owner = 1;
-        state.coupleRuntime.unreadItems = (state.coupleRuntime.unreadItems || []).filter(x => x.id !== existing.id);
+    if (existing && existing.unreadKeys && existing.unreadKeys.length) {
+      const keys = existing.unreadKeys.slice();
+      existing.unreadKeys = [];
+      existing.hasUnread = false;
+      state.coupleRuntime.unreadItems = (state.coupleRuntime.unreadItems || []).filter(x => x.recordId !== rec.id);
+      markCoupleEventsRead(keys);
+      renderActiveTab();
+    }
+
+    const myAva = getMyAvatar();
+    const partnerAva = getPartnerAvatar();
+
+    function renderChatMessagesHtml() {
+      const thread = getRecordReaction(ownerId, rec.id);
+      const msgs = (thread && Array.isArray(thread.messages)) ? thread.messages : [];
+      if (!msgs.length) {
+        return '<div class="rx-chat-empty">还没有留言，发一句开启对话吧</div>';
       }
-      const ti = getReactionTagInfo(existing.tag);
-      openSheet('来自 ' + esc(existing.from_name || getPartnerNickname()) + ' 的回应', '<button class="sheet-act-btn" id="btnSendReply">回复</button>',
-        '<div class="ios-card-pad">' +
-          '<div style="font-size:13px;color:var(--label-2);margin-bottom:8px">' + esc(rec.date + ' · ' + label) + '</div>' +
-          (ti ? '<div class="rec-rx-strip" style="margin-bottom:10px">' + svg(ti.ico) + '<span>' + esc(ti.n) + '</span></div>' : '') +
-          (existing.note ? '<div style="font-size:15px;color:var(--label);line-height:1.5;margin-bottom:6px">「' + esc(existing.note) + '」</div>' : '') +
-        '</div>' +
-        '<div class="form-card">' +
-          '<div class="form-row"><input class="form-input left" type="text" id="rxReplyInp" maxlength="80" placeholder="回一句悄悄话..." value="' + esc(existing.reply || '') + '"></div>' +
-        '</div>',
-        () => {
-          document.getElementById('btnSendReply').onclick = async () => {
-            const reply = document.getElementById('rxReplyInp').value.trim();
-            if (!reply) { toast('写一句话再回复吧'); return; }
-            haptic();
-            const out = normOutBox(state.coupleRuntime.myOut);
-            const nowTs = Date.now();
-            out.repliesOnSelf[rec.id] = { reply, reply_at: nowTs };
-            state.coupleRuntime.myOut = out;
-            const res = await saveMyOutBox();
-            if (res && res.ok) {
-              existing.reply = reply;
-              existing.reply_at = nowTs;
-              closeSheet();
-              renderActiveTab();
-              toast('已回复');
-            } else {
-              toast('发送失败：' + ((res && res.error) || '网络异常'));
-            }
-          };
-        }
-      );
-      return;
+      return msgs.map(m => {
+        const isMine = m.from_member_id === myRole;
+        const ti = getReactionTagInfo(m.tag);
+        const ava = isMine ? myAva : partnerAva;
+        const timeStr = formatMsgTime(m.ts);
+        return (
+          '<div class="rx-msg-row' + (isMine ? ' mine' : '') + '">' +
+            '<img class="rx-msg-ava" src="' + ava + '" alt="">' +
+            '<div class="rx-msg-col">' +
+              '<div class="rx-msg-bubble"' + (isMine ? ' data-own-msg-id="' + esc(m.id) + '" title="点击可撤回"' : '') + '>' +
+                (ti ? '<div class="rx-msg-tag">' + svg(ti.ico) + '<span>' + esc(ti.n) + '</span></div>' : '') +
+                (m.text ? '<div>' + esc(m.text) + '</div>' : '') +
+              '</div>' +
+              (timeStr ? '<div class="rx-msg-meta tnum">' + esc(timeStr) + (isMine ? ' · 点按可撤回' : '') + '</div>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
     }
 
-    let selTag = existing ? (existing.tag || '') : '';
-    const initNote = existing ? (existing.note || '') : '';
-    if (existing && existing.reply && !existing.is_read_by_sender) {
-      markCoupleEventsRead([existing.eventKey]);
-      existing.is_read_by_sender = 1;
-      state.coupleRuntime.unreadItems = (state.coupleRuntime.unreadItems || []).filter(x => x.id !== existing.id);
-    }
-
-    openSheet('给 ' + esc(getPartnerNickname()) + ' 留个回应', '<button class="sheet-act-btn" id="btnSaveRx">发送</button>',
-      '<div class="ios-card-pad">' +
-        '<div style="font-size:13px;color:var(--label-2);margin-bottom:4px">' + esc(rec.date) + '</div>' +
-        '<div style="font-size:16px;font-weight:600;color:var(--label)">' + esc(label) + '</div>' +
-        (existing && existing.reply ? '<div style="margin-top:8px;padding-top:8px;border-top:0.5px solid var(--sep);font-size:13.5px;color:var(--tint)">' + esc(getPartnerNickname()) + ' 回复：' + esc(existing.reply) + '</div>' : '') +
+    openSheet(
+      '账单留言',
+      '<span style="width:42px"></span>',
+      '<div class="rx-chat-bill">' +
+        '<div class="rx-chat-bill-sub tnum">' + esc(rec.date) + ' · ' + esc(isOwner ? getMyNickname() : getPartnerNickname()) + '的账单</div>' +
+        '<div class="rx-chat-bill-main">' + esc(label) + '</div>' +
       '</div>' +
-      '<div class="rx-tag-grid">' +
-        COUPLE_TAGS.map(t =>
-          '<button class="rx-tag-btn' + (selTag === t.k ? ' active' : '') + '" data-rx-tag="' + t.k + '">' +
-            svg(t.ico) + '<span>' + esc(t.n) + '</span>' +
-          '</button>'
-        ).join('') +
-      '</div>' +
-      '<div class="form-card">' +
-        '<div class="form-row"><input class="form-input left" type="text" id="rxNoteInp" maxlength="80" placeholder="留一句悄悄话（选填）..." value="' + esc(initNote) + '"></div>' +
-      '</div>' +
-      (existing ? '<button class="ios-btn secondary" id="btnClrRx" style="color:var(--red)">撤回我的回应</button>' : ''),
+      '<div class="rx-chat-list" id="rxChatList">' + renderChatMessagesHtml() + '</div>' +
+      '<div class="rx-chat-composer">' +
+        '<textarea class="rx-chat-inp" id="rxChatInp" rows="1" maxlength="160" placeholder="写一句留言..."></textarea>' +
+        '<button class="rx-chat-send" id="rxChatSend" disabled aria-label="发送">' + svg('send') + '</button>' +
+      '</div>',
       body => {
-        body.querySelectorAll('[data-rx-tag]').forEach(btn => {
-          btn.onclick = () => {
+        document.getElementById('sheetBox').classList.add('sheet-chat');
+        const listEl = document.getElementById('rxChatList');
+        const inp = document.getElementById('rxChatInp');
+        const sendBtn = document.getElementById('rxChatSend');
+        let sending = false;
+
+        function scrollBottom() {
+          if (listEl) listEl.scrollTop = listEl.scrollHeight;
+        }
+
+        function bindOwnBubbles() {
+          if (!listEl) return;
+          listEl.querySelectorAll('[data-own-msg-id]').forEach(el => {
+            el.onclick = async () => {
+              if (sending) return;
+              const msgId = el.dataset.ownMsgId;
+              const thread = getRecordReaction(ownerId, rec.id);
+              const msg = thread && thread.messages.find(x => x.id === msgId);
+              if (!msg) return;
+              haptic();
+              const ok = await showDialog({
+                title: '撤回这条留言？',
+                message: '撤回后对方也将不再看到这条消息。',
+                buttons: [{ text: '取消', role: 'cancel', value: false }, { text: '撤回', role: 'danger', value: true }]
+              });
+              if (document.getElementById('sheetBackdrop').classList.contains('open')) activeOverlay = 'sheet';
+              if (!ok) return;
+              const out = normOutBox(state.coupleRuntime.myOut);
+              const prevComments = Array.isArray(out.comments[rec.id]) ? out.comments[rec.id].slice() : null;
+              const prevRx = out.reactionsOnPartner[rec.id] ? { ...out.reactionsOnPartner[rec.id] } : null;
+              const prevRp = out.repliesOnSelf[rec.id] ? { ...out.repliesOnSelf[rec.id] } : null;
+
+              if (msg.legacyKind === 'my_rx') {
+                delete out.reactionsOnPartner[rec.id];
+              } else if (msg.legacyKind === 'my_rp') {
+                delete out.repliesOnSelf[rec.id];
+              } else if (Array.isArray(out.comments[rec.id])) {
+                const nextArr = out.comments[rec.id].filter(c => String(c.id) !== msgId);
+                if (nextArr.length) out.comments[rec.id] = nextArr;
+                else delete out.comments[rec.id];
+              }
+
+              state.coupleRuntime.myOut = out;
+              rebuildCoupleRuntimeFromCurrent();
+              refreshChat();
+              renderActiveTab();
+
+              const res = await saveMyOutBox();
+              if (res && res.ok) {
+                toast('已撤回');
+              } else {
+                const rollback = normOutBox(state.coupleRuntime.myOut);
+                if (prevComments) rollback.comments[rec.id] = prevComments;
+                if (prevRx) rollback.reactionsOnPartner[rec.id] = prevRx;
+                if (prevRp) rollback.repliesOnSelf[rec.id] = prevRp;
+                state.coupleRuntime.myOut = rollback;
+                rebuildCoupleRuntimeFromCurrent();
+                refreshChat();
+                renderActiveTab();
+                toast('撤回失败：' + ((res && res.error) || '网络异常'));
+              }
+            };
+          });
+        }
+
+        function refreshChat() {
+          if (!listEl) return;
+          listEl.innerHTML = renderChatMessagesHtml();
+          bindOwnBubbles();
+          scrollBottom();
+        }
+
+        function syncComposerHeight() {
+          if (!inp) return;
+          inp.style.height = 'auto';
+          inp.style.height = Math.min(96, Math.max(36, inp.scrollHeight)) + 'px';
+          if (sendBtn) sendBtn.disabled = sending || !inp.value.trim();
+        }
+
+        bindOwnBubbles();
+        scrollBottom();
+
+        if (inp) {
+          inp.oninput = syncComposerHeight;
+          setTimeout(() => {
+            try { inp.focus(); } catch (e) { }
+          }, 120);
+        }
+
+        if (sendBtn) {
+          sendBtn.onclick = async () => {
+            if (!inp || sending) return;
+            const text = inp.value.trim().slice(0, 160);
+            if (!text) return;
             haptic();
-            selTag = selTag === btn.dataset.rxTag ? '' : btn.dataset.rxTag;
-            body.querySelectorAll('[data-rx-tag]').forEach(x => x.classList.toggle('active', x.dataset.rxTag === selTag));
-          };
-        });
-        document.getElementById('btnSaveRx').onclick = async () => {
-          const note = document.getElementById('rxNoteInp').value.trim();
-          haptic();
-          const out = normOutBox(state.coupleRuntime.myOut);
-          if (!selTag && !note) {
-            delete out.reactionsOnPartner[rec.id];
-          } else {
-            out.reactionsOnPartner[rec.id] = {
-              id: 'rr_' + rec.id,
+            sending = true;
+            syncComposerHeight();
+
+            const out = normOutBox(state.coupleRuntime.myOut);
+            const prevArr = Array.isArray(out.comments[rec.id]) ? out.comments[rec.id].slice() : [];
+            const newMsg = {
+              id: uid('cm'),
               target_member_id: ownerId,
               record_id: rec.id,
               record_label: cat.n + ' ¥' + fmtCents(rec.cents),
-              from_member_id: getMyRole(),
+              from_member_id: myRole,
               from_name: getMyNickname(),
-              tag: selTag,
-              note,
-              updated_at: Date.now()
+              text,
+              ts: Date.now()
             };
-          }
-          state.coupleRuntime.myOut = out;
-          const res = await saveMyOutBox();
-          if (res && res.ok) {
-            closeSheet();
-            await couplePull(true);
-            toast(selTag || note ? '已发送给 ' + getPartnerNickname() : '已撤回回应');
-          } else {
-            toast('发送失败：' + ((res && res.error) || '网络异常'));
-          }
-        };
-        const clr = document.getElementById('btnClrRx');
-        if (clr) {
-          clr.onclick = async () => {
-            haptic();
-            const out = normOutBox(state.coupleRuntime.myOut);
-            delete out.reactionsOnPartner[rec.id];
+            out.comments[rec.id] = prevArr.concat([newMsg]);
             state.coupleRuntime.myOut = out;
+            rebuildCoupleRuntimeFromCurrent();
+
+            inp.value = '';
+            refreshChat();
+            renderActiveTab();
+
             const res = await saveMyOutBox();
+            sending = false;
+            syncComposerHeight();
             if (res && res.ok) {
-              closeSheet();
-              await couplePull(true);
-              toast('已撤回回应');
+              couplePull(true).then(() => {
+                if (document.getElementById('rxChatList') === listEl) refreshChat();
+              });
             } else {
-              toast('操作失败');
+              const rollback = normOutBox(state.coupleRuntime.myOut);
+              if (prevArr.length) rollback.comments[rec.id] = prevArr;
+              else delete rollback.comments[rec.id];
+              state.coupleRuntime.myOut = rollback;
+              rebuildCoupleRuntimeFromCurrent();
+              refreshChat();
+              renderActiveTab();
+              inp.value = text;
+              syncComposerHeight();
+              toast('发送失败：' + ((res && res.error) || '网络异常'));
             }
           };
         }
@@ -4954,6 +5483,7 @@ input, textarea {
     const head = document.getElementById('sheetHead');
     const body = document.getElementById('sheetBody');
     sheet.style.transform = '';
+    sheet.classList.remove('sheet-rec', 'sheet-chat');
     head.innerHTML = '<button class="sheet-act-btn muted" id="sheetCancelBtn">取消</button>' +
       '<div class="sheet-title">' + titleHtml + '</div>' +
       (headRightHtml || '<span style="width:42px"></span>');
@@ -4975,7 +5505,7 @@ input, textarea {
     const head = document.getElementById('sheetHead');
     let sy = 0, dy = 0, pulling = false;
     function start(e) {
-      if (e.target && e.target.closest('button,input,select')) return;
+      if (e.target && e.target.closest('button,input,select,textarea')) return;
       if (!e.touches || e.touches.length !== 1) return;
       sy = e.touches[0].clientY;
       dy = 0;
@@ -5010,7 +5540,7 @@ input, textarea {
     const bd = document.getElementById('sheetBackdrop');
     const sheet = document.getElementById('sheetBox');
     bd.classList.remove('open');
-    sheet.classList.remove('sheet-rec');
+    sheet.classList.remove('sheet-rec', 'sheet-chat');
     if (activeOverlay === 'sheet') activeOverlay = null;
     if (location.hash === '#sheet') location.hash = '#' + state.tab;
   }
@@ -5146,6 +5676,67 @@ input, textarea {
       haptic();
       closePicker();
       opts.onSelect(pad2(selH) + ':' + pad2(selM));
+    };
+
+    bd.classList.add('open');
+    pickerOpen = true;
+  }
+
+  function openIosLunarPicker(opts) {
+    const bd = document.getElementById('pickerBackdrop');
+    const card = document.getElementById('pickerCard');
+    let selM = Math.min(12, Math.max(1, Number((opts && opts.lunarMonth) || 1)));
+    let selD = Math.min(30, Math.max(1, Number((opts && opts.lunarDay) || 1)));
+
+    let monthsHtml = '', daysHtml = '';
+    for (let m = 1; m <= 12; m++) {
+      monthsHtml += '<div class="wheel-item' + (m === selM ? ' active' : '') + '" data-lm="' + m + '">' + LUNAR_MONTH_NAMES[m - 1] + '</div>';
+    }
+    for (let d = 1; d <= 30; d++) {
+      daysHtml += '<div class="wheel-item' + (d === selD ? ' active' : '') + '" data-ld="' + d + '">' + LUNAR_DAY_NAMES[d - 1] + '</div>';
+    }
+
+    card.innerHTML =
+      '<div class="cal-head" style="justify-content:center"><span class="cal-title">选择农历日期</span></div>' +
+      '<div class="wheel-cols">' +
+        '<div class="wheel-band"></div>' +
+        '<div class="wheel-col" id="wheelLM">' + monthsHtml + '</div>' +
+        '<div class="wheel-col" id="wheelLD">' + daysHtml + '</div>' +
+      '</div>' +
+      '<div class="dialog-actions">' +
+        '<button class="dialog-btn" id="lmCancelBtn">取消</button>' +
+        '<button class="dialog-btn bold" id="lmOkBtn">确定</button>' +
+      '</div>';
+
+    const wm = document.getElementById('wheelLM');
+    const wd = document.getElementById('wheelLD');
+    const itemH = 38;
+    setTimeout(() => { wm.scrollTop = (selM - 1) * itemH; wd.scrollTop = (selD - 1) * itemH; }, 10);
+
+    function syncCol(col, setter) {
+      let t = null;
+      col.onscroll = () => {
+        clearTimeout(t);
+        t = setTimeout(() => {
+          const idx = Math.max(0, Math.round(col.scrollTop / itemH));
+          setter(idx + 1);
+          col.querySelectorAll('.wheel-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+        }, 60);
+      };
+      col.querySelectorAll('.wheel-item').forEach((el, i) => {
+        el.onclick = () => { col.scrollTo({ top: i * itemH, behavior: 'smooth' }); };
+      });
+    }
+    syncCol(wm, v => { selM = Math.min(12, Math.max(1, v)); });
+    syncCol(wd, v => { selD = Math.min(30, Math.max(1, v)); });
+
+    document.getElementById('lmCancelBtn').onclick = closePicker;
+    document.getElementById('lmOkBtn').onclick = () => {
+      haptic();
+      closePicker();
+      if (opts && typeof opts.onSelect === 'function') {
+        opts.onSelect({ lunarMonth: selM, lunarDay: selD });
+      }
     };
 
     bd.classList.add('open');
@@ -5529,14 +6120,25 @@ input, textarea {
     const subParts = [rec.date];
     if (rec.note) subParts.push(rec.note);
 
+    const canChatSelf = state.couple.enabled && !rec.isPrivate;
     card.innerHTML =
       '<div class="ctx-head">' +
         '<div class="ctx-head-title">' + esc(cat.n) + ' ' + sign + '¥' + fmtCents(rec.cents) + '</div>' +
         '<div class="ctx-head-sub">' + esc(subParts.join(' · ')) + '</div>' +
       '</div>' +
+      (canChatSelf ? '<button class="ctx-item" id="ctxChatBtn"><span>给这笔账单留言</span>' + svg('msg') + '</button>' : '') +
       '<button class="ctx-item" id="ctxCopyBtn"><span>再记一笔（复制）</span>' + svg('copy') + '</button>' +
       '<button class="ctx-item" id="ctxPrivBtn"><span>' + (rec.isPrivate ? '设为双方共享' : '设为仅自己可见') + '</span>' + svg('lock') + '</button>' +
       '<button class="ctx-item danger" id="ctxDelBtn"><span>删除账目</span>' + svg('trash') + '</button>';
+
+    const chatBtn = document.getElementById('ctxChatBtn');
+    if (chatBtn) {
+      chatBtn.onclick = () => {
+        haptic();
+        closeRecordContextMenu();
+        openCoupleReactionModal(rec, true);
+      };
+    }
 
     document.getElementById('ctxCopyBtn').onclick = () => {
       haptic();
@@ -5619,18 +6221,17 @@ input, textarea {
       if (r.note) subParts.push(esc(r.note));
     }
     let rxHtml = '';
-    if (rx) {
-      const ti = getReactionTagInfo(rx.tag);
-      const isUnread = (scope === 'self' && !rx.is_read_by_owner) || (scope === 'partner' && rx.reply && !rx.is_read_by_sender);
-      const txtParts = [];
-      if (ti) txtParts.push(ti.n);
-      if (rx.note) txtParts.push(rx.note);
-      if (rx.reply) txtParts.push('回复：' + rx.reply);
+    if (rx && rx.count > 0 && rx.latest) {
+      const latest = rx.latest;
+      const ti = getReactionTagInfo(latest.tag);
+      const latestText = latest.text || (ti ? ti.n : '');
+      const senderName = latest.from_name || (latest.from_member_id === getMyRole() ? getMyNickname() : getPartnerNickname());
+      const summary = senderName + '：' + latestText + (rx.count > 1 ? ' · 共' + rx.count + '条' : '');
       rxHtml =
-        '<div class="rec-rx-strip' + (isUnread ? ' has-unread' : '') + '" data-rx-rec-id="' + esc(r.id) + '">' +
-          svg(ti ? ti.ico : 'msg') +
-          '<span class="rec-rx-txt">' + esc(txtParts.join(' · ')) + '</span>' +
-          (isUnread ? '<span class="couple-dot"></span>' : '') +
+        '<div class="rec-rx-strip' + (rx.hasUnread ? ' has-unread' : '') + '" data-rx-rec-id="' + esc(r.id) + '">' +
+          svg('msg') +
+          '<span class="rec-rx-txt">' + esc(summary) + '</span>' +
+          (rx.hasUnread ? '<span class="couple-dot"></span>' : '') +
         '</div>';
     }
     const lockHtml = (scope === 'self' && r.isPrivate)
@@ -6674,19 +7275,32 @@ input, textarea {
   function openAnniversaryModal(editId) {
     const existing = editId ? state.anniversaries.find(a => a.id === editId && !a.deleted) : null;
     const isEdit = !!existing;
-    const draft = existing ? { ...existing } : {
+    const todayLunar = solarToLunar(todayStr());
+    const draft = existing ? {
+      ...existing,
+      calendar: (existing.mode === 'annual' && existing.calendar === 'lunar') ? 'lunar' : 'solar',
+      lunarMonth: (existing.lunarMonth >= 1 && existing.lunarMonth <= 12) ? existing.lunarMonth : todayLunar.lMonth,
+      lunarDay: (existing.lunarDay >= 1 && existing.lunarDay <= 30) ? existing.lunarDay : todayLunar.lDay
+    } : {
       id: null,
       title: '',
       date: todayStr(),
-      mode: 'countdown'
+      mode: 'countdown',
+      calendar: 'solar',
+      lunarMonth: todayLunar.lMonth,
+      lunarDay: todayLunar.lDay
     };
 
     function renderSheet(body) {
       const presets = [
-        { title: '在一起', mode: 'countup' },
-        { title: '下次见面', mode: 'countdown' },
-        { title: getPartnerNickname() + '生日', mode: 'annual' }
+        { title: '在一起', mode: 'countup', calendar: 'solar' },
+        { title: '下次见面', mode: 'countdown', calendar: 'solar' },
+        { title: getPartnerNickname() + '生日', mode: 'annual', calendar: 'lunar' }
       ];
+      const isLunarAnnual = draft.mode === 'annual' && draft.calendar === 'lunar';
+      const nextSolar = isLunarAnnual ? nextLunarAnnualOccurrence(draft.lunarMonth, draft.lunarDay) : '';
+      const dateValText = isLunarAnnual ? ('农历 ' + formatLunarMD(draft.lunarMonth, draft.lunarDay)) : draft.date;
+
       body.innerHTML =
         (!isEdit ? (
           '<div class="anniv-presets">' +
@@ -6708,16 +7322,27 @@ input, textarea {
               '<button class="seg-btn' + (draft.mode === 'annual' ? ' active' : '') + '" data-amode="annual">每年</button>' +
             '</div>' +
           '</div>' +
+          (draft.mode === 'annual' ? (
+            '<div class="form-row">' +
+              '<span class="form-lbl">历法</span>' +
+              '<div class="segmented" style="width:140px">' +
+                '<button class="seg-btn' + (draft.calendar !== 'lunar' ? ' active' : '') + '" data-acal="solar">公历</button>' +
+                '<button class="seg-btn' + (draft.calendar === 'lunar' ? ' active' : '') + '" data-acal="lunar">农历</button>' +
+              '</div>' +
+            '</div>'
+          ) : '') +
           '<div class="form-row ios-row-tap" id="annDateRow">' +
             '<span class="form-lbl">日期</span>' +
-            '<span class="tnum" style="font-size:15px;color:var(--tint);font-weight:500" id="annDateVal">' + esc(draft.date) + '</span>' +
+            '<span class="tnum" style="font-size:15px;color:var(--tint);font-weight:500" id="annDateVal">' + esc(dateValText) + '</span>' +
           '</div>' +
         '</div>' +
         '<div style="font-size:12px;color:var(--label-2);padding:0 4px 12px;line-height:1.5">' +
           (draft.mode === 'countup'
             ? '正数日：从选定日期起累计天数（如恋爱纪念日），当天为第 1 天。'
             : (draft.mode === 'annual'
-              ? '每年循环：每年同月同日自动重新倒数（如生日、周年纪念）。'
+              ? (isLunarAnnual
+                ? '每年农历循环：按农历月日自动换算每年公历倒数（如农历生日，下次 ' + esc(nextSolar) + '）；逢小月无三十自动按廿九计算。'
+                : '每年循环：每年同月同日自动重新倒数（如生日、周年纪念）。')
               : '单次倒数：距离目标日期还剩多少天（如下次见面、考试）。')) +
         '</div>' +
         (isEdit ? '<button class="ios-btn secondary" id="annDelBtn" style="color:var(--red)">删除该纪念日</button>' : '');
@@ -6730,6 +7355,12 @@ input, textarea {
             if (!p) return;
             draft.title = p.title;
             draft.mode = p.mode;
+            draft.calendar = p.calendar || 'solar';
+            if (draft.calendar === 'lunar' && !(draft.lunarMonth >= 1 && draft.lunarMonth <= 12)) {
+              const tl = solarToLunar(todayStr());
+              draft.lunarMonth = tl.lMonth;
+              draft.lunarDay = tl.lDay;
+            }
             renderSheet(body);
           };
         });
@@ -6741,12 +7372,43 @@ input, textarea {
           haptic();
           draft.title = titleEl.value;
           draft.mode = btn.dataset.amode;
+          if (draft.mode !== 'annual') draft.calendar = 'solar';
+          renderSheet(body);
+        };
+      });
+      body.querySelectorAll('[data-acal]').forEach(btn => {
+        btn.onclick = () => {
+          haptic();
+          draft.title = titleEl.value;
+          draft.calendar = btn.dataset.acal === 'lunar' ? 'lunar' : 'solar';
+          if (draft.calendar === 'lunar') {
+            if (!(draft.lunarMonth >= 1 && draft.lunarMonth <= 12)) {
+              const tl = solarToLunar(draft.date || todayStr());
+              draft.lunarMonth = tl.lMonth;
+              draft.lunarDay = tl.lDay;
+            }
+          }
           renderSheet(body);
         };
       });
       document.getElementById('annDateRow').onclick = () => {
         haptic();
         draft.title = titleEl.value;
+        if (draft.mode === 'annual' && draft.calendar === 'lunar') {
+          openIosLunarPicker({
+            lunarMonth: draft.lunarMonth,
+            lunarDay: draft.lunarDay,
+            onSelect: res => {
+              if (res) {
+                draft.lunarMonth = res.lunarMonth;
+                draft.lunarDay = res.lunarDay;
+                draft.date = nextLunarAnnualOccurrence(res.lunarMonth, res.lunarDay);
+                renderSheet(body);
+              }
+            }
+          });
+          return;
+        }
         openIosDatePicker({
           value: draft.date,
           allowClear: false,
@@ -6792,10 +7454,18 @@ input, textarea {
           if (!cleanTitle) { toast('请输入纪念日名称'); return; }
           haptic();
           const now = Date.now();
+          const isLunarAnnual = draft.mode === 'annual' && draft.calendar === 'lunar';
+          const finalCalendar = isLunarAnnual ? 'lunar' : 'solar';
+          const finalLM = isLunarAnnual ? draft.lunarMonth : 0;
+          const finalLD = isLunarAnnual ? draft.lunarDay : 0;
+          const finalDate = isLunarAnnual ? nextLunarAnnualOccurrence(finalLM, finalLD) : draft.date;
           if (isEdit && existing) {
             existing.title = cleanTitle.slice(0, 24);
-            existing.date = draft.date;
+            existing.date = finalDate;
             existing.mode = draft.mode;
+            existing.calendar = finalCalendar;
+            existing.lunarMonth = finalLM;
+            existing.lunarDay = finalLD;
             existing.updatedAt = now;
             existing.deleted = false;
             existing.by = getMyRole();
@@ -6803,8 +7473,11 @@ input, textarea {
             state.anniversaries.push(normAnniversary({
               id: uid('ann'),
               title: cleanTitle,
-              date: draft.date,
+              date: finalDate,
               mode: draft.mode,
+              calendar: finalCalendar,
+              lunarMonth: finalLM,
+              lunarDay: finalLD,
               updatedAt: now,
               deleted: false,
               by: getMyRole()
@@ -8073,7 +8746,7 @@ input, textarea {
     setTimeout(checkOtaSilent, 1800);
   }
 
-  window.__testHelpers = { parseQuickTask, getSmartNoteTags, computeHeatmapLevels, computePeriodDelta, deleteRecordWithUndo, deleteTaskWithUndo, calcAnniversaryDisplay, mergeAnniversaries, state };
+  window.__testHelpers = { parseQuickTask, getSmartNoteTags, computeHeatmapLevels, computePeriodDelta, deleteRecordWithUndo, deleteTaskWithUndo, calcAnniversaryDisplay, mergeAnniversaries, solarToLunar, lunarToSolar, nextLunarAnnualOccurrence, normOutBox, rebuildCoupleRuntimeFromFiles, state };
 
   init();
 })();
