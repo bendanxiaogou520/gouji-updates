@@ -1,6 +1,6 @@
 {
     "schema":  1,
-    "updatedAt":  "2026-12-25T01:13:47+08:00",
+    "updatedAt":  "2026-12-25T01:47:17+08:00",
     "apkCode":  7,
     "apkVersion":  "1.2.1",
     "apkNotes":  "启用 R8 代码与资源优化，冷启动更快、安装包更轻",
@@ -12,15 +12,15 @@
                     "https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.2.1/gouji-v1.2.1.apk"
                 ],
     "minApkCode":  1,
-    "webCode":  15,
-    "webVersion":  "1.2.1.15",
-    "webNotes":  "配合 v1.2.1 轻量版同步",
-    "webSha256":  "e8fa9c3c5d8fe3517c791eccc24d791a7c6d831e9b9b8d30d9e14c80bba435b4",
+    "webCode":  16,
+    "webVersion":  "1.2.1.16",
+    "webNotes":  "新增弱网离线自动补推队列与恢复联网/切回前台静默同步",
+    "webSha256":  "9726d6fb768cc4af68b42d0bc6b328cd3105958eafce6d44283af33cacba1a4f",
     "webUrls":  [
                     "https://gh-proxy.org/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-15/web/index.html",
+                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-16/web/index.html",
                     "https://gh-proxy.com/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-15/web/index.html",
+                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-16/web/index.html",
                     "https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html"
                 ]
 }

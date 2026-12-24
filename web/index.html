@@ -4827,10 +4827,29 @@ input, textarea {
     }
   }
 
+  const COUPLE_DIRTY_KEY = 'gouji_couple_dirty_v1';
+  function isCoupleDirty() {
+    try { return localStorage.getItem(COUPLE_DIRTY_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setCoupleDirty(dirty) {
+    try {
+      if (dirty) localStorage.setItem(COUPLE_DIRTY_KEY, '1');
+      else localStorage.removeItem(COUPLE_DIRTY_KEY);
+    } catch (e) { }
+  }
   let couplePushTimer = null;
   function scheduleCouplePush() {
+    if (state.couple && state.couple.enabled) setCoupleDirty(true);
     clearTimeout(couplePushTimer);
     couplePushTimer = setTimeout(() => { couplePush(true); }, 1500);
+  }
+  async function syncCoupleAuto(silent) {
+    const vault = getActiveVault();
+    if (!state.couple.enabled || !vault) return null;
+    if (isCoupleDirty()) {
+      try { await couplePush(true); } catch (e) { }
+    }
+    return couplePull(silent);
   }
 
   async function couplePush(silent) {
@@ -4864,6 +4883,7 @@ input, textarea {
       files[role + '.json'] = payload;
       const res = await patchGistDual(vault, files);
       if (res && res.ok) {
+        setCoupleDirty(false);
         state.couple.lastSyncAt = Date.now();
         state.couple.lastProvider = res.provider;
         saveCouplePrefs();
@@ -8731,16 +8751,21 @@ input, textarea {
       try { GoujiNative.markWebReady(); } catch (e) { }
     }
     if (state.couple.enabled && getActiveVault()) {
-      setTimeout(() => { couplePull(true); }, 700);
+      setTimeout(() => { syncCoupleAuto(true); }, 700);
     }
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && state.couple.enabled && getActiveVault()) {
-        couplePull(true);
+        syncCoupleAuto(true);
+      }
+    });
+    window.addEventListener('online', () => {
+      if (state.couple.enabled && getActiveVault()) {
+        syncCoupleAuto(true);
       }
     });
     setInterval(() => {
       if (document.visibilityState === 'visible' && state.couple.enabled && getActiveVault() && !state.coupleRuntime.syncing) {
-        couplePull(true);
+        syncCoupleAuto(true);
       }
     }, 30000);
     setTimeout(checkOtaSilent, 1800);
