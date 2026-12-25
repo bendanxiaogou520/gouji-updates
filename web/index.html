@@ -2995,6 +2995,172 @@ input, textarea {
 .ctx-item.danger .svg-ico {
   color: var(--red);
 }
+
+/* 记1: 明细筛选胶囊 */
+.ledger-filter-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin: -6px 0 12px;
+  padding: 2px 0;
+}
+.ledger-filter-bar::-webkit-scrollbar { display: none; }
+.ledger-filter-bar .ios-chip {
+  flex-shrink: 0;
+  padding: 5px 11px;
+  font-size: 12.5px;
+}
+
+/* 记3: 固定周期账单待入账轻提示卡 */
+.rec-due-card {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+.rec-due-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.rec-due-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--label);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rec-due-title .svg-ico {
+  width: 15px;
+  height: 15px;
+  color: var(--tint);
+}
+.rec-due-all-btn {
+  border: none;
+  background: var(--tint);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 99px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.rec-due-all-btn:active { opacity: 0.78; }
+.rec-due-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 0.5px solid var(--sep);
+}
+.rec-due-item-main {
+  flex: 1;
+  min-width: 0;
+}
+.rec-due-item-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rec-due-item-sub {
+  font-size: 11.5px;
+  color: var(--label-2);
+  margin-top: 1px;
+}
+.rec-due-item-amt {
+  font-size: 14px;
+  font-weight: 600;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+.rec-due-item-amt.expense { color: var(--label); }
+.rec-due-item-amt.income { color: var(--green); }
+.rec-due-act {
+  border: none;
+  background: var(--fill);
+  color: var(--label-2);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 9px;
+  border-radius: 99px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.rec-due-act.primary {
+  background: var(--tint-soft);
+  color: var(--tint);
+  font-weight: 600;
+}
+.rec-due-act:active { opacity: 0.7; }
+
+/* 计算器算式实时合计预览 */
+.rec-amt-preview {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-2);
+  margin-left: 6px;
+  white-space: nowrap;
+  display: none;
+}
+.rec-amt-preview.show {
+  display: inline;
+}
+
+/* APK 下载实时进度胶囊 */
+.apk-prog-pill {
+  position: fixed;
+  left: 50%;
+  bottom: calc(88px + var(--nb-h, 0px));
+  transform: translateX(-50%) translateY(16px);
+  width: min(300px, calc(100vw - 32px));
+  background: var(--glass);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+  border: 0.5px solid var(--sep);
+  border-radius: 16px;
+  padding: 10px 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+  z-index: 120;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s var(--ease-ios);
+}
+.apk-prog-pill.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.apk-prog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--label);
+  margin-bottom: 6px;
+}
+.apk-prog-track {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.apk-prog-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: var(--tint);
+  transition: width 0.16s linear;
+}
 </style>
 </head>
 <body>
@@ -3073,6 +3239,13 @@ input, textarea {
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="apk-prog-pill" id="apkProgPill" aria-live="polite">
+  <div class="apk-prog-head">
+    <span id="apkProgLabel">正在下载新版安装包</span>
+    <span class="tnum" id="apkProgPct" style="color:var(--tint)">0%</span>
+  </div>
+  <div class="apk-prog-track"><div class="apk-prog-fill" id="apkProgFill"></div></div>
+</div>
 <div class="couple-notice-pill" id="coupleNoticePill">
   <img class="couple-ava" id="coupleNoticeAva" alt="">
   <div class="couple-notice-text" id="coupleNoticeText"></div>
@@ -3668,17 +3841,21 @@ input, textarea {
     tasks: [],
     anniversaries: [],
     prefs: {
-      themeMode: 'system',
+      themeMode: 'light',
       lastAccount: 'total',
       monthlyBudgetCents: 0,
       customCats: { expense: [], income: [] },
-      dailyRemind: { enabled: false, time: '21:00' }
+      dailyRemind: { enabled: false, time: '21:00' },
+      recurringTemplates: [],
+      recurringDone: {}
     },
     hideAssets: true,
     assetJustRevealed: false,
     ledgerMonth: todayStr().slice(0, 7),
     ledgerSearchOpen: false,
     ledgerQuery: '',
+    ledgerFilterType: 'all', // 'all' | 'expense' | 'income' | 'private'
+    ledgerFilterCat: '',
     statsPeriod: 'month', // 'month' | 'year'
     statsType: 'expense', // 'expense' | 'income'
     statsMonth: todayStr().slice(0, 7),
@@ -3711,6 +3888,7 @@ input, textarea {
       partnerTasks: [],
       reactions: [],
       unreadItems: [],
+      hasPulledOnce: false,
       syncing: false,
       syncActiveCount: 0,
       syncError: '',
@@ -3757,8 +3935,15 @@ input, textarea {
 
     const p = readJson(KEYS.PREFS, null);
     if (p && typeof p === 'object') {
+      const cleanDone = {};
+      if (p.recurringDone && typeof p.recurringDone === 'object') {
+        for (const k of Object.keys(p.recurringDone)) {
+          const v = p.recurringDone[k];
+          if (v === 'added' || v === 'skipped') cleanDone[k] = v;
+        }
+      }
       state.prefs = {
-        themeMode: ['light', 'dark', 'system'].includes(p.themeMode) ? p.themeMode : 'system',
+        themeMode: ['light', 'dark', 'system'].includes(p.themeMode) ? p.themeMode : 'light',
         lastAccount: 'total',
         monthlyBudgetCents: Math.max(0, Math.round(Number(p.monthlyBudgetCents || 0))),
         customCats: {
@@ -3768,7 +3953,11 @@ input, textarea {
         dailyRemind: {
           enabled: !!(p.dailyRemind && p.dailyRemind.enabled),
           time: (p.dailyRemind && /^\d{2}:\d{2}$/.test(String(p.dailyRemind.time || ''))) ? String(p.dailyRemind.time) : '21:00'
-        }
+        },
+        recurringTemplates: Array.isArray(p.recurringTemplates)
+          ? p.recurringTemplates.map(normRecurringTemplate).filter(Boolean)
+          : [],
+        recurringDone: cleanDone
       };
     }
     state.hideAssets = true;
@@ -3792,6 +3981,8 @@ input, textarea {
         lastProvider: String(cp.lastProvider || '')
       };
     }
+    invalidateVaultCache();
+    loadMyOutFromStorage();
 
     const ann = readJson(KEYS.ANNIV, null);
     state.anniversaries = (ann && Array.isArray(ann.items))
@@ -4207,6 +4398,60 @@ input, textarea {
     };
   }
 
+  function normRecurringTemplate(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const type = raw.type === 'income' ? 'income' : 'expense';
+    const cents = Math.max(0, Math.round(Number(raw.cents || 0)));
+    if (cents <= 0) return null;
+    const rawDay = Math.round(Number(raw.day || 1));
+    const day = rawDay >= 29 ? 31 : Math.max(1, Math.min(28, rawDay));
+    return {
+      id: String(raw.id || uid('rc')),
+      type,
+      cents,
+      cat: String(raw.cat || (type === 'income' ? 'other_i' : 'other_e')),
+      note: String(raw.note || '').trim().slice(0, 40),
+      day,
+      enabled: raw.enabled !== false
+    };
+  }
+
+  function getDueRecurringTemplates(todayVal) {
+    const tpls = Array.isArray(state.prefs.recurringTemplates) ? state.prefs.recurringTemplates : [];
+    if (!tpls.length) return [];
+    const today = todayVal || todayStr();
+    const ym = today.slice(0, 7);
+    const todayDay = Number(today.slice(8, 10));
+    const lastDay = daysInMonth(ym);
+    const doneMap = (state.prefs.recurringDone && typeof state.prefs.recurringDone === 'object') ? state.prefs.recurringDone : {};
+    const due = [];
+    for (const tpl of tpls) {
+      if (!tpl || tpl.enabled === false || tpl.cents <= 0) continue;
+      const dueDay = tpl.day >= 29 ? lastDay : Math.max(1, Math.min(28, tpl.day));
+      const doneKey = tpl.id + '_' + ym;
+      if (todayDay >= dueDay && !doneMap[doneKey]) {
+        due.push({
+          tpl,
+          doneKey,
+          dueDay,
+          dueDate: ym + '-' + pad2(dueDay)
+        });
+      }
+    }
+    return due;
+  }
+
+  function scheduleAutoBackup() {
+    if (!window.GoujiNative || !GoujiNative.saveAutoBackup) return;
+    clearTimeout(backupTimer);
+    backupTimer = setTimeout(() => {
+      try {
+        const s = buildSnapshots();
+        GoujiNative.saveAutoBackup(s.allJson, s.ledgerJson, s.assetJson, s.taskJson);
+      } catch (e) { }
+    }, 800);
+  }
+
   function persistAll(skipBackup, skipCouplePush) {
     try {
       localStorage.setItem(KEYS.LEDGER, JSON.stringify({ version: 1, records: state.records }));
@@ -4217,14 +4462,8 @@ input, textarea {
     } catch (e) {
       toast('存储空间不足，保存失败');
     }
-    if (!skipBackup && window.GoujiNative && GoujiNative.saveAutoBackup) {
-      clearTimeout(backupTimer);
-      backupTimer = setTimeout(() => {
-        try {
-          const s = buildSnapshots();
-          GoujiNative.saveAutoBackup(s.allJson, s.ledgerJson, s.assetJson, s.taskJson);
-        } catch (e) { }
-      }, 800);
+    if (!skipBackup) {
+      scheduleAutoBackup();
     }
     if (!skipCouplePush && state.couple.enabled && getActiveVault()) {
       scheduleCouplePush();
@@ -4237,6 +4476,42 @@ input, textarea {
     if (!window.GoujiNative) return;
     clearTimeout(nativeSyncTimer);
     nativeSyncTimer = setTimeout(pushNativeWidgetsAndReminders, 300);
+  }
+
+  function pushCoupleNotifyConfig() {
+    if (!window.GoujiNative || !GoujiNative.syncCoupleNotifyConfig) return;
+    try {
+      if (!state.couple.enabled) {
+        GoujiNative.syncCoupleNotifyConfig(JSON.stringify({ enabled: false }));
+        return;
+      }
+      const vault = getActiveVault();
+      if (!vault) {
+        GoujiNative.syncCoupleNotifyConfig(JSON.stringify({ enabled: false }));
+        return;
+      }
+      const myRole = getMyRole();
+      const otherRole = getOtherRole(myRole);
+      const myOut = normOutBox(state.coupleRuntime.myOut);
+      const seenReactionIds = (myOut.readIds || []).slice(-300);
+      const seenTaskSet = new Set(myOut.ackedTaskIds || []);
+      for (const t of state.tasks) {
+        if (t && t.partnerTaskId) seenTaskSet.add(t.partnerTaskId);
+      }
+      GoujiNative.syncCoupleNotifyConfig(JSON.stringify({
+        enabled: true,
+        myRole,
+        partnerName: getPartnerNickname(),
+        giteeToken: vault.gt,
+        giteeGistId: vault.gi,
+        githubToken: vault.ht,
+        githubGistId: vault.hi,
+        partnerOutFile: otherRole + '_out.json',
+        partnerFile: otherRole + '.json',
+        seenReactionIds,
+        seenTaskIds: Array.from(seenTaskSet).slice(-300)
+      }));
+    } catch (e) { }
   }
 
   function pushNativeWidgetsAndReminders() {
@@ -4258,6 +4533,17 @@ input, textarea {
       }
     }
 
+    let partnerTodayExpenseCents = -1;
+    if (state.couple.enabled && state.coupleRuntime.partner && Array.isArray(state.coupleRuntime.partner.ledger)) {
+      let pSum = 0;
+      for (const pr of state.coupleRuntime.partner.ledger) {
+        if (pr && !pr.isPrivate && pr.type === 'expense' && String(pr.date || '').slice(0, 10) === today) {
+          pSum += Math.max(0, Math.round(Number(pr.cents || 0)));
+        }
+      }
+      partnerTodayExpenseCents = pSum;
+    }
+
     const annivList = (state.anniversaries || [])
       .filter(a => a && !a.deleted)
       .map(a => ({ item: a, view: calcAnniversaryDisplay(a, today) }))
@@ -4270,18 +4556,40 @@ input, textarea {
 
     const mainAnniv = annivList[0] || null;
     const nextAnniv = annivList[1] || null;
+    const resolveAnnivTarget = entry => {
+      if (!entry || !entry.item) return '';
+      const it = entry.item;
+      if (it.mode === 'annual' && it.calendar === 'lunar') {
+        return nextLunarAnnualOccurrence(it.lunarMonth, it.lunarDay, today);
+      }
+      return it.date || '';
+    };
+
+    const widgetPayload = JSON.stringify({
+      monthExpenseCents,
+      todayExpenseCents,
+      budgetCents: state.prefs.monthlyBudgetCents || 0,
+      annivMainTitle: mainAnniv ? mainAnniv.item.title : '',
+      annivMainDays: mainAnniv ? mainAnniv.view.daysText : '',
+      annivNextText: nextAnniv ? (nextAnniv.item.title + ' · ' + nextAnniv.view.daysText) : '',
+      snapshotDate: today,
+      snapshotMonth: curYm,
+      coupleEnabled: !!state.couple.enabled,
+      myName: getMyNickname(),
+      partnerName: getPartnerNickname(),
+      partnerTodayExpenseCents,
+      annivMainTargetDate: resolveAnnivTarget(mainAnniv),
+      annivMainMode: mainAnniv ? (mainAnniv.item.mode || 'countdown') : '',
+      annivMainIsLunar: !!(mainAnniv && mainAnniv.item.calendar === 'lunar'),
+      annivSubTargetDate: resolveAnnivTarget(nextAnniv),
+      annivSubMode: nextAnniv ? (nextAnniv.item.mode || 'countdown') : '',
+      annivSubIsLunar: !!(nextAnniv && nextAnniv.item.calendar === 'lunar')
+    });
 
     if (GoujiNative.syncWidgetSnapshot) {
-      try {
-        GoujiNative.syncWidgetSnapshot(JSON.stringify({
-          monthExpenseCents,
-          todayExpenseCents,
-          budgetCents: state.prefs.monthlyBudgetCents || 0,
-          annivMainTitle: mainAnniv ? mainAnniv.item.title : '',
-          annivMainDays: mainAnniv ? mainAnniv.view.daysText : '',
-          annivNextText: nextAnniv ? (nextAnniv.item.title + ' · ' + nextAnniv.view.daysText) : ''
-        }));
-      } catch (e) { }
+      try { GoujiNative.syncWidgetSnapshot(widgetPayload); } catch (e) { }
+    } else if (GoujiNative.updateWidgetSnapshot) {
+      try { GoujiNative.updateWidgetSnapshot(widgetPayload); } catch (e) { }
     }
 
     if (GoujiNative.syncReminders) {
@@ -4290,7 +4598,7 @@ input, textarea {
         const maxAt = now + 30 * 86400000;
         const taskItems = [];
         for (const t of state.tasks) {
-          if (t.done || !t.due) continue;
+          if (t.done || !t.due || t.parentId) continue;
           const timeStr = (t.time && /^\d{2}:\d{2}$/.test(t.time)) ? t.time : '09:00';
           const parts = t.due.split('-').map(Number);
           const tp = timeStr.split(':').map(Number);
@@ -4384,12 +4692,17 @@ input, textarea {
     return getCats(type);
   }
 
+  function fallbackCatName(key) {
+    if (!key || key === 'other' || key === 'other_e' || key === 'other_i') return '其他';
+    return '已删分类';
+  }
+
   function findViewCat(scope, type, key) {
     if (type === 'transfer') return findCat(type, key);
     const list = getViewCats(scope, type);
     const hit = list.find(c => c.k === key);
     if (hit) return hit;
-    return { k: key || 'other', n: key || '其他', color: 'var(--brown)', soft: 'var(--brown-soft)', ico: 'other' };
+    return { k: key || 'other', n: fallbackCatName(key), color: 'var(--brown)', soft: 'var(--brown-soft)', ico: 'other' };
   }
 
   function getRecordReaction(ownerId, recordId) {
@@ -4443,9 +4756,28 @@ input, textarea {
     }
   }
 
+  let _cachedVaultPass = '';
+  let _cachedVaultVal = null;
+  function invalidateVaultCache() {
+    _cachedVaultPass = '';
+    _cachedVaultVal = null;
+  }
+
   function getActiveVault() {
-    if (state.couple.passphrase) return unlockCoupleVault(state.couple.passphrase);
-    return null;
+    const pass = String((state.couple && state.couple.passphrase) || '').trim();
+    if (!pass) {
+      invalidateVaultCache();
+      return null;
+    }
+    if (pass === _cachedVaultPass && _cachedVaultVal) return _cachedVaultVal;
+    const v = unlockCoupleVault(pass);
+    if (v) {
+      _cachedVaultPass = pass;
+      _cachedVaultVal = v;
+    } else {
+      invalidateVaultCache();
+    }
+    return v;
   }
 
   async function fetchWithTimeout(url, opts, timeoutMs) {
@@ -4494,6 +4826,156 @@ input, textarea {
     return { ok: false, error: r1.error || r2.error || ('HTTP ' + (r1.status || r2.status || 0)) };
   }
 
+  const GITHUB_DIRTY_KEY = 'gouji_github_dirty_v1';
+  const COUPLE_MY_OUT_KEY = 'gouji_my_out_v1';
+  const COUPLE_MY_OUT_DIRTY_KEY = 'gouji_my_out_dirty_v1';
+
+  function isGithubDirty() {
+    try { return localStorage.getItem(GITHUB_DIRTY_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setGithubDirty(dirty) {
+    try {
+      if (dirty) localStorage.setItem(GITHUB_DIRTY_KEY, '1');
+      else localStorage.removeItem(GITHUB_DIRTY_KEY);
+    } catch (e) { }
+  }
+  function isMyOutDirty() {
+    try { return localStorage.getItem(COUPLE_MY_OUT_DIRTY_KEY) === '1'; } catch (e) { return false; }
+  }
+  function setMyOutDirty(dirty) {
+    try {
+      if (dirty) localStorage.setItem(COUPLE_MY_OUT_DIRTY_KEY, '1');
+      else localStorage.removeItem(COUPLE_MY_OUT_DIRTY_KEY);
+    } catch (e) { }
+  }
+  function saveMyOutToStorage(out) {
+    try {
+      localStorage.setItem(COUPLE_MY_OUT_KEY, JSON.stringify({
+        role: getMyRole(),
+        out: normOutBox(out)
+      }));
+    } catch (e) { }
+  }
+  function loadMyOutFromStorage() {
+    try {
+      const saved = readJson(COUPLE_MY_OUT_KEY, null);
+      if (saved && saved.role === getMyRole() && saved.out) {
+        state.coupleRuntime.myOut = normOutBox(saved.out);
+        return;
+      }
+    } catch (e) { }
+    state.coupleRuntime.myOut = normOutBox(null);
+  }
+  function clearMyOutStorage() {
+    try {
+      localStorage.removeItem(COUPLE_MY_OUT_KEY);
+      localStorage.removeItem(COUPLE_MY_OUT_DIRTY_KEY);
+    } catch (e) { }
+    state.coupleRuntime.myOut = normOutBox(null);
+  }
+
+  function mergeOutBoxes(localRaw, remoteRaw) {
+    const loc = normOutBox(localRaw);
+    const rem = normOutBox(remoteRaw);
+    let remoteNeedsUpdate = false;
+
+    const taskMap = new Map();
+    for (const t of rem.tasksForPartner) {
+      if (t && t.id) taskMap.set(t.id, t);
+    }
+    for (const t of loc.tasksForPartner) {
+      if (t && t.id && !taskMap.has(t.id)) {
+        taskMap.set(t.id, t);
+        remoteNeedsUpdate = true;
+      }
+    }
+    const tasksForPartner = Array.from(taskMap.values())
+      .sort((a, b) => Number(b.created_at || 0) - Number(a.created_at || 0))
+      .slice(0, 120);
+
+    const reactionsOnPartner = { ...rem.reactionsOnPartner };
+    for (const recId of Object.keys(loc.reactionsOnPartner)) {
+      const lRx = loc.reactionsOnPartner[recId];
+      const rRx = reactionsOnPartner[recId];
+      if (lRx && (!rRx || Number(lRx.updated_at || 0) > Number(rRx.updated_at || 0))) {
+        reactionsOnPartner[recId] = lRx;
+        remoteNeedsUpdate = true;
+      }
+    }
+
+    const repliesOnSelf = { ...rem.repliesOnSelf };
+    for (const recId of Object.keys(loc.repliesOnSelf)) {
+      const lRp = loc.repliesOnSelf[recId];
+      const rRp = repliesOnSelf[recId];
+      if (lRp && (!rRp || Number(lRp.reply_at || 0) > Number(rRp.reply_at || 0))) {
+        repliesOnSelf[recId] = lRp;
+        remoteNeedsUpdate = true;
+      }
+    }
+
+    const comments = {};
+    const allRecIds = new Set([...Object.keys(rem.comments), ...Object.keys(loc.comments)]);
+    for (const recId of allRecIds) {
+      const rArr = Array.isArray(rem.comments[recId]) ? rem.comments[recId] : [];
+      const lArr = Array.isArray(loc.comments[recId]) ? loc.comments[recId] : [];
+      const cMap = new Map();
+      for (const c of rArr) if (c && c.id) cMap.set(String(c.id), c);
+      for (const c of lArr) {
+        if (c && c.id && !cMap.has(String(c.id))) {
+          cMap.set(String(c.id), c);
+          remoteNeedsUpdate = true;
+        }
+      }
+      const mergedArr = Array.from(cMap.values()).sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+      if (mergedArr.length) comments[recId] = mergedArr;
+    }
+
+    const readSet = new Set(rem.readIds);
+    for (const id of loc.readIds) {
+      if (id && !readSet.has(id)) {
+        readSet.add(id);
+        remoteNeedsUpdate = true;
+      }
+    }
+    const ackSet = new Set(rem.ackedTaskIds);
+    for (const id of loc.ackedTaskIds) {
+      if (id && !ackSet.has(id)) {
+        ackSet.add(id);
+        remoteNeedsUpdate = true;
+      }
+    }
+
+    return {
+      out: {
+        tasksForPartner,
+        reactionsOnPartner,
+        repliesOnSelf,
+        comments,
+        readIds: Array.from(readSet).slice(-500),
+        ackedTaskIds: Array.from(ackSet).slice(-300)
+      },
+      remoteNeedsUpdate
+    };
+  }
+
+  async function patchGithubOnly(vault, filesObj) {
+    const filesPayload = {};
+    for (const k of Object.keys(filesObj)) {
+      filesPayload[k] = { content: typeof filesObj[k] === 'string' ? filesObj[k] : JSON.stringify(filesObj[k]) };
+    }
+    const ghUrl = 'https://api.github.com/gists/' + encodeURIComponent(vault.hi);
+    const r = await fetchWithTimeout(ghUrl, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + vault.ht,
+        'Accept': 'application/vnd.github+json'
+      },
+      body: JSON.stringify({ files: filesPayload })
+    }, 7500);
+    return r;
+  }
+
   async function patchGistDual(vault, filesObj) {
     const filesPayload = {};
     for (const k of Object.keys(filesObj)) {
@@ -4520,13 +5002,16 @@ input, textarea {
 
     const r1 = await pGitee;
     if (r1.ok) {
-      pGithub.catch(() => {});
+      pGithub.then(r2 => {
+        if (!r2 || !r2.ok) setGithubDirty(true);
+      }).catch(() => { setGithubDirty(true); });
       return { ok: true, provider: 'gitee' };
     }
     const r2 = await pGithub;
     if (r2.ok) {
       return { ok: true, provider: 'github' };
     }
+    setGithubDirty(true);
     return { ok: false, error: r1.error || r2.error || '双云通道均不可用' };
   }
 
@@ -4756,18 +5241,37 @@ input, textarea {
     const vault = patchVault || getActiveVault();
     if (!vault) return { ok: false, error: '口令无效' };
     const role = getMyRole();
-    const out = normOutBox(state.coupleRuntime.myOut);
+    let out = normOutBox(state.coupleRuntime.myOut);
     if (out.readIds.length > 500) out.readIds = out.readIds.slice(-500);
     if (out.ackedTaskIds.length > 300) out.ackedTaskIds = out.ackedTaskIds.slice(-300);
     if (out.tasksForPartner.length > 120) out.tasksForPartner = out.tasksForPartner.slice(0, 120);
     state.coupleRuntime.myOut = out;
+    saveMyOutToStorage(out);
+    setMyOutDirty(true);
+
+    // 首次拉取成功前禁止拿本地残缺/空 myOut 覆写远端：先拉取远端按 ID 合并再提交
+    if (!state.coupleRuntime.hasPulledOnce) {
+      const fRes = await fetchGistDual(vault);
+      if (!fRes || !fRes.ok) {
+        return { ok: false, error: (fRes && fRes.error) || '首次同步远端失败' };
+      }
+      const remoteOut = normOutBox(fRes.files && fRes.files[role + '_out.json']);
+      const merged = mergeOutBoxes(out, remoteOut);
+      out = merged.out;
+      state.coupleRuntime.myOut = out;
+      saveMyOutToStorage(out);
+      state.coupleRuntime.hasPulledOnce = true;
+    }
+
     const files = {};
     files[role + '_out.json'] = out;
     const res = await patchGistDual(vault, files);
     if (res.ok) {
+      setMyOutDirty(false);
       state.couple.lastProvider = res.provider;
       state.couple.lastSyncAt = Date.now();
       saveCouplePrefs();
+      pushCoupleNotifyConfig();
     }
     return res;
   }
@@ -4838,10 +5342,49 @@ input, textarea {
     } catch (e) { }
   }
   let couplePushTimer = null;
+  let couplePushing = false;
+  let couplePendingRepush = false;
   function scheduleCouplePush() {
     if (state.couple && state.couple.enabled) setCoupleDirty(true);
+    if (couplePushing) couplePendingRepush = true;
     clearTimeout(couplePushTimer);
     couplePushTimer = setTimeout(() => { couplePush(true); }, 1500);
+  }
+  function buildMyCoupleSnapshotPayload() {
+    const role = getMyRole();
+    const publicRecords = state.records.filter(r => !r.isPrivate);
+    const publicSummary = calcNetAssets(publicRecords);
+    const pruneBefore = Date.now() - 90 * 86400000;
+    const cleanAnniv = (state.anniversaries || []).filter(a => !(a.deleted && a.updatedAt < pruneBefore));
+    return {
+      memberId: role,
+      role,
+      profile: { nickname: getMyNickname(), avatarKey: role },
+      shareAssets: !!state.couple.shareAssets,
+      ledger: publicRecords,
+      customCats: state.prefs.customCats,
+      monthBudget: state.prefs.monthlyBudgetCents || 0,
+      assetsSummary: state.couple.shareAssets ? {
+        net: publicSummary.net,
+        baseDate: publicSummary.baseDate,
+        trend: computeAssetTrend(6, publicRecords, publicSummary.net, publicSummary.baseDate)
+      } : null,
+      tasks: state.tasks,
+      anniversaries: cleanAnniv,
+      updatedAt: Date.now(),
+      serverUpdatedAt: Date.now()
+    };
+  }
+  async function flushGithubBackupIfDirty(vault) {
+    if (!vault || !isGithubDirty()) return;
+    const role = getMyRole();
+    const files = {};
+    files[role + '.json'] = buildMyCoupleSnapshotPayload();
+    if (state.coupleRuntime.hasPulledOnce) {
+      files[role + '_out.json'] = normOutBox(state.coupleRuntime.myOut);
+    }
+    const r = await patchGithubOnly(vault, files);
+    if (r && r.ok) setGithubDirty(false);
   }
   async function syncCoupleAuto(silent) {
     const vault = getActiveVault();
@@ -4849,45 +5392,41 @@ input, textarea {
     if (isCoupleDirty()) {
       try { await couplePush(true); } catch (e) { }
     }
-    return couplePull(silent);
+    const res = await couplePull(silent);
+    if (isGithubDirty()) {
+      flushGithubBackupIfDirty(vault).catch(() => {});
+    }
+    return res;
   }
 
   async function couplePush(silent) {
     const vault = getActiveVault();
     if (!state.couple.enabled || !vault) return { ok: false };
+    if (couplePushing) {
+      couplePendingRepush = true;
+      setCoupleDirty(true);
+      return { ok: true, queued: true };
+    }
+    couplePushing = true;
+    couplePendingRepush = false;
     beginCoupleSyncBadge();
+    let res = { ok: false, error: '网络异常' };
     try {
       const role = getMyRole();
-      const summary = calcNetAssets();
-      const pruneBefore = Date.now() - 90 * 86400000;
-      const cleanAnniv = (state.anniversaries || []).filter(a => !(a.deleted && a.updatedAt < pruneBefore));
-      const payload = {
-        memberId: role,
-        role,
-        profile: { nickname: getMyNickname(), avatarKey: role },
-        shareAssets: !!state.couple.shareAssets,
-        ledger: state.records.filter(r => !r.isPrivate),
-        customCats: state.prefs.customCats,
-        monthBudget: state.prefs.monthlyBudgetCents || 0,
-        assetsSummary: state.couple.shareAssets ? {
-          net: summary.net,
-          baseDate: summary.baseDate,
-          trend: computeAssetTrend(6)
-        } : null,
-        tasks: state.tasks,
-        anniversaries: cleanAnniv,
-        updatedAt: Date.now(),
-        serverUpdatedAt: Date.now()
-      };
       const files = {};
-      files[role + '.json'] = payload;
-      const res = await patchGistDual(vault, files);
+      files[role + '.json'] = buildMyCoupleSnapshotPayload();
+      res = await patchGistDual(vault, files);
       if (res && res.ok) {
-        setCoupleDirty(false);
+        if (!couplePendingRepush) {
+          setCoupleDirty(false);
+        }
         state.couple.lastSyncAt = Date.now();
         state.couple.lastProvider = res.provider;
         saveCouplePrefs();
         endCoupleSyncBadge(true);
+        if (isGithubDirty()) {
+          flushGithubBackupIfDirty(vault).catch(() => {});
+        }
       } else {
         const err = (res && res.error) || '网络异常';
         endCoupleSyncBadge(false, err);
@@ -4898,6 +5437,12 @@ input, textarea {
       endCoupleSyncBadge(false, '网络异常');
       if (!silent) toast('同步上传失败：网络异常');
       return { ok: false, error: '网络异常' };
+    } finally {
+      couplePushing = false;
+      if (couplePendingRepush) {
+        couplePendingRepush = false;
+        setTimeout(() => { couplePush(true); }, 120);
+      }
     }
   }
 
@@ -4920,7 +5465,18 @@ input, textarea {
       state.couple.lastSyncAt = Date.now();
       saveCouplePrefs();
 
+      const role = getMyRole();
+      const remoteMyOut = normOutBox(res.files[role + '_out.json']);
+      let needPushMergedOut = false;
+      if (!state.coupleRuntime.hasPulledOnce || isMyOutDirty()) {
+        const mergedOut = mergeOutBoxes(state.coupleRuntime.myOut, remoteMyOut);
+        res.files[role + '_out.json'] = mergedOut.out;
+        needPushMergedOut = mergedOut.remoteNeedsUpdate || isMyOutDirty();
+      }
+      state.coupleRuntime.hasPulledOnce = true;
+
       rebuildCoupleRuntimeFromFiles(res.files);
+      saveMyOutToStorage(state.coupleRuntime.myOut);
 
       const pSnap = state.coupleRuntime.partner;
       if (pSnap && Array.isArray(pSnap.anniversaries)) {
@@ -4930,6 +5486,7 @@ input, textarea {
           try {
             localStorage.setItem(KEYS.ANNIV, JSON.stringify({ version: 1, items: state.anniversaries }));
           } catch (e) { }
+          scheduleAutoBackup();
         }
       }
 
@@ -4962,13 +5519,14 @@ input, textarea {
         persistAll(false, true);
         await saveMyOutBox(vault);
         scheduleCouplePush();
-      } else if (myOut.ackedTaskIds.length !== ackSet.size) {
+      } else if (myOut.ackedTaskIds.length !== ackSet.size || needPushMergedOut) {
         await saveMyOutBox(vault);
       }
 
       renderActiveTab();
       updateCoupleNoticePill();
       scheduleNativeSync();
+      pushCoupleNotifyConfig();
       return res;
     } catch (e) {
       syncErr = '网络异常';
@@ -5299,6 +5857,29 @@ input, textarea {
 
         if (inp) {
           inp.oninput = syncComposerHeight;
+          inp.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+              e.preventDefault();
+              if (sendBtn && !sendBtn.disabled) sendBtn.click();
+            }
+          });
+          const scrollAfterKb = () => {
+            if (document.getElementById('rxChatList') !== listEl) return;
+            scrollBottom();
+            setTimeout(scrollBottom, 160);
+            setTimeout(scrollBottom, 340);
+          };
+          inp.addEventListener('focus', scrollAfterKb);
+          if (window.visualViewport) {
+            const onVvResize = () => {
+              if (document.getElementById('rxChatList') !== listEl) {
+                window.visualViewport.removeEventListener('resize', onVvResize);
+                return;
+              }
+              scrollBottom();
+            };
+            window.visualViewport.addEventListener('resize', onVvResize);
+          }
           setTimeout(() => {
             try { inp.focus(); } catch (e) { }
           }, 120);
@@ -5371,7 +5952,7 @@ input, textarea {
 
   /* ======================== 4. 主题与系统栏 ======================== */
   function applyTheme(notifyNative) {
-    const mode = state.prefs.themeMode || 'system';
+    const mode = state.prefs.themeMode || 'light';
     let dark = false;
     if (mode === 'dark') {
       dark = true;
@@ -5422,7 +6003,7 @@ input, textarea {
     const list = getCats(type);
     const hit = list.find(c => c.k === key);
     if (hit) return hit;
-    return { k: key || 'other', n: key || '其他', color: 'var(--brown)', soft: 'var(--brown-soft)', ico: 'other' };
+    return { k: key || 'other', n: fallbackCatName(key), color: 'var(--brown)', soft: 'var(--brown-soft)', ico: 'other' };
   }
 
   function findAccount(id) {
@@ -5466,11 +6047,12 @@ input, textarea {
     return true;
   }
 
-  function calcAccountCents(acc) {
+  function calcAccountCents(acc, recsArg) {
     const target = acc || state.accounts[0] || { id: 'total', n: '总资产', kind: 'cash', base: 0, baseDate: null };
+    const list = Array.isArray(recsArg) ? recsArg : state.records;
     let v = Math.round(Number(target.base || 0));
-    for (let i = 0; i < state.records.length; i++) {
-      const r = state.records[i];
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
       if (r.type === 'transfer') continue;
       if (target.baseDate && r.date < target.baseDate) continue;
       v += (r.type === 'income' ? r.cents : -r.cents);
@@ -5478,9 +6060,9 @@ input, textarea {
     return v;
   }
 
-  function calcNetAssets() {
+  function calcNetAssets(recsArg) {
     const acc = state.accounts[0] || { id: 'total', n: '总资产', kind: 'cash', base: 0, baseDate: null };
-    const net = calcAccountCents(acc);
+    const net = calcAccountCents(acc, recsArg);
     return {
       total: net >= 0 ? net : 0,
       debt: net < 0 ? Math.abs(net) : 0,
@@ -5693,6 +6275,8 @@ input, textarea {
     document.getElementById('tmClearBtn').onclick = () => { haptic(); closePicker(); opts.onSelect(''); };
     document.getElementById('tmCancelBtn').onclick = closePicker;
     document.getElementById('tmOkBtn').onclick = () => {
+      selH = Math.min(23, Math.max(0, Math.round(wh.scrollTop / itemH)));
+      selM = Math.min(59, Math.max(0, Math.round(wm.scrollTop / itemH)));
       haptic();
       closePicker();
       opts.onSelect(pad2(selH) + ':' + pad2(selM));
@@ -5752,6 +6336,8 @@ input, textarea {
 
     document.getElementById('lmCancelBtn').onclick = closePicker;
     document.getElementById('lmOkBtn').onclick = () => {
+      selM = Math.min(12, Math.max(1, Math.round(wm.scrollTop / itemH) + 1));
+      selD = Math.min(30, Math.max(1, Math.round(wd.scrollTop / itemH) + 1));
       haptic();
       closePicker();
       if (opts && typeof opts.onSelect === 'function') {
@@ -5784,7 +6370,7 @@ input, textarea {
         btn.onclick = () => {
           const val = btns[Number(btn.dataset.idx)].value;
           bd.classList.remove('open');
-          activeOverlay = null;
+          activeOverlay = document.getElementById('sheetBackdrop').classList.contains('open') ? 'sheet' : null;
           if (dialogResolver) {
             const r = dialogResolver;
             dialogResolver = null;
@@ -5808,7 +6394,7 @@ input, textarea {
     }
     if (activeOverlay === 'dialog') {
       document.getElementById('dialogBackdrop').classList.remove('open');
-      activeOverlay = null;
+      activeOverlay = document.getElementById('sheetBackdrop').classList.contains('open') ? 'sheet' : null;
       if (dialogResolver) {
         const r = dialogResolver;
         dialogResolver = null;
@@ -5823,6 +6409,8 @@ input, textarea {
     if (state.ledgerSearchOpen) {
       state.ledgerSearchOpen = false;
       state.ledgerQuery = '';
+      state.ledgerFilterType = 'all';
+      state.ledgerFilterCat = '';
       renderLedger();
       return true;
     }
@@ -5882,7 +6470,11 @@ input, textarea {
       slot.innerHTML = '<button class="nav-tint-btn" id="btnLedgerSearch" aria-label="搜索">' + svg('search') + '</button>';
       document.getElementById('btnLedgerSearch').onclick = () => {
         state.ledgerSearchOpen = !state.ledgerSearchOpen;
-        if (!state.ledgerSearchOpen) state.ledgerQuery = '';
+        if (!state.ledgerSearchOpen) {
+          state.ledgerQuery = '';
+          state.ledgerFilterType = 'all';
+          state.ledgerFilterCat = '';
+        }
         renderLedger();
         if (state.ledgerSearchOpen) {
           setTimeout(() => {
@@ -5919,14 +6511,334 @@ input, textarea {
   });
 
   /* ======================== 8. Tab 1: 明细 (Ledger) ======================== */
-  function renderLedger() {
-    const pane = document.getElementById('pane-ledger');
+  function openLedgerFilterCatPicker(scope) {
+    const expCats = getViewCats(scope, 'expense');
+    const incCats = getViewCats(scope, 'income');
+    const curCat = state.ledgerFilterCat || '';
+    const renderGrid = list =>
+      '<div class="cat-grid compact" style="margin-bottom:10px">' +
+        list.map(c =>
+          '<button class="cat-cell' + (curCat === c.k ? ' active' : '') + '" data-fcat="' + esc(c.k) + '">' +
+            '<div class="cat-badge solid" style="width:28px;height:28px;border-radius:9px;background-color:' + c.color + '">' + catIcon(c.ico) + '</div>' +
+            '<span class="cat-cell-name">' + esc(c.n) + '</span>' +
+          '</button>'
+        ).join('') +
+      '</div>';
+
+    openSheet('按分类筛选', '<button class="sheet-act-btn" id="btnFcatClear">不限分类</button>',
+      '<div class="group-header"><span>支出分类</span></div>' +
+      renderGrid(expCats) +
+      '<div class="group-header"><span>收入分类</span></div>' +
+      renderGrid(incCats),
+      body => {
+        document.getElementById('btnFcatClear').onclick = () => {
+          haptic();
+          state.ledgerFilterCat = '';
+          closeSheet();
+          renderLedgerFilterBar();
+          renderLedgerDynamic();
+        };
+        body.querySelectorAll('[data-fcat]').forEach(btn => {
+          btn.onclick = () => {
+            haptic();
+            state.ledgerFilterCat = state.ledgerFilterCat === btn.dataset.fcat ? '' : btn.dataset.fcat;
+            closeSheet();
+            renderLedgerFilterBar();
+            renderLedgerDynamic();
+          };
+        });
+      }
+    );
+  }
+
+  function renderLedgerFilterBar() {
+    const bar = document.getElementById('ledgerFilterBar');
+    if (!bar) return;
+    const scope = getCoupleScope();
+    const isPartner = scope === 'partner';
+    if (isPartner && state.ledgerFilterType === 'private') state.ledgerFilterType = 'all';
+    const ft = state.ledgerFilterType || 'all';
+    const fc = state.ledgerFilterCat || '';
+    let catChipLabel = '按分类 ▾';
+    if (fc) {
+      const hitExp = getViewCats(scope, 'expense').find(c => c.k === fc);
+      const hitInc = getViewCats(scope, 'income').find(c => c.k === fc);
+      const found = hitExp || hitInc;
+      catChipLabel = (found ? found.n : '已选分类') + ' ▾';
+    }
+    bar.innerHTML =
+      '<button class="ios-chip' + (ft === 'all' && !fc ? ' active' : '') + '" data-lft="all">全部</button>' +
+      '<button class="ios-chip' + (ft === 'expense' ? ' active' : '') + '" data-lft="expense">支出</button>' +
+      '<button class="ios-chip' + (ft === 'income' ? ' active' : '') + '" data-lft="income">收入</button>' +
+      (!isPartner ? '<button class="ios-chip' + (ft === 'private' ? ' active' : '') + '" data-lft="private">仅自己</button>' : '') +
+      '<button class="ios-chip' + (fc ? ' active' : '') + '" id="btnLedgerCatFilter">' + esc(catChipLabel) + '</button>';
+
+    bar.querySelectorAll('[data-lft]').forEach(btn => {
+      btn.onclick = () => {
+        haptic();
+        const v = btn.dataset.lft;
+        if (v === 'all') {
+          state.ledgerFilterType = 'all';
+          state.ledgerFilterCat = '';
+        } else {
+          state.ledgerFilterType = state.ledgerFilterType === v ? 'all' : v;
+        }
+        renderLedgerFilterBar();
+        renderLedgerDynamic();
+      };
+    });
+    const catBtn = document.getElementById('btnLedgerCatFilter');
+    if (catBtn) {
+      catBtn.onclick = () => {
+        haptic();
+        openLedgerFilterCatPicker(scope);
+      };
+    }
+  }
+
+  function applyRecurringEntries(items) {
+    if (!items || !items.length) return;
+    if (!state.prefs.recurringDone || typeof state.prefs.recurringDone !== 'object') {
+      state.prefs.recurringDone = {};
+    }
+    const today = todayStr();
+    const addedIds = [];
+    const doneKeys = [];
+    for (const it of items) {
+      const tpl = it.tpl;
+      const recDate = it.dueDate <= today ? it.dueDate : today;
+      const rec = {
+        id: uid('r'),
+        type: tpl.type === 'income' ? 'income' : 'expense',
+        cat: tpl.cat,
+        cents: tpl.cents,
+        note: tpl.note || '',
+        date: recDate,
+        ts: Date.now(),
+        account: 'total',
+        isPrivate: false
+      };
+      state.records.push(rec);
+      addedIds.push(rec.id);
+      state.prefs.recurringDone[it.doneKey] = 'added';
+      doneKeys.push(it.doneKey);
+    }
+    if (addedIds.length === 1) state.lastAddedRecId = addedIds[0];
+    persistAll();
+    renderLedgerDynamic();
+    const msg = addedIds.length === 1
+      ? ('已入账「' + (items[0].tpl.note || findCat(items[0].tpl.type, items[0].tpl.cat).n) + ' ¥' + fmtCents(items[0].tpl.cents) + '」')
+      : ('已一键入账 ' + addedIds.length + ' 笔固定账单');
+    showUndoBar(msg, () => {
+      const idSet = new Set(addedIds);
+      state.records = state.records.filter(r => !idSet.has(r.id));
+      for (const dk of doneKeys) delete state.prefs.recurringDone[dk];
+      persistAll();
+      renderActiveTab();
+      toast('已撤销入账');
+    });
+  }
+
+  function skipRecurringEntry(item) {
+    if (!item) return;
+    if (!state.prefs.recurringDone || typeof state.prefs.recurringDone !== 'object') {
+      state.prefs.recurringDone = {};
+    }
+    state.prefs.recurringDone[item.doneKey] = 'skipped';
+    persistAll();
+    renderLedgerDynamic();
+    const label = item.tpl.note || findCat(item.tpl.type, item.tpl.cat).n;
+    showUndoBar('已跳过本月「' + label + '」', () => {
+      delete state.prefs.recurringDone[item.doneKey];
+      persistAll();
+      renderActiveTab();
+      toast('已恢复提醒');
+    });
+  }
+
+  function ensureLedgerDelegation(pane) {
+    if (!pane || pane.dataset.ledgerDelegated === '1') return;
+    pane.dataset.ledgerDelegated = '1';
+
+    let lpTimer = null;
+    let swipeState = null; // { wrap, fg, sx, sy, base, mode }
+    function cancelLp() {
+      if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; }
+    }
+
+    pane.addEventListener('touchstart', e => {
+      if (!e.touches || e.touches.length !== 1) return;
+      const scope = getCoupleScope();
+      if (scope === 'partner') return;
+      const fg = e.target && e.target.closest('.swipe-fg[data-rec-id]');
+      if (!fg) return;
+      const wrap = fg.closest('.swipe-wrap');
+      const sx = e.touches[0].clientX;
+      const sy = e.touches[0].clientY;
+
+      if (openSwipeFg && openSwipeFg !== fg) {
+        closeSwipeFg(openSwipeFg, true);
+      }
+      swipeState = {
+        wrap,
+        fg,
+        sx,
+        sy,
+        base: fg.dataset.open === '1' ? -84 : 0,
+        mode: null
+      };
+
+      cancelLp();
+      if (!(e.target && e.target.closest('.rec-rx-strip'))) {
+        lpTimer = setTimeout(() => {
+          lpTimer = null;
+          if (fg.dataset.open === '1') return;
+          if (swipeState && swipeState.mode === 'h') return;
+          const rec = state.records.find(x => x.id === fg.dataset.recId);
+          if (!rec) return;
+          fg.dataset.longPressed = '1';
+          swipeState = null;
+          haptic();
+          openRecordContextMenu(rec);
+        }, 450);
+      }
+    }, { passive: true });
+
+    pane.addEventListener('touchmove', e => {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (!swipeState) { cancelLp(); return; }
+      const dx = e.touches[0].clientX - swipeState.sx;
+      const dy = e.touches[0].clientY - swipeState.sy;
+      if (Math.abs(dx) > 10 || Math.abs(dy) > 10) cancelLp();
+      if (!swipeState.mode) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        swipeState.mode = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'h' : 'v';
+      }
+      if (swipeState.mode !== 'h') return;
+      const { fg, wrap, base } = swipeState;
+      fg.classList.add('swiping');
+      const nx = Math.max(-88, Math.min(0, base + dx));
+      if (nx < -2 && wrap) wrap.classList.add('swipe-active');
+      fg.style.transform = 'translateX(' + nx + 'px)';
+    }, { passive: true });
+
+    function finishTouch() {
+      cancelLp();
+      if (!swipeState) return;
+      const st = swipeState;
+      swipeState = null;
+      if (st.mode !== 'h') return;
+      st.fg.classList.remove('swiping');
+      const cur = parseFloat((st.fg.style.transform || '').replace(/[^-\d.]/g, '')) || 0;
+      if (cur < -42) {
+        st.fg.style.transform = 'translateX(-84px)';
+        st.fg.dataset.open = '1';
+        if (st.wrap) st.wrap.classList.add('swipe-active');
+        openSwipeFg = st.fg;
+      } else {
+        closeSwipeFg(st.fg, false);
+      }
+    }
+    pane.addEventListener('touchend', finishTouch);
+    pane.addEventListener('touchcancel', finishTouch);
+
+    pane.addEventListener('click', e => {
+      const target = e.target;
+      if (!target) return;
+
+      const delBtn = target.closest('.swipe-del-btn');
+      if (delBtn) {
+        e.stopPropagation();
+        const wrap = delBtn.closest('.swipe-wrap');
+        const fg = wrap && wrap.querySelector('.swipe-fg');
+        if (fg) closeSwipeFg(fg, true);
+        if (wrap && wrap.dataset.swipeId) {
+          haptic();
+          deleteRecordWithUndo(wrap.dataset.swipeId);
+        }
+        return;
+      }
+
+      const rxEl = target.closest('[data-rx-rec-id]');
+      if (rxEl) {
+        e.stopPropagation();
+        const scope = getCoupleScope();
+        const allRecs = getViewRecords(scope);
+        const rec = allRecs.find(x => x.id === rxEl.dataset.rxRecId);
+        if (rec) openCoupleReactionModal(rec, scope !== 'partner');
+        return;
+      }
+
+      const dueAllBtn = target.closest('#btnRecDueAll');
+      if (dueAllBtn) {
+        haptic();
+        applyRecurringEntries(getDueRecurringTemplates());
+        return;
+      }
+      const dueAddBtn = target.closest('[data-due-add]');
+      if (dueAddBtn) {
+        haptic();
+        const item = getDueRecurringTemplates().find(x => x.doneKey === dueAddBtn.dataset.dueAdd);
+        if (item) applyRecurringEntries([item]);
+        return;
+      }
+      const dueSkipBtn = target.closest('[data-due-skip]');
+      if (dueSkipBtn) {
+        haptic();
+        const item = getDueRecurringTemplates().find(x => x.doneKey === dueSkipBtn.dataset.dueSkip);
+        if (item) skipRecurringEntry(item);
+        return;
+      }
+
+      const row = target.closest('[data-rec-id]');
+      if (row) {
+        if (row.dataset.longPressed === '1') { row.dataset.longPressed = ''; return; }
+        if (row.dataset.open === '1') { closeSwipeFg(row, false); return; }
+        const scope = getCoupleScope();
+        const isPartner = scope === 'partner';
+        const allRecs = getViewRecords(scope);
+        const rec = allRecs.find(x => x.id === row.dataset.recId);
+        if (!rec) return;
+        if (isPartner) openCoupleReactionModal(rec, false);
+        else openRecordDrawer(rec);
+        return;
+      }
+
+      if (target.closest('#ledGoAssets')) {
+        switchTab('assets');
+        return;
+      }
+      if (target.closest('#ledGoBudget')) {
+        if (getCoupleScope() !== 'partner') {
+          haptic();
+          openBudgetModal();
+        }
+        return;
+      }
+      if (target.closest('#btnLedResetFilter')) {
+        haptic();
+        state.ledgerQuery = '';
+        state.ledgerFilterType = 'all';
+        state.ledgerFilterCat = '';
+        const sInp = document.getElementById('ledgerSearchInp');
+        if (sInp) sInp.value = '';
+        const sClr = document.getElementById('ledSearchClr');
+        if (sClr) sClr.style.display = 'none';
+        renderLedgerFilterBar();
+        renderLedgerDynamic();
+      }
+    });
+  }
+
+  function renderLedgerDynamic() {
+    const dyn = document.getElementById('ledgerDynamicArea');
+    if (!dyn) return;
     const scope = getCoupleScope();
     const isPartner = scope === 'partner';
     const allRecs = getViewRecords(scope);
     const pObj = state.coupleRuntime.partner;
     const ym = state.ledgerMonth;
-    const [y, m] = ym.split('-').map(Number);
+    const [, m] = ym.split('-').map(Number);
 
     const monthRecords = allRecs.filter(r => monthOf(r.date) === ym);
     let exp = 0, inc = 0;
@@ -5936,23 +6848,41 @@ input, textarea {
     }
     const net = inc - exp;
 
-    let filtered = state.ledgerQuery.trim()
-      ? allRecs.filter(r => {
-          const q = state.ledgerQuery.trim().toLowerCase();
-          const c = findViewCat(scope, r.type, r.cat).n.toLowerCase();
-          return r.note.toLowerCase().includes(q) || c.includes(q) || r.date.includes(q);
-        })
-      : monthRecords;
+    const q = state.ledgerQuery.trim().toLowerCase();
+    const ft = isPartner && state.ledgerFilterType === 'private' ? 'all' : (state.ledgerFilterType || 'all');
+    const fc = state.ledgerFilterCat || '';
+    const isFiltering = !!(q || ft !== 'all' || fc);
+
+    let filtered = q ? allRecs : monthRecords;
+    if (q) {
+      filtered = filtered.filter(r => {
+        const c = findViewCat(scope, r.type, r.cat).n.toLowerCase();
+        return r.note.toLowerCase().includes(q) || c.includes(q) || r.date.includes(q);
+      });
+    }
+    if (ft === 'expense') filtered = filtered.filter(r => r.type === 'expense');
+    else if (ft === 'income') filtered = filtered.filter(r => r.type === 'income');
+    else if (ft === 'private') filtered = filtered.filter(r => !!r.isPrivate);
+    if (fc) filtered = filtered.filter(r => r.cat === fc);
 
     filtered = filtered.slice().sort((a, b) => {
       if (a.date !== b.date) return a.date < b.date ? 1 : -1;
       return (b.ts || 0) - (a.ts || 0);
     });
 
+    let fExp = 0, fInc = 0;
+    if (isFiltering) {
+      for (const r of filtered) {
+        if (r.type === 'expense') fExp += r.cents;
+        else if (r.type === 'income') fInc += r.cents;
+      }
+    }
+    const fNet = fInc - fExp;
+
     // 预算进度
     const budget = isPartner ? Number((pObj && pObj.monthBudget) || 0) : (state.prefs.monthlyBudgetCents || 0);
     let budgetHtml = '';
-    if (budget > 0) {
+    if (!isFiltering && budget > 0) {
       const pct = Math.min(100, Math.round((exp / budget) * 100));
       const cls = exp > budget ? 'over' : (pct >= 80 ? 'warn' : '');
       const rem = budget - exp;
@@ -5971,6 +6901,39 @@ input, textarea {
           '</div>' +
           '<div class="progress-track"><div class="progress-fill ' + cls + '" style="width:' + pct + '%"></div></div>' +
         '</div>';
+    }
+
+    // 记3: 固定周期账单到期提示卡
+    let recurringDueHtml = '';
+    if (!isPartner && !isFiltering) {
+      const dueList = getDueRecurringTemplates();
+      if (dueList.length) {
+        recurringDueHtml =
+          '<div class="rec-due-card">' +
+            '<div class="rec-due-head">' +
+              '<div class="rec-due-title">' + svg('repeat') + '<span>本月有 ' + dueList.length + ' 笔固定账单待入账</span></div>' +
+              '<button class="rec-due-all-btn" id="btnRecDueAll">一键入账</button>' +
+            '</div>' +
+            dueList.map(it => {
+              const tpl = it.tpl;
+              const cat = findCat(tpl.type, tpl.cat);
+              const name = tpl.note ? (cat.n + ' · ' + tpl.note) : cat.n;
+              const dayText = tpl.day >= 29 ? '每月月末' : ('每月 ' + tpl.day + ' 日');
+              return (
+                '<div class="rec-due-item">' +
+                  '<div class="cat-badge solid" style="width:28px;height:28px;border-radius:9px;background-color:' + cat.color + '">' + catIcon(cat.ico) + '</div>' +
+                  '<div class="rec-due-item-main">' +
+                    '<div class="rec-due-item-name">' + esc(name) + '</div>' +
+                    '<div class="rec-due-item-sub tnum">' + dayText + ' · ' + esc(it.dueDate) + '</div>' +
+                  '</div>' +
+                  '<span class="rec-due-item-amt tnum ' + tpl.type + '">' + (tpl.type === 'income' ? '+' : '-') + '¥' + fmtCents(tpl.cents) + '</span>' +
+                  '<button class="rec-due-act primary" data-due-add="' + esc(it.doneKey) + '">入账</button>' +
+                  '<button class="rec-due-act" data-due-skip="' + esc(it.doneKey) + '">跳过</button>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>';
+      }
     }
 
     // 分天归组
@@ -6005,21 +6968,107 @@ input, textarea {
         }).join('')
       : '<div class="ios-card"><div class="empty-state">' +
           svg('list') +
-          '<div class="empty-title">' + (state.ledgerQuery.trim() ? '没有找到匹配的记录' : (isPartner ? (pObj ? 'TA 本月还没有账目' : '暂未收到对方数据') : '本月还没有账目')) + '</div>' +
-          '<div class="empty-sub">' + (isPartner ? '对方记账后会自动同步到这里，也可点上方刷新' : '点右下角「+」快速记一笔') + '</div>' +
+          '<div class="empty-title">' + (isFiltering ? '没有找到匹配的记录' : (isPartner ? (pObj ? 'TA 本月还没有账目' : '暂未收到对方数据') : '本月还没有账目')) + '</div>' +
+          '<div class="empty-sub">' + (isFiltering ? '试试更换关键词或清除筛选条件' : (isPartner ? '对方记账后会自动同步到这里，也可点上方刷新' : '点右下角「+」快速记一笔')) + '</div>' +
         '</div></div>';
 
-    const assetsColHtml = (() => {
-      if (isPartner) {
-        const hasAst = !!(pObj && pObj.shareAssets && pObj.assetsSummary);
-        const pNet = hasAst ? Number(pObj.assetsSummary.net || 0) : 0;
-        return '<div id="ledGoAssets" style="cursor:pointer"><div class="hero-metric-lbl">TA的总资产</div><div class="hero-metric-val tnum">' +
-          (hasAst ? maskMoney((pNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(pNet))) : '未公开') +
-        '</div></div>';
+    let heroHtml = '';
+    if (isFiltering) {
+      const heroBigColor = ft === 'income' ? ' style="color:var(--green)"' : '';
+      const heroBigVal = ft === 'income' ? ('+¥' + fmtCents(fInc)) : ('¥' + fmtCents(fExp));
+      heroHtml =
+        '<div class="hero-card">' +
+          '<div class="hero-top">' +
+            '<span class="hero-kicker">筛选结果合计（' + (q ? '全部账单' : m + '月') + '）</span>' +
+            '<span class="hero-kicker tnum">命中 ' + filtered.length + ' 笔 · <button class="sheet-act-btn" id="btnLedResetFilter" style="font-size:12px;padding:0;display:inline">清空</button></span>' +
+          '</div>' +
+          '<div class="hero-big tnum" id="ledHeroExp"' + heroBigColor + '>' + heroBigVal + '</div>' +
+          '<div class="hero-metrics">' +
+            '<div><div class="hero-metric-lbl">筛选支出</div><div class="hero-metric-val tnum">¥' + fmtCents(fExp) + '</div></div>' +
+            '<div><div class="hero-metric-lbl">筛选收入</div><div class="hero-metric-val tnum" style="color:var(--green)">¥' + fmtCents(fInc) + '</div></div>' +
+            '<div><div class="hero-metric-lbl">筛选净额</div><div class="hero-metric-val tnum">' + (fNet < 0 ? '-¥' + fmtCents(-fNet) : '¥' + fmtCents(fNet)) + '</div></div>' +
+          '</div>' +
+        '</div>';
+    } else {
+      const assetsColHtml = (() => {
+        if (isPartner) {
+          const hasAst = !!(pObj && pObj.shareAssets && pObj.assetsSummary);
+          const pNet = hasAst ? Number(pObj.assetsSummary.net || 0) : 0;
+          return '<div id="ledGoAssets" style="cursor:pointer"><div class="hero-metric-lbl">TA的总资产</div><div class="hero-metric-val tnum">' +
+            (hasAst ? maskMoney((pNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(pNet))) : '未公开') +
+          '</div></div>';
+        }
+        const assetsNet = calcNetAssets().net;
+        return '<div id="ledGoAssets" style="cursor:pointer"><div class="hero-metric-lbl">总资产</div><div class="hero-metric-val tnum">' + maskMoney((assetsNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(assetsNet))) + '</div></div>';
+      })();
+
+      heroHtml =
+        '<div class="hero-card">' +
+          '<div class="hero-top">' +
+            '<span class="hero-kicker">' + m + '月总支出</span>' +
+            '<span class="hero-kicker tnum">' + monthRecords.length + ' 笔记录</span>' +
+          '</div>' +
+          '<div class="hero-big tnum" id="ledHeroExp">¥' + fmtCents(exp) + '</div>' +
+          '<div class="hero-metrics">' +
+            '<div><div class="hero-metric-lbl">本月收入</div><div class="hero-metric-val tnum" style="color:var(--green)">¥' + fmtCents(inc) + '</div></div>' +
+            '<div><div class="hero-metric-lbl">本月结余</div><div class="hero-metric-val tnum">' + (net < 0 ? '-¥' + fmtCents(-net) : '¥' + fmtCents(net)) + '</div></div>' +
+            assetsColHtml +
+          '</div>' +
+          budgetHtml +
+        '</div>';
+    }
+
+    const plaqueHtml = allRecs.length ? (() => {
+      let minD = allRecs[0].date, totalFlow = 0;
+      for (const r of allRecs) {
+        if (r.date < minD) minD = r.date;
+        if (r.type !== 'transfer') totalFlow += r.cents;
       }
-      const assetsNet = calcNetAssets().net;
-      return '<div id="ledGoAssets" style="cursor:pointer"><div class="hero-metric-lbl">总资产</div><div class="hero-metric-val tnum">' + maskMoney((assetsNet < 0 ? '-¥' : '¥') + fmtCents(Math.abs(assetsNet))) + '</div></div>';
-    })();
+      const spanDays = Math.max(1, Math.floor((new Date(todayStr() + 'T00:00:00') - new Date(minD + 'T00:00:00')) / 86400000) + 1);
+      return '<div class="ledger-plaque tnum">' + (isPartner ? esc(getPartnerNickname()) + ' ' : '') + '已记 ' + allRecs.length + ' 笔 · 跨越 ' + spanDays + ' 天 · 经手 ¥' + fmtYuanShort(totalFlow) + '</div>';
+    })() : '';
+
+    dyn.innerHTML = heroHtml + recurringDueHtml + listHtml + plaqueHtml;
+
+    if (!isFiltering) {
+      animateMoney(document.getElementById('ledHeroExp'), 'ledgerExp_' + scope, exp, '¥');
+    }
+    if (!isPartner && state.lastAddedRecId) {
+      const addedEl = dyn.querySelector('.swipe-wrap.rec-just-added');
+      const clearAdded = () => {
+        if (addedEl) addedEl.classList.remove('rec-just-added');
+        state.lastAddedRecId = null;
+      };
+      if (addedEl) {
+        addedEl.addEventListener('animationend', e => {
+          if (e.target === addedEl || e.animationName === 'recTintFade') {
+            addedEl.classList.remove('rec-just-added');
+            state.lastAddedRecId = null;
+          }
+        });
+      }
+      setTimeout(clearAdded, 950);
+    }
+  }
+
+  let ledgerSearchDebounce = null;
+  function renderLedger() {
+    const pane = document.getElementById('pane-ledger');
+    ensureLedgerDelegation(pane);
+    const scope = getCoupleScope();
+    const allRecs = getViewRecords(scope);
+    const ym = state.ledgerMonth;
+    const [y, m] = ym.split('-').map(Number);
+
+    const activeSearchFocused = document.activeElement && document.activeElement.id === 'ledgerSearchInp';
+    const existingShell = document.getElementById('ledgerDynamicArea');
+    const existingHasSearch = !!document.getElementById('ledgerSearchInp');
+
+    if (activeSearchFocused && existingShell && existingHasSearch === !!state.ledgerSearchOpen) {
+      renderLedgerFilterBar();
+      renderLedgerDynamic();
+      return;
+    }
 
     pane.innerHTML =
       '<div class="large-title-wrap">' +
@@ -6035,91 +7084,47 @@ input, textarea {
         '<div class="search-box">' +
           svg('search') +
           '<input id="ledgerSearchInp" type="search" placeholder="搜索备注、分类或日期..." value="' + esc(state.ledgerQuery) + '">' +
-          (state.ledgerQuery ? '<button class="search-clear" id="ledSearchClr">×</button>' : '') +
-        '</div>'
+          '<button class="search-clear" id="ledSearchClr" style="display:' + (state.ledgerQuery ? '' : 'none') + '">×</button>' +
+        '</div>' +
+        '<div class="ledger-filter-bar" id="ledgerFilterBar"></div>'
       ) : '') +
-      '<div class="hero-card">' +
-        '<div class="hero-top">' +
-          '<span class="hero-kicker">' + (state.ledgerQuery.trim() ? '搜索结果共 ' + filtered.length + ' 笔' : m + '月总支出') + '</span>' +
-          '<span class="hero-kicker tnum">' + monthRecords.length + ' 笔记录</span>' +
-        '</div>' +
-        '<div class="hero-big tnum" id="ledHeroExp">¥' + fmtCents(exp) + '</div>' +
-        '<div class="hero-metrics">' +
-          '<div><div class="hero-metric-lbl">本月收入</div><div class="hero-metric-val tnum" style="color:var(--green)">¥' + fmtCents(inc) + '</div></div>' +
-          '<div><div class="hero-metric-lbl">本月结余</div><div class="hero-metric-val tnum">' + (net < 0 ? '-¥' + fmtCents(-net) : '¥' + fmtCents(net)) + '</div></div>' +
-          assetsColHtml +
-        '</div>' +
-        budgetHtml +
-      '</div>' +
-      listHtml +
-      (allRecs.length ? (() => {
-        let minD = allRecs[0].date, totalFlow = 0;
-        for (const r of allRecs) {
-          if (r.date < minD) minD = r.date;
-          if (r.type !== 'transfer') totalFlow += r.cents;
-        }
-        const spanDays = Math.max(1, Math.floor((new Date(todayStr() + 'T00:00:00') - new Date(minD + 'T00:00:00')) / 86400000) + 1);
-        return '<div class="ledger-plaque tnum">' + (isPartner ? esc(getPartnerNickname()) + ' ' : '') + '已记 ' + allRecs.length + ' 笔 · 跨越 ' + spanDays + ' 天 · 经手 ¥' + fmtYuanShort(totalFlow) + '</div>';
-      })() : '');
+      '<div id="ledgerDynamicArea"></div>';
 
     bindCoupleSwitchBar(pane);
-    animateMoney(document.getElementById('ledHeroExp'), 'ledgerExp_' + scope, exp, '¥');
-    if (!isPartner && state.lastAddedRecId) {
-      const addedEl = pane.querySelector('.swipe-wrap.rec-just-added');
-      const clearAdded = () => {
-        if (addedEl) addedEl.classList.remove('rec-just-added');
-        state.lastAddedRecId = null;
-      };
-      if (addedEl) {
-        addedEl.addEventListener('animationend', e => {
-          if (e.target === addedEl || e.animationName === 'recTintFade') {
-            addedEl.classList.remove('rec-just-added');
-            state.lastAddedRecId = null;
-          }
-        });
-      }
-      setTimeout(clearAdded, 950);
-    }
-
     document.getElementById('ledPrevM').onclick = () => { state.ledgerMonth = shiftMonth(ym, -1); renderLedger(); };
     document.getElementById('ledNextM').onclick = () => { state.ledgerMonth = shiftMonth(ym, 1); renderLedger(); };
     document.getElementById('ledPickM').onclick = () => openMonthPicker(ym, newYm => { state.ledgerMonth = newYm; renderLedger(); }, allRecs);
-    const goAssets = document.getElementById('ledGoAssets');
-    if (goAssets) goAssets.onclick = () => switchTab('assets');
-    const goBudget = document.getElementById('ledGoBudget');
-    if (goBudget && !isPartner) goBudget.onclick = () => { haptic(); openBudgetModal(); };
 
     const sInp = document.getElementById('ledgerSearchInp');
-    if (sInp) {
-      sInp.oninput = () => { state.ledgerQuery = sInp.value; renderLedger(); setTimeout(() => { const i = document.getElementById('ledgerSearchInp'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 0); };
-    }
     const sClr = document.getElementById('ledSearchClr');
-    if (sClr) sClr.onclick = () => { state.ledgerQuery = ''; renderLedger(); };
-
-    pane.querySelectorAll('[data-rx-rec-id]').forEach(el => {
-      el.onclick = e => {
-        e.stopPropagation();
-        const rec = allRecs.find(x => x.id === el.dataset.rxRecId);
-        if (rec) openCoupleReactionModal(rec, !isPartner);
+    if (sInp) {
+      let composing = false;
+      const scheduleSearch = () => {
+        if (sClr) sClr.style.display = sInp.value ? '' : 'none';
+        clearTimeout(ledgerSearchDebounce);
+        ledgerSearchDebounce = setTimeout(() => {
+          state.ledgerQuery = sInp.value;
+          renderLedgerDynamic();
+        }, 120);
       };
-    });
-    pane.querySelectorAll('[data-rec-id]').forEach(row => {
-      row.onclick = () => {
-        if (row.dataset.longPressed === '1') { row.dataset.longPressed = ''; return; }
-        if (row.dataset.open === '1') { closeSwipeFg(row, false); return; }
-        const rec = allRecs.find(x => x.id === row.dataset.recId);
-        if (!rec) return;
-        if (isPartner) openCoupleReactionModal(rec, false);
-        else openRecordDrawer(rec);
-      };
-    });
-    if (!isPartner) {
-      bindSwipeRows(pane, id => {
-        haptic();
-        deleteRecordWithUndo(id);
+      sInp.addEventListener('compositionstart', () => { composing = true; });
+      sInp.addEventListener('compositionend', () => { composing = false; scheduleSearch(); });
+      sInp.addEventListener('input', () => {
+        if (sClr) sClr.style.display = sInp.value ? '' : 'none';
+        if (!composing) scheduleSearch();
       });
-      bindRecordLongPress(pane);
     }
+    if (sClr) {
+      sClr.onclick = () => {
+        state.ledgerQuery = '';
+        if (sInp) { sInp.value = ''; sInp.focus(); }
+        sClr.style.display = 'none';
+        renderLedgerDynamic();
+      };
+    }
+
+    if (state.ledgerSearchOpen) renderLedgerFilterBar();
+    renderLedgerDynamic();
   }
 
   let ctxMenuOpen = false;
@@ -6380,6 +7385,7 @@ input, textarea {
             '<div class="rec-fused-amt">' +
               '<span class="rec-amt-sym" style="font-size:16px">¥</span>' +
               '<span class="rec-amt-expr tnum" id="recExpr" style="font-size:25px;flex:0 0 auto">' + esc(expr) + '</span>' +
+              '<span class="rec-amt-preview tnum" id="recExprPreview"></span>' +
             '</div>' +
           '</div>' +
           '<div class="numpad">' +
@@ -6411,13 +7417,13 @@ input, textarea {
           return;
         }
         const rec = {
-          id: existing ? existing.id : uid('r'),
+          id: isEdit ? existing.id : uid('r'),
           type: draft.type === 'income' ? 'income' : 'expense',
           cat: draft.cat,
           cents,
           note: draft.note.trim(),
           date: draft.date || todayStr(),
-          ts: existing ? existing.ts : Date.now(),
+          ts: isEdit ? existing.ts : Date.now(),
           account: 'total',
           isPrivate: !!draft.isPrivate
         };
@@ -6484,6 +7490,23 @@ input, textarea {
       const againBtn = document.getElementById('btnRecAgain');
       if (againBtn) againBtn.onclick = () => { haptic(); commitRecord(true); };
 
+      function syncExprUI() {
+        const exprEl = document.getElementById('recExpr');
+        const prevEl = document.getElementById('recExprPreview');
+        if (exprEl) exprEl.textContent = expr;
+        if (prevEl) {
+          const hasOp = /[+\-]/.test(expr.slice(1));
+          if (hasOp) {
+            prevEl.textContent = '= ¥' + fmtCents(evalExpr(expr));
+            prevEl.classList.add('show');
+          } else {
+            prevEl.textContent = '';
+            prevEl.classList.remove('show');
+          }
+        }
+      }
+      syncExprUI();
+
       body.querySelectorAll('[data-key]').forEach(btn => {
         btn.onclick = () => {
           haptic();
@@ -6498,15 +7521,27 @@ input, textarea {
           } else if (k === '+' || k === '-') {
             const last = expr.slice(-1);
             if (last === '+' || last === '-') expr = expr.slice(0, -1) + k;
-            else expr += k;
+            else if (expr.length < 26) expr += k;
           } else if (k === '.') {
             const seg = expr.split(/[+\-]/).pop() || '';
-            if (!seg.includes('.')) expr += '.';
+            if (!seg.includes('.') && expr.length < 27) {
+              expr += (seg === '' ? '0.' : '.');
+            }
           } else {
-            if (expr === '0') expr = k;
-            else expr += k;
+            if (expr === '0') {
+              expr = k;
+            } else if (expr.length < 28) {
+              const seg = expr.split(/[+\-]/).pop() || '';
+              if (seg.includes('.')) {
+                const decPart = seg.split('.')[1] || '';
+                if (decPart.length < 2) expr += k;
+              } else {
+                if (seg === '0') expr = expr.slice(0, -1) + k;
+                else if (seg.length < 7) expr += k;
+              }
+            }
           }
-          document.getElementById('recExpr').textContent = expr;
+          syncExprUI();
         };
       });
     }
@@ -6921,7 +7956,7 @@ input, textarea {
           '<div style="text-align:right"><div class="hero-kicker">' + (isMonth ? '日均' : '月均') + '</div><div style="font-size:17px;font-weight:600" class="tnum">¥' + fmtCents(avg) + '</div></div>' +
         '</div>' +
         '<div class="chart-wrap"><svg viewBox="0 0 ' + svgW + ' ' + svgH + '" width="100%" id="statsBarSvg">' + barsSvg + '</svg></div>' +
-        '<div style="font-size:12px;color:var(--label-2);text-align:center;margin-top:4px" class="tnum">' + barHint + '</div>' +
+        '<div id="statsBarHint" style="font-size:12px;color:var(--label-2);text-align:center;margin-top:4px" class="tnum">' + barHint + '</div>' +
         (summaryQuote ? '<div class="summary-quote">' + summaryQuote + '</div>' : '') +
       '</div>' +
       insightHtml +
@@ -6942,6 +7977,13 @@ input, textarea {
         openSheet(esc(fmtDateCN(dStr)), '',
           '<div class="ios-card">' + dayRecs.map(r => renderRecordRow(r, true, scope)).join('') + '</div>',
           body => {
+            body.querySelectorAll('[data-rx-rec-id]').forEach(el => {
+              el.onclick = e => {
+                e.stopPropagation();
+                const rec = allRecs.find(x => x.id === el.dataset.rxRecId);
+                if (rec) openCoupleReactionModal(rec, !isPartner);
+              };
+            });
             body.querySelectorAll('[data-rec-id]').forEach(el => {
               el.onclick = () => {
                 const rec = allRecs.find(x => x.id === el.dataset.recId);
@@ -6972,7 +8014,20 @@ input, textarea {
     };
     pane.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { state.statsPeriod = b.dataset.sp; state.selectedBarIdx = -1; renderStats(); });
     pane.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { state.statsType = b.dataset.st; state.selectedBarIdx = -1; renderStats(); });
-    pane.querySelectorAll('[data-bar]').forEach(b => b.onclick = () => { state.selectedBarIdx = Number(b.dataset.bar); renderStats(); });
+    pane.querySelectorAll('[data-bar]').forEach(b => b.onclick = () => {
+      const idx = Number(b.dataset.bar);
+      state.selectedBarIdx = idx;
+      haptic();
+      pane.querySelectorAll('#statsBarSvg [data-bar]').forEach(rect => {
+        const i = Number(rect.dataset.bar);
+        const v = buckets[i] || 0;
+        rect.setAttribute('fill', v === 0 ? 'var(--fill)' : (i === idx ? 'var(--orange)' : accent));
+      });
+      const hintEl = document.getElementById('statsBarHint');
+      if (hintEl && idx >= 0 && idx < bucketCount) {
+        hintEl.textContent = (isMonth ? Number(state.statsMonth.slice(5, 7)) + '月' + (idx + 1) + '日' : (idx + 1) + '月') + ' · ¥' + fmtCents(buckets[idx]);
+      }
+    });
     const bqBtn = document.getElementById('btnBudgetQuick');
     if (bqBtn) bqBtn.onclick = openBudgetModal;
 
@@ -6984,6 +8039,13 @@ input, textarea {
         openSheet(esc(cat.n) + '明细', '',
           '<div class="ios-card">' + list.map(r => renderRecordRow(r, true, scope)).join('') + '</div>',
           body => {
+            body.querySelectorAll('[data-rx-rec-id]').forEach(el => {
+              el.onclick = e => {
+                e.stopPropagation();
+                const rec = allRecs.find(x => x.id === el.dataset.rxRecId);
+                if (rec) openCoupleReactionModal(rec, !isPartner);
+              };
+            });
             body.querySelectorAll('[data-rec-id]').forEach(el => {
               el.onclick = () => {
                 const rec = allRecs.find(x => x.id === el.dataset.recId);
@@ -7019,9 +8081,10 @@ input, textarea {
   }
 
   /* ======================== 11. Tab 3: 资产 (Assets) ======================== */
-  function computeAssetTrend(monthsCount, recsArg, netArg) {
+  function computeAssetTrend(monthsCount, recsArg, netArg, baseDateArg) {
     const count = monthsCount || 6;
     const curYm = todayStr().slice(0, 7);
+    const baseDate = baseDateArg !== undefined ? baseDateArg : ((state.accounts[0] && state.accounts[0].baseDate) || null);
     const arr = [];
     for (let i = count - 1; i >= 0; i--) {
       const ym = shiftMonth(curYm, -i);
@@ -7031,6 +8094,7 @@ input, textarea {
     const map = new Map(arr.map(x => [x.ym, x]));
     for (const r of (recsArg || state.records)) {
       if (r.type === 'transfer') continue;
+      if (baseDate && r.date < baseDate) continue;
       const item = map.get(monthOf(r.date));
       if (!item) continue;
       item.hasRecords = true;
@@ -7079,7 +8143,7 @@ input, textarea {
       ? { net: Number(pObj.assetsSummary.net || 0), baseDate: pObj.assetsSummary.baseDate || null }
       : calcNetAssets();
     const trend = isPartner
-      ? (Array.isArray(pObj.assetsSummary.trend) && pObj.assetsSummary.trend.length ? pObj.assetsSummary.trend : computeAssetTrend(6, getViewRecords('partner'), summary.net))
+      ? (Array.isArray(pObj.assetsSummary.trend) && pObj.assetsSummary.trend.length ? pObj.assetsSummary.trend : computeAssetTrend(6, getViewRecords('partner'), summary.net, summary.baseDate))
       : computeAssetTrend(6);
     const curMonthObj = trend[trend.length - 1] || { inc: 0, exp: 0, net: 0 };
     const monthInc = curMonthObj.inc;
@@ -7512,8 +8576,137 @@ input, textarea {
     );
   }
 
-  function renderTasks() {
-    const pane = document.getElementById('pane-tasks');
+  let taskSearchDebounce = null;
+  let _lastTaskVisible = [];
+
+  function ensureTasksDelegation(pane) {
+    if (!pane || pane.dataset.tasksDelegated === '1') return;
+    pane.dataset.tasksDelegated = '1';
+
+    let swipeState = null;
+    pane.addEventListener('touchstart', e => {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (getCoupleScope() === 'partner') return;
+      if (e.target && e.target.closest('[data-grip]')) return;
+      const fg = e.target && e.target.closest('.task-row.swipe-fg');
+      if (!fg) return;
+      const wrap = fg.closest('.swipe-wrap');
+      if (openSwipeFg && openSwipeFg !== fg) closeSwipeFg(openSwipeFg, true);
+      swipeState = {
+        wrap,
+        fg,
+        sx: e.touches[0].clientX,
+        sy: e.touches[0].clientY,
+        base: fg.dataset.open === '1' ? -84 : 0,
+        mode: null
+      };
+    }, { passive: true });
+
+    pane.addEventListener('touchmove', e => {
+      if (!swipeState || !e.touches || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - swipeState.sx;
+      const dy = e.touches[0].clientY - swipeState.sy;
+      if (!swipeState.mode) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        swipeState.mode = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'h' : 'v';
+      }
+      if (swipeState.mode !== 'h') return;
+      const { fg, wrap, base } = swipeState;
+      fg.classList.add('swiping');
+      const nx = Math.max(-88, Math.min(0, base + dx));
+      if (nx < -2 && wrap) wrap.classList.add('swipe-active');
+      fg.style.transform = 'translateX(' + nx + 'px)';
+    }, { passive: true });
+
+    function finishTaskSwipe() {
+      if (!swipeState) return;
+      const st = swipeState;
+      swipeState = null;
+      if (st.mode !== 'h') return;
+      st.fg.classList.remove('swiping');
+      const cur = parseFloat((st.fg.style.transform || '').replace(/[^-\d.]/g, '')) || 0;
+      if (cur < -42) {
+        st.fg.style.transform = 'translateX(-84px)';
+        st.fg.dataset.open = '1';
+        if (st.wrap) st.wrap.classList.add('swipe-active');
+        openSwipeFg = st.fg;
+      } else {
+        closeSwipeFg(st.fg, false);
+      }
+    }
+    pane.addEventListener('touchend', finishTaskSwipe);
+    pane.addEventListener('touchcancel', finishTaskSwipe);
+
+    pane.addEventListener('click', e => {
+      const target = e.target;
+      if (!target) return;
+
+      const delBtn = target.closest('.swipe-del-btn');
+      if (delBtn) {
+        e.stopPropagation();
+        const wrap = delBtn.closest('.swipe-wrap');
+        const fg = wrap && wrap.querySelector('.swipe-fg');
+        if (fg) closeSwipeFg(fg, true);
+        if (wrap && wrap.dataset.swipeId) {
+          haptic();
+          deleteTaskWithUndo(wrap.dataset.swipeId);
+        }
+        return;
+      }
+
+      const roChk = target.closest('[data-ro-chk]');
+      if (roChk) {
+        toast('只能由 ' + getPartnerNickname() + ' 自己打勾完成哦');
+        return;
+      }
+
+      const chkBtn = target.closest('[data-chk]');
+      if (chkBtn && getCoupleScope() !== 'partner') {
+        haptic();
+        const t = state.tasks.find(x => x.id === chkBtn.dataset.chk);
+        if (!t) return;
+        const willDone = !t.done;
+        t.done = willDone;
+        t.doneAt = willDone ? Date.now() : 0;
+        t.updatedAt = Date.now();
+        persistAll();
+        if (willDone) {
+          chkBtn.classList.add('done', 'animating');
+          chkBtn.innerHTML = svg('check');
+          const titleEl = chkBtn.closest('.task-row')?.querySelector('.task-title');
+          if (titleEl) titleEl.classList.add('done');
+          setTimeout(() => renderTasks(), 260);
+        } else {
+          renderTasks();
+        }
+        return;
+      }
+
+      const starBtn = target.closest('[data-star]');
+      if (starBtn && getCoupleScope() !== 'partner') {
+        haptic();
+        const t = state.tasks.find(x => x.id === starBtn.dataset.star);
+        if (!t) return;
+        t.starred = !t.starred;
+        t.updatedAt = Date.now();
+        persistAll();
+        renderTasks();
+        return;
+      }
+
+      const bodyEl = target.closest('[data-tid]');
+      if (bodyEl && getCoupleScope() !== 'partner') {
+        const fg = bodyEl.closest('.swipe-fg');
+        if (fg && fg.dataset.open === '1') { closeSwipeFg(fg, false); return; }
+        const t = state.tasks.find(x => x.id === bodyEl.dataset.tid);
+        if (t) openTaskDrawer(t);
+      }
+    });
+  }
+
+  function renderTasksListRegion() {
+    const region = document.getElementById('taskListRegion');
+    if (!region) return;
     const scope = getCoupleScope();
     const isPartner = scope === 'partner';
     const today = todayStr();
@@ -7524,11 +8717,6 @@ input, textarea {
       if (!subMap.has(st.parentId)) subMap.set(st.parentId, []);
       subMap.get(st.parentId).push(st);
     });
-
-    const cntToday = topTasks.filter(t => !t.done && t.due && t.due <= today).length;
-    const cntSched = topTasks.filter(t => !t.done && t.due).length;
-    const cntAll = topTasks.filter(t => !t.done).length;
-    const cntStar = topTasks.filter(t => !t.done && t.starred).length;
 
     let visible = topTasks.filter(t => {
       if (state.taskFilter === 'today') return !t.done && t.due && t.due <= today;
@@ -7556,12 +8744,8 @@ input, textarea {
       return (b.createdAt || 0) - (a.createdAt || 0);
     });
 
-    const tiles = [
-      { id: 'today',     name: '今天', cnt: cntToday, bg: 'var(--tint)',   ico: 'cal' },
-      { id: 'scheduled', name: '计划', cnt: cntSched, bg: 'var(--red)',    ico: 'clock' },
-      { id: 'all',       name: '全部', cnt: cntAll,   bg: 'var(--label-2)',ico: 'list' },
-      { id: 'starred',   name: '星标', cnt: cntStar,  bg: 'var(--orange)', ico: 'star' }
-    ];
+    _lastTaskVisible = visible;
+    const canReorder = !isPartner && state.taskFilter !== 'done' && !state.taskQuery.trim() && visible.length > 1;
 
     function deadlineBadge(t) {
       if (!t.due) return '';
@@ -7578,231 +8762,40 @@ input, textarea {
       };
     }
 
-    const canReorder = !isPartner && state.taskFilter !== 'done' && !state.taskQuery.trim() && visible.length > 1;
-    const ptDraft = state._partnerTaskDraft || (state._partnerTaskDraft = { due: '', time: '' });
-
-    pane.innerHTML =
-      '<div class="large-title-wrap">' +
-        '<h1 class="large-title">待办</h1>' +
-        '<button class="sheet-act-btn" style="font-size:14px" id="btnToggleDone">' + (state.taskFilter === 'done' ? '返回未完成' : '已完成 (' + topTasks.filter(t => t.done).length + ')') + '</button>' +
-      '</div>' +
-      renderCoupleSwitchBar(false) +
-      renderAnniversaryStrip() +
-      '<div class="smart-grid">' +
-        tiles.map(tl =>
-          '<button class="smart-tile' + (state.taskFilter === tl.id ? ' active' : '') + '" data-tf="' + tl.id + '">' +
-            '<div class="smart-tile-top">' +
-              '<div class="smart-icon" style="background:' + tl.bg + '">' + svg(tl.ico) + '</div>' +
-              '<span class="smart-count tnum">' + tl.cnt + '</span>' +
-            '</div>' +
-            '<span class="smart-name">' + tl.name + '</span>' +
-          '</button>'
-        ).join('') +
-      '</div>' +
-      (isPartner ? (
-        '<div class="partner-task-bar">' +
-          '<div class="partner-task-row">' +
-            '<input id="partnerTaskInp" type="text" placeholder="给 ' + esc(getPartnerNickname()) + ' 加一条提醒...">' +
-            '<button class="quick-task-send" id="partnerTaskSend" aria-label="发送提醒">' + svg('send') + '</button>' +
-          '</div>' +
-          '<div class="partner-task-opts">' +
-            '<button class="ios-chip" id="ptDateBtn" style="' + (ptDraft.due ? 'background:var(--tint-soft);color:var(--tint);font-weight:600' : '') + '">' + svg('cal') + '<span>' + esc(ptDraft.due || '选日期') + '</span></button>' +
-            '<button class="ios-chip" id="ptTimeBtn" style="' + (ptDraft.time ? 'background:var(--tint-soft);color:var(--tint);font-weight:600' : '') + '">' + svg('clock') + '<span>' + esc(ptDraft.time || '选时间') + '</span></button>' +
-            '<span style="font-size:11.5px;color:var(--label-2);margin-left:auto">对方只能自己打勾完成</span>' +
-          '</div>' +
-        '</div>'
-      ) : (
-        '<div class="quick-task-bar">' +
-          '<input id="quickTaskInp" type="text" placeholder="一句话快记，如：明天下午3点交作业">' +
-          '<button class="quick-task-send" id="quickTaskSend" aria-label="添加">' + svg('send') + '</button>' +
-        '</div>'
-      )) +
-      '<div class="search-box">' +
-        svg('search') +
-        '<input id="taskSearchInp" type="search" placeholder="搜索待办标题或备注..." value="' + esc(state.taskQuery) + '">' +
-        (state.taskQuery ? '<button class="search-clear" id="taskSearchClr">×</button>' : '') +
-      '</div>' +
-      (visible.length
-        ? '<div class="ios-card" id="taskListCard">' + visible.map(t => {
-            const subs = subMap.get(t.id) || [];
-            const subDone = subs.filter(s => s.done).length;
-            const dl = deadlineBadge(t);
-            const fromBadge = t.fromPartner
-              ? '<span class="pt-from-badge">' + esc(t.fromName || 'TA') + ' 提醒</span>'
-              : '';
-            const rowInner =
-              '<div class="task-row' + (isPartner ? '' : ' swipe-fg') + '">' +
-                (dl && dl.bar ? dl.bar : '') +
-                '<button class="task-check' + (t.done ? ' done' : '') + '"' + (isPartner ? ' data-ro-chk="1" style="opacity:.75"' : ' data-chk="' + esc(t.id) + '"') + '>' + (t.done ? svg('check') : '') + '</button>' +
-                '<div class="task-body"' + (isPartner ? '' : ' data-tid="' + esc(t.id) + '"') + '>' +
-                  '<div class="task-title' + (t.done ? ' done' : '') + '">' + esc(t.title) + '</div>' +
-                  (t.note ? '<div class="task-note">' + esc(t.note) + '</div>' : '') +
-                  '<div class="task-meta">' +
-                    fromBadge +
-                    (typeof dl === 'string' ? dl : (dl && dl.tag ? dl.tag : '')) +
-                    (t.rrule ? '<span class="task-tag">' + svg('repeat') + '重复</span>' : '') +
-                    (subs.length ? '<span class="task-tag">' + subDone + '/' + subs.length + ' 子任务</span>' : '') +
-                  '</div>' +
+    region.innerHTML = visible.length
+      ? '<div class="ios-card" id="taskListCard">' + visible.map(t => {
+          const subs = subMap.get(t.id) || [];
+          const subDone = subs.filter(s => s.done).length;
+          const dl = deadlineBadge(t);
+          const fromBadge = t.fromPartner
+            ? '<span class="pt-from-badge">' + esc(t.fromName || 'TA') + ' 提醒</span>'
+            : '';
+          const rowInner =
+            '<div class="task-row' + (isPartner ? '' : ' swipe-fg') + '">' +
+              (dl && dl.bar ? dl.bar : '') +
+              '<button class="task-check' + (t.done ? ' done' : '') + '"' + (isPartner ? ' data-ro-chk="1" style="opacity:.75"' : ' data-chk="' + esc(t.id) + '"') + '>' + (t.done ? svg('check') : '') + '</button>' +
+              '<div class="task-body"' + (isPartner ? '' : ' data-tid="' + esc(t.id) + '"') + '>' +
+                '<div class="task-title' + (t.done ? ' done' : '') + '">' + esc(t.title) + '</div>' +
+                (t.note ? '<div class="task-note">' + esc(t.note) + '</div>' : '') +
+                '<div class="task-meta">' +
+                  fromBadge +
+                  (typeof dl === 'string' ? dl : (dl && dl.tag ? dl.tag : '')) +
+                  (t.rrule ? '<span class="task-tag">' + svg('repeat') + '重复</span>' : '') +
+                  (subs.length ? '<span class="task-tag">' + subDone + '/' + subs.length + ' 子任务</span>' : '') +
                 '</div>' +
-                (isPartner ? '' : (
-                  '<button class="star-btn' + (t.starred ? ' starred' : '') + '" data-star="' + esc(t.id) + '">' + svg('star') + '</button>' +
-                  (canReorder ? '<button class="grip-btn" data-grip="' + esc(t.id) + '" aria-label="拖动排序">' + svg('grip') + '</button>' : '')
-                )) +
-              '</div>';
-            if (isPartner) return rowInner;
-            return '<div class="swipe-wrap task-wrap" data-swipe-id="' + esc(t.id) + '" data-task-id="' + esc(t.id) + '">' +
-              '<button class="swipe-del-btn" aria-label="删除">删除</button>' +
-              rowInner +
+              '</div>' +
+              (isPartner ? '' : (
+                '<button class="star-btn' + (t.starred ? ' starred' : '') + '" data-star="' + esc(t.id) + '">' + svg('star') + '</button>' +
+                (canReorder ? '<button class="grip-btn" data-grip="' + esc(t.id) + '" aria-label="拖动排序">' + svg('grip') + '</button>' : '')
+              )) +
             '</div>';
-          }).join('') + '</div>'
-        : '<div class="ios-card"><div class="empty-state">' + svg('check') + '<div class="empty-title">' + (isPartner ? esc(getPartnerNickname()) + ' 暂无此类待办' : '暂无待办事项') + '</div><div class="empty-sub">' + (isPartner ? '你可以在上方给对方发一条提醒' : '在上方输入或点右下角「+」新建提醒') + '</div></div></div>');
-
-    bindCoupleSwitchBar(pane);
-    const addAnnBtn = document.getElementById('btnAddAnniv');
-    if (addAnnBtn) addAnnBtn.onclick = () => { haptic(); openAnniversaryModal(null); };
-    pane.querySelectorAll('[data-anniv-id]').forEach(card => {
-      card.onclick = () => { haptic(); openAnniversaryModal(card.dataset.annivId); };
-    });
-    pane.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { state.taskFilter = b.dataset.tf; renderTasks(); });
-    document.getElementById('btnToggleDone').onclick = () => {
-      state.taskFilter = state.taskFilter === 'done' ? 'all' : 'done';
-      renderTasks();
-    };
-
-    if (isPartner) {
-      document.getElementById('ptDateBtn').onclick = () => {
-        haptic();
-        openIosDatePicker({
-          value: ptDraft.due,
-          allowClear: true,
-          quickModes: 'task',
-          onSelect: val => { ptDraft.due = val || ''; renderTasks(); }
-        });
-      };
-      document.getElementById('ptTimeBtn').onclick = () => {
-        haptic();
-        openIosTimePicker({
-          value: ptDraft.time,
-          onSelect: val => { ptDraft.time = val || ''; renderTasks(); }
-        });
-      };
-      async function sendPartnerTask() {
-        const inp = document.getElementById('partnerTaskInp');
-        const raw = inp.value.trim();
-        if (!raw) { toast('请输入要提醒的内容'); return; }
-        haptic();
-        const parsed = parseQuickTask(raw);
-        const out = normOutBox(state.coupleRuntime.myOut);
-        const ptItem = {
-          id: uid('pt'),
-          from_member_id: getMyRole(),
-          from_name: getMyNickname(),
-          to_member_id: getOtherRole(getMyRole()),
-          title: parsed.title,
-          due_date: ptDraft.due || parsed.due || '',
-          due_time: ptDraft.time || parsed.time || '',
-          note: '',
-          created_at: Date.now()
-        };
-        out.tasksForPartner.unshift(ptItem);
-        state.coupleRuntime.myOut = out;
-        const res = await saveMyOutBox();
-        if (res && res.ok) {
-          inp.value = '';
-          ptDraft.due = '';
-          ptDraft.time = '';
-          await couplePull(true);
-          toast('已发送提醒给 ' + getPartnerNickname());
-        } else {
-          toast('发送失败：' + ((res && res.error) || '网络异常'));
-        }
-      }
-      document.getElementById('partnerTaskSend').onclick = sendPartnerTask;
-      document.getElementById('partnerTaskInp').addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); sendPartnerTask(); }
-      });
-      pane.querySelectorAll('[data-ro-chk]').forEach(b => {
-        b.onclick = () => toast('只能由 ' + getPartnerNickname() + ' 自己打勾完成哦');
-      });
-    } else {
-      function submitQuickTask() {
-        const inp = document.getElementById('quickTaskInp');
-        const raw = inp.value.trim();
-        if (!raw) return;
-        haptic();
-        const parsed = parseQuickTask(raw);
-        const t = normTask({
-          id: uid('t'),
-          listId: 'inbox',
-          title: parsed.title,
-          due: parsed.due || (state.taskFilter === 'today' ? today : ''),
-          time: parsed.time,
-          starred: state.taskFilter === 'starred'
-        });
-        state.tasks.push(t);
-        persistAll();
-        inp.value = '';
-        renderTasks();
-        toast(t.due ? ('已添加 · ' + t.due + (t.time ? ' ' + t.time : '')) : '已添加待办');
-      }
-      document.getElementById('quickTaskSend').onclick = submitQuickTask;
-      document.getElementById('quickTaskInp').addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); submitQuickTask(); }
-      });
-    }
-
-    const tInp = document.getElementById('taskSearchInp');
-    tInp.oninput = () => { state.taskQuery = tInp.value; renderTasks(); setTimeout(() => { const i = document.getElementById('taskSearchInp'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 0); };
-    const tClr = document.getElementById('taskSearchClr');
-    if (tClr) tClr.onclick = () => { state.taskQuery = ''; renderTasks(); };
-
-    if (!isPartner) {
-      pane.querySelectorAll('[data-chk]').forEach(b => {
-        b.onclick = () => {
-          haptic();
-          const t = state.tasks.find(x => x.id === b.dataset.chk);
-          if (!t) return;
-          const willDone = !t.done;
-          t.done = willDone;
-          t.doneAt = willDone ? Date.now() : 0;
-          t.updatedAt = Date.now();
-          persistAll();
-          if (willDone) {
-            b.classList.add('done', 'animating');
-            b.innerHTML = svg('check');
-            const titleEl = b.closest('.task-row')?.querySelector('.task-title');
-            if (titleEl) titleEl.classList.add('done');
-            setTimeout(() => renderTasks(), 260);
-          } else {
-            renderTasks();
-          }
-        };
-      });
-      pane.querySelectorAll('[data-star]').forEach(b => {
-        b.onclick = () => {
-          haptic();
-          const t = state.tasks.find(x => x.id === b.dataset.star);
-          if (!t) return;
-          t.starred = !t.starred;
-          t.updatedAt = Date.now();
-          persistAll();
-          renderTasks();
-        };
-      });
-      pane.querySelectorAll('[data-tid]').forEach(el => {
-        el.onclick = () => {
-          const fg = el.closest('.swipe-fg');
-          if (fg && fg.dataset.open === '1') { closeSwipeFg(fg, false); return; }
-          const t = state.tasks.find(x => x.id === el.dataset.tid);
-          if (t) openTaskDrawer(t);
-        };
-      });
-
-      bindSwipeRows(pane, id => {
-        haptic();
-        deleteTaskWithUndo(id);
-      });
-    }
+          if (isPartner) return rowInner;
+          return '<div class="swipe-wrap task-wrap" data-swipe-id="' + esc(t.id) + '" data-task-id="' + esc(t.id) + '">' +
+            '<button class="swipe-del-btn" aria-label="删除">删除</button>' +
+            rowInner +
+          '</div>';
+        }).join('') + '</div>'
+      : '<div class="ios-card"><div class="empty-state">' + svg('check') + '<div class="empty-title">' + (state.taskQuery.trim() ? '没有找到匹配的待办' : (isPartner ? esc(getPartnerNickname()) + ' 暂无此类待办' : '暂无待办事项')) + '</div><div class="empty-sub">' + (state.taskQuery.trim() ? '试试更换其他关键词' : (isPartner ? '你可以在上方给对方发一条提醒' : '在上方输入或点右下角「+」新建提醒')) + '</div></div></div>';
 
     // 拖动手柄排序
     const card = document.getElementById('taskListCard');
@@ -7845,14 +8838,14 @@ input, textarea {
             const targetIdx = Math.max(0, Math.min(items.length - 1, curIdx + Math.round((endY - startY) / rowH)));
             items.forEach(o => { o.style.transform = ''; o.style.transition = ''; });
             if (targetIdx !== curIdx) {
-              const moved = visible.splice(curIdx, 1)[0];
-              visible.splice(targetIdx, 0, moved);
-              visible.forEach((t, idx) => {
+              const moved = _lastTaskVisible.splice(curIdx, 1)[0];
+              _lastTaskVisible.splice(targetIdx, 0, moved);
+              _lastTaskVisible.forEach((t, idx) => {
                 t.manualOrder = true;
                 t.order = (idx + 1) * 10;
               });
               persistAll();
-              renderTasks();
+              renderTasksListRegion();
             }
           }
 
@@ -7861,6 +8854,207 @@ input, textarea {
         }, { passive: false });
       });
     }
+  }
+
+  function renderTasks() {
+    const pane = document.getElementById('pane-tasks');
+    ensureTasksDelegation(pane);
+    const scope = getCoupleScope();
+    const isPartner = scope === 'partner';
+    const today = todayStr();
+    const sourceTasks = isPartner ? getPartnerViewTasks() : state.tasks;
+    const topTasks = sourceTasks.filter(t => !t.parentId);
+
+    const activeSearchFocused = document.activeElement && document.activeElement.id === 'taskSearchInp';
+    if (activeSearchFocused && document.getElementById('taskListRegion')) {
+      renderTasksListRegion();
+      return;
+    }
+
+    const cntToday = topTasks.filter(t => !t.done && t.due && t.due <= today).length;
+    const cntSched = topTasks.filter(t => !t.done && t.due).length;
+    const cntAll = topTasks.filter(t => !t.done).length;
+    const cntStar = topTasks.filter(t => !t.done && t.starred).length;
+
+    const tiles = [
+      { id: 'today',     name: '今天', cnt: cntToday, bg: 'var(--tint)',   ico: 'cal' },
+      { id: 'scheduled', name: '计划', cnt: cntSched, bg: 'var(--red)',    ico: 'clock' },
+      { id: 'all',       name: '全部', cnt: cntAll,   bg: 'var(--label-2)',ico: 'list' },
+      { id: 'starred',   name: '星标', cnt: cntStar,  bg: 'var(--orange)', ico: 'star' }
+    ];
+
+    const ptDraft = state._partnerTaskDraft || (state._partnerTaskDraft = { due: '', time: '' });
+
+    pane.innerHTML =
+      '<div class="large-title-wrap">' +
+        '<h1 class="large-title">待办</h1>' +
+        '<button class="sheet-act-btn" style="font-size:14px" id="btnToggleDone">' + (state.taskFilter === 'done' ? '返回未完成' : '已完成 (' + topTasks.filter(t => t.done).length + ')') + '</button>' +
+      '</div>' +
+      renderCoupleSwitchBar(false) +
+      renderAnniversaryStrip() +
+      '<div class="smart-grid">' +
+        tiles.map(tl =>
+          '<button class="smart-tile' + (state.taskFilter === tl.id ? ' active' : '') + '" data-tf="' + tl.id + '">' +
+            '<div class="smart-tile-top">' +
+              '<div class="smart-icon" style="background:' + tl.bg + '">' + svg(tl.ico) + '</div>' +
+              '<span class="smart-count tnum">' + tl.cnt + '</span>' +
+            '</div>' +
+            '<span class="smart-name">' + tl.name + '</span>' +
+          '</button>'
+        ).join('') +
+      '</div>' +
+      (isPartner ? (
+        '<div class="partner-task-bar">' +
+          '<div class="partner-task-row">' +
+            '<input id="partnerTaskInp" type="text" placeholder="给 ' + esc(getPartnerNickname()) + ' 加一条提醒...">' +
+            '<button class="quick-task-send" id="partnerTaskSend" aria-label="发送提醒">' + svg('send') + '</button>' +
+          '</div>' +
+          '<div class="partner-task-opts">' +
+            '<button class="ios-chip" id="ptDateBtn" style="' + (ptDraft.due ? 'background:var(--tint-soft);color:var(--tint);font-weight:600' : '') + '">' + svg('cal') + '<span>' + esc(ptDraft.due || '选日期') + '</span></button>' +
+            '<button class="ios-chip" id="ptTimeBtn" style="' + (ptDraft.time ? 'background:var(--tint-soft);color:var(--tint);font-weight:600' : '') + '">' + svg('clock') + '<span>' + esc(ptDraft.time || '选时间') + '</span></button>' +
+            '<span style="font-size:11.5px;color:var(--label-2);margin-left:auto">对方只能自己打勾完成</span>' +
+          '</div>' +
+        '</div>'
+      ) : (
+        '<div class="quick-task-bar">' +
+          '<input id="quickTaskInp" type="text" placeholder="一句话快记，如：明天下午3点交作业">' +
+          '<button class="quick-task-send" id="quickTaskSend" aria-label="添加">' + svg('send') + '</button>' +
+        '</div>'
+      )) +
+      '<div class="search-box">' +
+        svg('search') +
+        '<input id="taskSearchInp" type="search" placeholder="搜索待办标题或备注..." value="' + esc(state.taskQuery) + '">' +
+        '<button class="search-clear" id="taskSearchClr" style="display:' + (state.taskQuery ? '' : 'none') + '">×</button>' +
+      '</div>' +
+      '<div id="taskListRegion"></div>';
+
+    bindCoupleSwitchBar(pane);
+    const addAnnBtn = document.getElementById('btnAddAnniv');
+    if (addAnnBtn) addAnnBtn.onclick = () => { haptic(); openAnniversaryModal(null); };
+    pane.querySelectorAll('[data-anniv-id]').forEach(card => {
+      card.onclick = () => { haptic(); openAnniversaryModal(card.dataset.annivId); };
+    });
+    pane.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { state.taskFilter = b.dataset.tf; renderTasks(); });
+    document.getElementById('btnToggleDone').onclick = () => {
+      state.taskFilter = state.taskFilter === 'done' ? 'all' : 'done';
+      renderTasks();
+    };
+
+    if (isPartner) {
+      document.getElementById('ptDateBtn').onclick = () => {
+        haptic();
+        openIosDatePicker({
+          value: ptDraft.due,
+          allowClear: true,
+          quickModes: 'task',
+          onSelect: val => { ptDraft.due = val || ''; renderTasks(); }
+        });
+      };
+      document.getElementById('ptTimeBtn').onclick = () => {
+        haptic();
+        openIosTimePicker({
+          value: ptDraft.time,
+          onSelect: val => { ptDraft.time = val || ''; renderTasks(); }
+        });
+      };
+      async function sendPartnerTask() {
+        const inp = document.getElementById('partnerTaskInp');
+        const raw = inp.value.trim();
+        if (!raw) { toast('请输入要提醒的内容'); return; }
+        haptic();
+        const parsed = parseQuickTask(raw);
+        const out = normOutBox(state.coupleRuntime.myOut);
+        const prevTasks = out.tasksForPartner.slice();
+        const ptItem = {
+          id: uid('pt'),
+          from_member_id: getMyRole(),
+          from_name: getMyNickname(),
+          to_member_id: getOtherRole(getMyRole()),
+          title: parsed.title,
+          due_date: ptDraft.due || parsed.due || '',
+          due_time: ptDraft.time || parsed.time || '',
+          note: '',
+          created_at: Date.now()
+        };
+        out.tasksForPartner.unshift(ptItem);
+        state.coupleRuntime.myOut = out;
+        const res = await saveMyOutBox();
+        if (res && res.ok) {
+          inp.value = '';
+          ptDraft.due = '';
+          ptDraft.time = '';
+          await couplePull(true);
+          toast('已发送提醒给 ' + getPartnerNickname());
+        } else {
+          // 远端写入失败自动回滚，防止重试重复推送
+          const rollback = normOutBox(state.coupleRuntime.myOut);
+          rollback.tasksForPartner = prevTasks;
+          state.coupleRuntime.myOut = rollback;
+          saveMyOutToStorage(rollback);
+          rebuildCoupleRuntimeFromCurrent();
+          toast('发送失败：' + ((res && res.error) || '网络异常'));
+        }
+      }
+      document.getElementById('partnerTaskSend').onclick = sendPartnerTask;
+      document.getElementById('partnerTaskInp').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); sendPartnerTask(); }
+      });
+    } else {
+      function submitQuickTask() {
+        const inp = document.getElementById('quickTaskInp');
+        const raw = inp.value.trim();
+        if (!raw) return;
+        haptic();
+        const parsed = parseQuickTask(raw);
+        const t = normTask({
+          id: uid('t'),
+          listId: 'inbox',
+          title: parsed.title,
+          due: parsed.due || (state.taskFilter === 'today' ? today : ''),
+          time: parsed.time,
+          starred: state.taskFilter === 'starred'
+        });
+        state.tasks.push(t);
+        persistAll();
+        inp.value = '';
+        renderTasks();
+        toast(t.due ? ('已添加 · ' + t.due + (t.time ? ' ' + t.time : '')) : '已添加待办');
+      }
+      document.getElementById('quickTaskSend').onclick = submitQuickTask;
+      document.getElementById('quickTaskInp').addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); submitQuickTask(); }
+      });
+    }
+
+    const tInp = document.getElementById('taskSearchInp');
+    const tClr = document.getElementById('taskSearchClr');
+    if (tInp) {
+      let composing = false;
+      const scheduleTaskSearch = () => {
+        if (tClr) tClr.style.display = tInp.value ? '' : 'none';
+        clearTimeout(taskSearchDebounce);
+        taskSearchDebounce = setTimeout(() => {
+          state.taskQuery = tInp.value;
+          renderTasksListRegion();
+        }, 120);
+      };
+      tInp.addEventListener('compositionstart', () => { composing = true; });
+      tInp.addEventListener('compositionend', () => { composing = false; scheduleTaskSearch(); });
+      tInp.addEventListener('input', () => {
+        if (tClr) tClr.style.display = tInp.value ? '' : 'none';
+        if (!composing) scheduleTaskSearch();
+      });
+    }
+    if (tClr) {
+      tClr.onclick = () => {
+        state.taskQuery = '';
+        if (tInp) { tInp.value = ''; tInp.focus(); }
+        tClr.style.display = 'none';
+        renderTasksListRegion();
+      };
+    }
+
+    renderTasksListRegion();
   }
 
   function openTaskDrawer(existing) {
@@ -7993,26 +9187,62 @@ input, textarea {
           toast(isEdit ? '已更新待办' : '已添加待办');
         };
         if (isEdit) {
-          document.getElementById('addSubBtn').onclick = () => {
-            const st = document.getElementById('newSubInp').value.trim();
-            if (!st) return;
-            state.tasks.push(normTask({ id: uid('st'), parentId: existing.id, listId: existing.listId, title: st }));
-            persistAll();
-            openTaskDrawer(existing);
-          };
-          body.querySelectorAll('[data-sub-chk]').forEach(b => {
-            b.onclick = () => {
-              const s = state.tasks.find(x => x.id === b.dataset.subChk);
-              if (s) { s.done = !s.done; s.updatedAt = Date.now(); persistAll(); openTaskDrawer(existing); }
-            };
-          });
-          body.querySelectorAll('[data-sub-del]').forEach(b => {
-            b.onclick = () => {
-              state.tasks = state.tasks.filter(x => x.id !== b.dataset.subDel);
+          function renderSubtasksSection() {
+            const subCard = document.getElementById('subtaskCard');
+            if (!subCard) return;
+            const curSubs = state.tasks.filter(x => x.parentId === existing.id);
+            subCard.innerHTML =
+              curSubs.map(s =>
+                '<div class="form-row">' +
+                  '<button class="task-check' + (s.done ? ' done' : '') + '" data-sub-chk="' + esc(s.id) + '">' + (s.done ? svg('check') : '') + '</button>' +
+                  '<span style="flex:1;font-size:14.5px;' + (s.done ? 'text-decoration:line-through;color:var(--label-2)' : '') + '">' + esc(s.title) + '</span>' +
+                  '<button class="sheet-act-btn danger" style="font-size:13px" data-sub-del="' + esc(s.id) + '">删</button>' +
+                '</div>'
+              ).join('') +
+              '<div class="form-row">' +
+                '<input class="form-input left" type="text" id="newSubInp" placeholder="添加一步子任务...">' +
+                '<button class="sheet-act-btn" id="addSubBtn">添加</button>' +
+              '</div>';
+
+            const addBtn = document.getElementById('addSubBtn');
+            const subInp = document.getElementById('newSubInp');
+            const doAddSub = () => {
+              const st = subInp ? subInp.value.trim() : '';
+              if (!st) return;
+              haptic();
+              state.tasks.push(normTask({ id: uid('st'), parentId: existing.id, listId: existing.listId, title: st }));
               persistAll();
-              openTaskDrawer(existing);
+              renderSubtasksSection();
+              renderTasks();
             };
-          });
+            if (addBtn) addBtn.onclick = doAddSub;
+            if (subInp) subInp.addEventListener('keydown', e => {
+              if (e.key === 'Enter') { e.preventDefault(); doAddSub(); }
+            });
+            subCard.querySelectorAll('[data-sub-chk]').forEach(b => {
+              b.onclick = () => {
+                haptic();
+                const s = state.tasks.find(x => x.id === b.dataset.subChk);
+                if (s) {
+                  s.done = !s.done;
+                  s.updatedAt = Date.now();
+                  persistAll();
+                  renderSubtasksSection();
+                  renderTasks();
+                }
+              };
+            });
+            subCard.querySelectorAll('[data-sub-del]').forEach(b => {
+              b.onclick = () => {
+                haptic();
+                state.tasks = state.tasks.filter(x => x.id !== b.dataset.subDel);
+                persistAll();
+                renderSubtasksSection();
+                renderTasks();
+              };
+            });
+          }
+          renderSubtasksSection();
           document.getElementById('delTaskBtn').onclick = () => {
             haptic();
             closeSheet();
@@ -8090,6 +9320,7 @@ input, textarea {
           stEl.textContent = '连接失败（' + ((fRes && fRes.error) || '无法连接双云空间') + '）';
           return;
         }
+        const roleChanged = state.couple.role !== selRole || state.couple.passphrase !== pass;
         state.couple = {
           enabled: true,
           passphrase: pass,
@@ -8100,11 +9331,18 @@ input, textarea {
           lastSyncAt: Date.now(),
           lastProvider: fRes.provider
         };
+        invalidateVaultCache();
+        if (roleChanged) {
+          state.coupleRuntime.hasPulledOnce = false;
+          loadMyOutFromStorage();
+        }
         saveCouplePrefs();
+        pushCoupleNotifyConfig();
         stEl.style.color = 'var(--tint)';
         stEl.textContent = '已连通（' + (fRes.provider === 'gitee' ? 'Gitee 主通道' : 'GitHub 备用通道') + '），正在同步数据...';
         await couplePush(false);
         await couplePull(true);
+        pushCoupleNotifyConfig();
         closeSheet();
         updateFabVisibility();
         renderActiveTab();
@@ -8123,7 +9361,14 @@ input, textarea {
           state.viewScope = 'self';
           state.coupleRuntime.partner = null;
           state.coupleRuntime.unreadItems = [];
+          state.coupleRuntime.hasPulledOnce = false;
+          invalidateVaultCache();
+          clearMyOutStorage();
+          setCoupleDirty(false);
+          setGithubDirty(false);
           saveCouplePrefs();
+          pushCoupleNotifyConfig();
+          scheduleNativeSync();
           hideCoupleNoticePill();
           closeSheet();
           updateFabVisibility();
@@ -8174,6 +9419,14 @@ input, textarea {
         '</div>' +
         '<div class="ios-row plain ios-row-tap" id="setCatsRow">' +
           '<div class="row-main"><div class="row-title">自定义记账分类</div><div class="row-sub">添加自己的支出或收入分类</div></div>' +
+          svg('chev', 'chevron') +
+        '</div>' +
+        '<div class="ios-row plain ios-row-tap" id="setRecurringRow">' +
+          '<div class="row-main"><div class="row-title">固定周期收支</div><div class="row-sub">' + (() => {
+            const list = Array.isArray(state.prefs.recurringTemplates) ? state.prefs.recurringTemplates : [];
+            const enabledCnt = list.filter(x => x && x.enabled !== false).length;
+            return list.length ? ('已配置 ' + list.length + ' 项（启用 ' + enabledCnt + ' 项）· 到期一键入账') : '房租、会员、工资等每月到期提醒入账';
+          })() + '</div></div>' +
           svg('chev', 'chevron') +
         '</div>' +
       '</div>' +
@@ -8244,6 +9497,7 @@ input, textarea {
         });
         document.getElementById('setBudgetRow').onclick = openBudgetModal;
         document.getElementById('setCatsRow').onclick = () => openCustomCatModal('expense');
+        document.getElementById('setRecurringRow').onclick = openRecurringManager;
         const drToggle = document.getElementById('btnDailyRemToggle');
         if (drToggle) {
           drToggle.onclick = () => {
@@ -8319,10 +9573,183 @@ input, textarea {
           }
         };
         document.getElementById('btnCheckOta').onclick = runOtaCheckInteractive;
-        const impCsv = document.getElementById('btnRestoreBackup');
-        if (impCsv) impCsv.onclick = triggerRestoreBackup;
       }
     );
+  }
+
+  function openRecurringManager() {
+    const list = Array.isArray(state.prefs.recurringTemplates) ? state.prefs.recurringTemplates : [];
+    const listHtml = list.length
+      ? '<div class="ios-card">' +
+          list.map(tpl => {
+            const cat = findCat(tpl.type, tpl.cat);
+            const title = tpl.note ? (cat.n + ' · ' + tpl.note) : cat.n;
+            const dayLbl = tpl.day >= 29 ? '每月月末' : ('每月 ' + tpl.day + ' 日');
+            return (
+              '<div class="ios-row plain ios-row-tap" data-rc-edit="' + esc(tpl.id) + '">' +
+                '<div class="cat-badge solid" style="width:30px;height:30px;border-radius:9px;background-color:' + cat.color + '">' + catIcon(cat.ico) + '</div>' +
+                '<div class="row-main">' +
+                  '<div class="row-title">' + esc(title) + '</div>' +
+                  '<div class="row-sub tnum">' + dayLbl + ' · ' + (tpl.type === 'income' ? '+' : '-') + '¥' + fmtCents(tpl.cents) + '</div>' +
+                '</div>' +
+                '<button class="ios-chip' + (tpl.enabled !== false ? ' active' : '') + '" data-rc-toggle="' + esc(tpl.id) + '" style="flex-shrink:0">' + (tpl.enabled !== false ? '已启用' : '已暂停') + '</button>' +
+              '</div>'
+            );
+          }).join('') +
+        '</div>'
+      : '<div class="ios-card-pad" style="text-align:center;color:var(--label-2);font-size:13.5px;line-height:1.6">还没有固定周期收支模板<br>点击右上角「新增」配置房租、会员、工资等固定账单</div>';
+
+    openSheet('固定周期收支', '<button class="sheet-act-btn" id="btnAddRecurring">新增</button>',
+      listHtml +
+      '<div style="font-size:12.5px;color:var(--label-2);padding:8px 4px 0;line-height:1.5">每月到达约定日期后，会在「明细」页顶部卡片下方提示待入账清单，点击即可一键入账或跳过，支持 5 秒撤销。</div>',
+      body => {
+        document.getElementById('btnAddRecurring').onclick = () => {
+          haptic();
+          openRecurringEditor(null);
+        };
+        body.querySelectorAll('[data-rc-toggle]').forEach(btn => {
+          btn.onclick = e => {
+            e.stopPropagation();
+            haptic();
+            const tpl = (state.prefs.recurringTemplates || []).find(x => x.id === btn.dataset.rcToggle);
+            if (!tpl) return;
+            tpl.enabled = tpl.enabled === false;
+            persistAll();
+            renderActiveTab();
+            openRecurringManager();
+          };
+        });
+        body.querySelectorAll('[data-rc-edit]').forEach(row => {
+          row.onclick = () => {
+            haptic();
+            const tpl = (state.prefs.recurringTemplates || []).find(x => x.id === row.dataset.rcEdit);
+            if (tpl) openRecurringEditor(tpl);
+          };
+        });
+      }
+    );
+  }
+
+  function openRecurringEditor(existing) {
+    const isEdit = !!existing;
+    const draft = existing ? { ...existing } : {
+      id: uid('rc'),
+      type: 'expense',
+      cents: 0,
+      cat: 'housing',
+      note: '',
+      day: 1,
+      enabled: true
+    };
+    let amtInput = draft.cents > 0 ? (draft.cents / 100).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') : '';
+
+    function renderForm(body) {
+      const cats = getCats(draft.type);
+      if (!cats.some(c => c.k === draft.cat)) {
+        draft.cat = cats[0] ? cats[0].k : (draft.type === 'income' ? 'other_i' : 'other_e');
+      }
+      let dayOpts = '';
+      for (let d = 1; d <= 28; d++) {
+        dayOpts += '<option value="' + d + '"' + (draft.day === d ? ' selected' : '') + '>每月 ' + d + ' 日</option>';
+      }
+      dayOpts += '<option value="31"' + (draft.day >= 29 ? ' selected' : '') + '>每月月末</option>';
+
+      body.innerHTML =
+        '<div class="segmented" style="margin-bottom:10px">' +
+          '<button class="seg-btn' + (draft.type === 'expense' ? ' active' : '') + '" data-rctype="expense">支出</button>' +
+          '<button class="seg-btn' + (draft.type === 'income' ? ' active' : '') + '" data-rctype="income">收入</button>' +
+        '</div>' +
+        '<div class="form-card">' +
+          '<div class="form-row"><span class="form-lbl">金额（元）</span><input class="form-input tnum" type="number" step="0.01" min="0" id="rcAmtInp" placeholder="如 1500" value="' + esc(amtInput) + '"></div>' +
+          '<div class="form-row"><span class="form-lbl">备注名称</span><input class="form-input" type="text" maxlength="40" id="rcNoteInp" placeholder="如：房租、宽带、生活费" value="' + esc(draft.note) + '"></div>' +
+          '<div class="form-row"><span class="form-lbl">每月提醒日</span><select class="form-input" id="rcDaySel" style="background:transparent;border:none;text-align:right;color:var(--tint);font-weight:600">' + dayOpts + '</select></div>' +
+          '<div class="form-row"><span class="form-lbl">启用提醒</span><button class="ios-chip' + (draft.enabled !== false ? ' active' : '') + '" id="rcEnToggle">' + (draft.enabled !== false ? '已启用' : '已暂停') + '</button></div>' +
+        '</div>' +
+        '<div class="group-header"><span>选择分类</span></div>' +
+        '<div class="cat-grid compact" style="margin-bottom:12px">' +
+          cats.map(c =>
+            '<button class="cat-cell' + (draft.cat === c.k ? ' active' : '') + '" data-rccat="' + esc(c.k) + '">' +
+              '<div class="cat-badge solid" style="width:28px;height:28px;border-radius:9px;background-color:' + c.color + '">' + catIcon(c.ico) + '</div>' +
+              '<span class="cat-cell-name">' + esc(c.n) + '</span>' +
+            '</button>'
+          ).join('') +
+        '</div>' +
+        (isEdit ? '<button class="ios-btn danger" id="btnDelRecurring">删除此固定模板</button>' : '');
+
+      body.querySelectorAll('[data-rctype]').forEach(b => {
+        b.onclick = () => {
+          haptic();
+          amtInput = document.getElementById('rcAmtInp').value;
+          draft.note = document.getElementById('rcNoteInp').value;
+          draft.day = Number(document.getElementById('rcDaySel').value || 1);
+          draft.type = b.dataset.rctype;
+          renderForm(body);
+        };
+      });
+      body.querySelectorAll('[data-rccat]').forEach(b => {
+        b.onclick = () => {
+          haptic();
+          draft.cat = b.dataset.rccat;
+          body.querySelectorAll('[data-rccat]').forEach(x => x.classList.toggle('active', x.dataset.rccat === draft.cat));
+        };
+      });
+      document.getElementById('rcEnToggle').onclick = () => {
+        haptic();
+        draft.enabled = draft.enabled === false;
+        const btn = document.getElementById('rcEnToggle');
+        btn.classList.toggle('active', draft.enabled);
+        btn.textContent = draft.enabled ? '已启用' : '已暂停';
+      };
+      const delBtn = document.getElementById('btnDelRecurring');
+      if (delBtn) {
+        delBtn.onclick = async () => {
+          haptic();
+          const ok = await showDialog({
+            title: '删除固定账单模板？',
+            message: '删除后仅取消后续月份的提醒，已入账的历史账单不会被删除。',
+            buttons: [{ text: '取消', role: 'cancel', value: false }, { text: '删除', role: 'danger', value: true }]
+          });
+          if (!ok) return;
+          state.prefs.recurringTemplates = (state.prefs.recurringTemplates || []).filter(x => x.id !== existing.id);
+          persistAll();
+          renderActiveTab();
+          toast('已删除模板');
+          openRecurringManager();
+        };
+      }
+    }
+
+    openSheet(isEdit ? '编辑固定收支' : '新增固定收支', '<button class="sheet-act-btn" id="btnSaveRecurring">保存</button>', '', body => {
+      renderForm(body);
+      document.getElementById('btnSaveRecurring').onclick = () => {
+        const rawAmt = Number(document.getElementById('rcAmtInp').value || 0);
+        const cents = Math.round(rawAmt * 100);
+        if (!cents || cents <= 0) { toast('请输入大于 0 的金额'); return; }
+        const note = document.getElementById('rcNoteInp').value.trim().slice(0, 40);
+        const day = Number(document.getElementById('rcDaySel').value || 1);
+        const saved = normRecurringTemplate({
+          id: draft.id,
+          type: draft.type,
+          cents,
+          cat: draft.cat,
+          note,
+          day,
+          enabled: draft.enabled !== false
+        });
+        if (!saved) { toast('模板参数无效'); return; }
+        if (!Array.isArray(state.prefs.recurringTemplates)) state.prefs.recurringTemplates = [];
+        if (isEdit) {
+          state.prefs.recurringTemplates = state.prefs.recurringTemplates.map(x => x.id === existing.id ? saved : x);
+        } else {
+          state.prefs.recurringTemplates.push(saved);
+        }
+        persistAll();
+        renderActiveTab();
+        haptic();
+        toast(isEdit ? '已更新固定模板' : '已添加固定模板');
+        openRecurringManager();
+      };
+    });
   }
 
   function computeRecordStreak(recsArg) {
@@ -8410,6 +9837,17 @@ input, textarea {
           time: /^\d{2}:\d{2}$/.test(String(rawPrefs.dailyRemind.time || '')) ? String(rawPrefs.dailyRemind.time) : '21:00'
         };
       }
+      if (Array.isArray(rawPrefs.recurringTemplates)) {
+        state.prefs.recurringTemplates = rawPrefs.recurringTemplates.map(normRecurringTemplate).filter(Boolean);
+      }
+      if (rawPrefs.recurringDone && typeof rawPrefs.recurringDone === 'object') {
+        const rd = {};
+        for (const k of Object.keys(rawPrefs.recurringDone)) {
+          const v = rawPrefs.recurringDone[k];
+          if (v === 'added' || v === 'skipped') rd[k] = v;
+        }
+        state.prefs.recurringDone = rd;
+      }
     }
     migrateToSingleAsset();
     persistAll();
@@ -8422,6 +9860,9 @@ input, textarea {
   function triggerRestoreBackup() {
     if (window.GoujiNative && GoujiNative.pickImportFiles) {
       window.__onNativeImportFiles = payload => {
+        if (typeof payload === 'string') {
+          try { payload = JSON.parse(payload); } catch (_) { return; }
+        }
         if (!payload || !payload.ok || !Array.isArray(payload.files) || !payload.files.length) {
           if (payload && payload.error && payload.error !== 'cancelled') {
             toast('读取备份文件失败');
@@ -8480,11 +9921,22 @@ input, textarea {
           b.onclick = () => openCustomCatModal(b.dataset.ct);
         });
         body.querySelectorAll('[data-del-cat]').forEach(b => {
-          b.onclick = () => {
+          b.onclick = async () => {
             const key = b.dataset.delCat;
+            const catItem = (state.prefs.customCats[ct] || []).find(x => x.k === key);
+            const refCount = state.records.filter(r => r.type === ct && r.cat === key).length;
+            haptic();
+            const ok = await showDialog({
+              title: '删除分类「' + (catItem ? catItem.n : '该分类') + '」？',
+              message: refCount > 0
+                ? ('有 ' + refCount + ' 笔历史账单使用此分类。删除后账单金额不变，分类将柔和显示为「已删分类」。')
+                : '确定要删除这个自定义分类吗？',
+              buttons: [{ text: '取消', role: 'cancel', value: false }, { text: '确认删除', role: 'danger', value: true }]
+            });
+            if (!ok) return;
             state.prefs.customCats[ct] = (state.prefs.customCats[ct] || []).filter(x => x.k !== key);
             persistAll();
-            haptic();
+            renderActiveTab();
             toast('已删除分类');
             openCustomCatModal(ct);
           };
@@ -8561,6 +10013,41 @@ input, textarea {
     });
   }
 
+  let apkProgHideTimer = null;
+  function hideApkProgress() {
+    clearTimeout(apkProgHideTimer);
+    apkProgHideTimer = null;
+    const pill = document.getElementById('apkProgPill');
+    if (pill) pill.classList.remove('show');
+  }
+
+  window.__apkProgress = function (pct, loaded, total) {
+    const pill = document.getElementById('apkProgPill');
+    const lbl = document.getElementById('apkProgLabel');
+    const pctEl = document.getElementById('apkProgPct');
+    const fill = document.getElementById('apkProgFill');
+    if (!pill) return;
+    const safePct = Math.max(0, Math.min(100, Math.round(Number(pct || 0))));
+    clearTimeout(apkProgHideTimer);
+    if (lbl) {
+      if (safePct >= 100) {
+        lbl.textContent = '下载完成，正在拉起安装...';
+      } else if (Number(total) > 0) {
+        const lMb = (Number(loaded || 0) / 1048576).toFixed(1);
+        const tMb = (Number(total) / 1048576).toFixed(1);
+        lbl.textContent = '正在下载安装包 (' + lMb + '/' + tMb + ' MB)';
+      } else {
+        lbl.textContent = '正在下载新版安装包';
+      }
+    }
+    if (pctEl) pctEl.textContent = safePct + '%';
+    if (fill) fill.style.width = safePct + '%';
+    pill.classList.add('show');
+    if (safePct >= 100) {
+      apkProgHideTimer = setTimeout(hideApkProgress, 2400);
+    }
+  };
+
   function runOtaCheckInteractive() {
     if (!window.GoujiNative || !GoujiNative.checkUpdate) {
       toast('请在手机安装包内检查更新');
@@ -8600,10 +10087,15 @@ input, textarea {
           buttons: [{ text: '稍后', role: 'cancel', value: false }, { text: '下载安装', role: 'primary', value: true }]
         });
         if (go) {
-          toast('正在下载安装包...');
+          window.__apkProgress(0, 0, 0);
           callNative('downloadAndInstallApk', [JSON.stringify(m.apkUrls || []), m.apkSha256 || '', m.apkVersion || ''], apkRes => {
-            if (!apkRes || !apkRes.ok) toast((apkRes && apkRes.error) || '下载失败');
-            else if (apkRes.needPermission) toast('请在系统设置允许安装未知应用');
+            if (!apkRes || !apkRes.ok) {
+              hideApkProgress();
+              toast((apkRes && apkRes.error) || '下载失败');
+            } else if (apkRes.needPermission) {
+              hideApkProgress();
+              toast('请在系统设置允许安装未知应用');
+            }
           });
         }
       } else {
@@ -8613,11 +10105,30 @@ input, textarea {
     });
   }
 
-  window.__onNativeAction = function (action) {
+  window.__onNativeAction = function (action, payload) {
     if (!action) return;
     if (pickerOpen) closePicker();
     if (ctxMenuOpen) closeRecordContextMenu();
     if (activeOverlay === 'sheet') closeSheet();
+    const openChatByRecId = recId => {
+      if (!recId) return false;
+      const myRec = state.records.find(r => r.id === recId);
+      if (myRec) {
+        state.viewScope = 'self';
+        switchTab('ledger');
+        setTimeout(() => openCoupleReactionModal(myRec, true), 80);
+        return true;
+      }
+      const partnerRec = getViewRecords('partner').find(r => r.id === recId);
+      if (partnerRec) {
+        state.viewScope = 'partner';
+        switchTab('ledger');
+        setTimeout(() => openCoupleReactionModal(partnerRec, false), 80);
+        return true;
+      }
+      return false;
+    };
+
     if (action === 'add_record') {
       state.viewScope = 'self';
       switchTab('ledger');
@@ -8628,6 +10139,35 @@ input, textarea {
       setTimeout(() => openTaskDrawer(null), 60);
     } else if (action === 'open_tasks') {
       switchTab('tasks');
+    } else if (action === 'open_partner') {
+      if (state.couple.enabled) {
+        state.viewScope = 'partner';
+        switchTab('ledger');
+        couplePull(true);
+      } else {
+        switchTab('ledger');
+      }
+    } else if (action === 'open_partner_chat') {
+      const recId = typeof payload === 'string' ? payload.trim() : '';
+      if (recId && openChatByRecId(recId)) {
+        if (state.couple.enabled) couplePull(true);
+        return;
+      }
+      switchTab('ledger');
+      if (state.couple.enabled) {
+        couplePull(true).then(() => {
+          if (recId && openChatByRecId(recId)) return;
+          const unread = state.coupleRuntime.unreadItems || [];
+          const hit = unread.find(x => x.kind === 'reaction' || x.kind === 'reaction_reply');
+          if (hit && hit.recordId && openChatByRecId(hit.recordId)) return;
+          updateCoupleNoticePill();
+        });
+      }
+    } else if (action === 'open_partner_tasks') {
+      state.viewScope = 'self';
+      state.taskFilter = 'all';
+      switchTab('tasks');
+      if (state.couple.enabled) couplePull(true);
     }
   };
 
@@ -8751,6 +10291,7 @@ input, textarea {
       try { GoujiNative.markWebReady(); } catch (e) { }
     }
     if (state.couple.enabled && getActiveVault()) {
+      pushCoupleNotifyConfig();
       setTimeout(() => { syncCoupleAuto(true); }, 700);
     }
     document.addEventListener('visibilitychange', () => {
