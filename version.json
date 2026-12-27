@@ -1,6 +1,6 @@
 {
     "schema":  1,
-    "updatedAt":  "2026-12-28T00:07:18+08:00",
+    "updatedAt":  "2026-12-28T00:21:41+08:00",
     "apkCode":  11,
     "apkVersion":  "1.5.0",
     "apkNotes":  "玽记 v1.5.0：内置网页 #20 (1.5.0.20)，新增底部第 5 栏「AI 三人群」智能记账与三层记忆（支持一键撤销与双人同步），移除多选批量整理保持明细清爽。",
@@ -12,15 +12,15 @@
                     "https://github.com/bendanxiaogou520/gouji-updates/releases/download/v1.5.0/gouji-v1.5.0.apk"
                 ],
     "minApkCode":  1,
-    "webCode":  21,
-    "webVersion":  "1.5.0.21",
-    "webNotes":  "v1.5.0 (#21)：彻底清除 AI 群聊与一句话快记中的全部示例胶囊和冗长举例，保持极简苹果留白",
-    "webSha256":  "8036a61f131e8b5961708d524b4b453e1937a265d5795e19b8597efb329592c0",
+    "webCode":  22,
+    "webVersion":  "1.5.0.22",
+    "webNotes":  "AI 管家新增删除/修改本人账单、删除/勾选本人待办（均支持一键恢复/撤销），并根治误触重复记账",
+    "webSha256":  "f6972ec9a0a7933d27b458a1d4977238059931723beb44069c2ffefb9e254c04",
     "webUrls":  [
                     "https://gh-proxy.org/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-21/web/index.html",
+                    "https://cdn.jsdmirror.com/gh/bendanxiaogou520/gouji-updates@web-22/web/index.html",
                     "https://gh-proxy.com/https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html",
-                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-21/web/index.html",
+                    "https://fastly.jsdelivr.net/gh/bendanxiaogou520/gouji-updates@web-22/web/index.html",
                     "https://raw.githubusercontent.com/bendanxiaogou520/gouji-updates/main/web/index.html"
                 ]
 }
