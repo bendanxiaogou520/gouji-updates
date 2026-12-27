@@ -8025,8 +8025,6 @@ body.batch-mode .bottom-dock {
       return;
     }
 
-    const nsAchvBundle = renderNoSpendAndAchievementsHtml(scope, allRecs, isMonth ? state.statsMonth : todayD.slice(0, 7));
-
     pane.innerHTML =
       '<div class="large-title-wrap">' +
         '<h1 class="large-title">明细</h1>' +
@@ -9306,8 +9304,6 @@ body.batch-mode .bottom-dock {
         '</div>' +
       '</div>';
 
-    const nsAchvBundle = renderNoSpendAndAchievementsHtml(scope, allRecs, isMonth ? state.statsMonth : todayD.slice(0, 7));
-
     pane.innerHTML =
       '<div class="large-title-wrap">' +
         '<h1 class="large-title">统计</h1>' +
@@ -9897,8 +9893,6 @@ body.batch-mode .bottom-dock {
       .slice()
       .reverse()
       .filter(m => m.hasRecords || m.ym === curYm);
-
-    const nsAchvBundle = renderNoSpendAndAchievementsHtml(scope, allRecs, isMonth ? state.statsMonth : todayD.slice(0, 7));
 
     pane.innerHTML =
       '<div class="large-title-wrap">' +
@@ -10592,8 +10586,6 @@ body.batch-mode .bottom-dock {
     ];
 
     const ptDraft = state._partnerTaskDraft || (state._partnerTaskDraft = { due: '', time: '' });
-
-    const nsAchvBundle = renderNoSpendAndAchievementsHtml(scope, allRecs, isMonth ? state.statsMonth : todayD.slice(0, 7));
 
     pane.innerHTML =
       '<div class="large-title-wrap">' +
